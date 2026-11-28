@@ -179,6 +179,10 @@ class TextKey(str, Enum):
     APPLICABILITY_STRUCTURAL = "polarity.applicability.structural"
     SYSTEM_UNAVAILABLE = "polarity.system.unavailable"
     VERDICT_BASIS_CONSENSUS = "polarity.verdict.basis_consensus"
+    INDEX = "polarity.index"
+    INDEX_GRADE = "polarity.index_grade"
+    CLASS_FLOOR = "polarity.class_floor"
+    RULE_INDEX_FLOOR = "polarity.rule.index_floor"
 
     CONFIDENCE_FACTOR_DATA = "polarity.confidence.factor_data"
     CONFIDENCE_FACTOR_SYSTEMS = "polarity.confidence.factor_systems"
@@ -559,6 +563,24 @@ THRESHOLDS: Dict[SystemKey, Tuple[float, ...]] = {
     SystemKey.GUTMANN: (5.0, 15.0, 25.0, 35.0, 50.0, 70.0, math.inf),
 }
 
+# Numeric structural heuristic calibrated against common solvents/solutes.
+# It supplements, never replaces, the computed μ and never fabricates εr/P'.
+POLARITY_INDEX_BANDS: Tuple[float, ...] = (0.08, 0.18, 0.30, 0.45, 0.60, 0.78)
+POLARITY_INDEX_WEIGHTS: Dict[str, float] = {
+    "mu": 0.22,
+    "tpsa": 0.07,
+    "hbd": 0.06,
+    "hba": 0.12,
+    "ionic": 0.01,
+    "polar_group": 0.18,
+    "aromatic_acceptor": 0.03,
+    "hydrophilic": 0.02,
+    "negative_logp": 0.22,
+}
+POLAR_GROUP_KEYS = frozenset(
+    {"carbonyl", "nitrile", "nitro", "sulfoxide", "sulfonyl"}
+)
+
 SYSTEM_VALUE_FIELD: Dict[SystemKey, str] = {
     SystemKey.RATIONAL: "p0",
     SystemKey.DIPOLE: "mu",
@@ -597,10 +619,12 @@ GROUP_FLAG: Dict[GroupKey, FeatureFlag] = {
 }
 
 # The carboxylic OH oxygen is a very weak acceptor because of resonance.
-# Excluding it makes acetic acid HBD/HBA = 1/1 instead of 1/2.
+# Excluding it makes acetic acid HBD/HBA = 1/1 instead of 1/2.  Aromatic
+# pyridine-type N (lowercase n) is included; pyrrole-type [nH] is not.
 DONOR_SMARTS = Chem.MolFromSmarts("[O,N;H1,H2,H3,H4]")
 ACCEPTOR_SMARTS = Chem.MolFromSmarts(
-    "[O,N,S;!$([O,N,S](=O)[O,N,S]);!$([N+]);!$([OX2H][CX3](=O))]"
+    "[O,N,S,n;!$([O,N,S,n](=O)[O,N,S]);!$([N+,n+]);"
+    "!$([OX2H][CX3](=O));!$([nH])]"
 )
 
 # Lewis basicity: a neutral lone-pair donor.  The same exclusions as HBA avoid
@@ -1168,6 +1192,62 @@ def norm(value: float, maximum: float) -> float:
     return max(0.0, min(1.0, value / maximum))
 
 
+def polarity_index(f: Dict[str, Any]) -> Optional[float]:
+    """Structural polarity index in [0, 1], computed only from SMILES descriptors.
+
+    Weights are an explicitly documented heuristic, not source scale values and
+    not an experimental measurement.  An unavailable μ means the molecular
+    dipole is undefined (ion/mixture), so no number is fabricated.
+    """
+    if f["mu"] is None:
+        return None
+    groups = set(f["groups"])
+    w = POLARITY_INDEX_WEIGHTS
+    value = (
+        w["mu"] * norm(f["mu"], 3.0)
+        + w["tpsa"] * norm(f["tpsa"], 60.0)
+        + w["hbd"] * (1.0 if f["hbd"] else 0.0)
+        + w["hba"] * norm(min(f["hba"], 3), 3.0)
+        + w["ionic"] * (1.0 if f["ionic"] else 0.0)
+        + w["polar_group"] * (1.0 if groups & POLAR_GROUP_KEYS else 0.0)
+        + w["aromatic_acceptor"]
+        * (1.0 if "aromatic" in groups and f["hba"] > 0 else 0.0)
+        + w["hydrophilic"] * norm(max(0.0, -f["logp"] - 0.3), 1.0)
+        + w["negative_logp"] * norm(max(0.0, -f["logp"]), 3.0)
+    )
+    return round(max(0.0, min(1.0, value)), 4)
+
+
+def grade_from_index(index: Optional[float]) -> GradeKey:
+    if index is None:
+        return GradeKey.UNAVAILABLE
+    for upper, grade in zip(POLARITY_INDEX_BANDS, GRADE_ORDER):
+        if index <= upper:
+            return grade
+    return GradeKey.HIGHLY_POLAR
+
+
+def class_floor(f: Dict[str, Any]) -> GradeKey:
+    """Minimum grade implied by a computed structural class, when μ exists."""
+    if f["mu"] is None:
+        return GradeKey.UNAVAILABLE
+    if f["protic"] and f["logp"] < -0.3:
+        return GradeKey.POLAR
+    if f["protic"]:
+        return GradeKey.MODERATELY_POLAR
+    if "aromatic" in set(f["groups"]) and f["hba"] > 0:
+        # e.g. pyridine: aromatic N acceptor with εr ≈ 12, μ(exp) ≈ 2.2 D.
+        return GradeKey.LOW_POLAR
+    return GradeKey.UNAVAILABLE
+
+
+def strongest_grade(*grades: GradeKey) -> GradeKey:
+    candidates = [g for g in grades if g is not GradeKey.UNAVAILABLE]
+    if not candidates:
+        return GradeKey.UNAVAILABLE
+    return max(candidates, key=lambda g: GRADE_ORDER.index(g))
+
+
 def _mu(f: Dict[str, Any]) -> float:
     return f["mu"] or 0.0
 
@@ -1579,6 +1659,24 @@ def analyse(
     verdict_grade, rules = resolve_verdict(
         selected_row["grade"], consensus, selected_available
     )
+    index = polarity_index(solute)
+    index_grade = grade_from_index(index)
+    floor = class_floor(solute)
+    # The raw μ bands are a poor solvent-polarity scale and are replaced by the
+    # calibrated index when no physical liquid-phase scale is available.  If a
+    # real scale (P°, εr, …) ever becomes available it still wins via max().
+    physical_available = any(
+        row["grade"] is not None and row["key"] is not SystemKey.DIPOLE
+        for row in grade_rows
+    )
+    raised = strongest_grade(
+        verdict_grade if physical_available else GradeKey.UNAVAILABLE,
+        index_grade,
+        floor,
+    )
+    if raised is not verdict_grade:
+        rules.append(TextKey.RULE_INDEX_FLOOR)
+    verdict_grade = raised
 
     systems = []
     for row in grade_rows:
@@ -1697,6 +1795,13 @@ def analyse(
             "consensus_grade": tx(lang, GRADE_TEXT[consensus]),
             "basis": tx(lang, TextKey.VERDICT_BASIS_CONSENSUS),
             "value": selected_row["value"],
+            "index": index,
+            "index_grade_key": index_grade.value,
+            "index_grade": tx(lang, GRADE_TEXT[index_grade]),
+            "class_floor_key": (
+                floor.value if floor is not GradeKey.UNAVAILABLE else None
+            ),
+            "class_floor": tx(lang, GRADE_TEXT[floor]),
         },
         "dipole": {
             "value": solute["mu"],

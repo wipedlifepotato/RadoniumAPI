@@ -860,7 +860,11 @@
             polarityDetail: "Обоснование",
             polarityReason: "Причина исключения",
             polarityUnavailableReason: "Причина недоступности",
-            polaritySolubilityMedium: "Среда",
+            polaritySolubilityMedium: "Среда оценки (ESOL)",
+            polarityIndex: "Индекс полярности",
+            polarityIndexGrade: "Грейд по индексу",
+            polarityClassFloor: "Минимум по классу",
+            polarityStructClass: "Структурный класс",
             polarityLevelBasis: "Основание уровня",
             polarityUnavailable: "недоступно",
             polarityScoreNote: "score — структурная эвристика, не энергия и не вероятность; разные механизмы напрямую не сравниваются.",
@@ -1089,7 +1093,11 @@
             polarityDetail: "Evidence",
             polarityReason: "Exclusion reason",
             polarityUnavailableReason: "Reason unavailable",
-            polaritySolubilityMedium: "Medium",
+            polaritySolubilityMedium: "Assessment medium (ESOL)",
+            polarityIndex: "Polarity index",
+            polarityIndexGrade: "Index grade",
+            polarityClassFloor: "Class minimum",
+            polarityStructClass: "Structural class",
             polarityLevelBasis: "Level basis",
             polarityUnavailable: "unavailable",
             polarityScoreNote: "score is a structural heuristic, not energy or probability; scores of different mechanisms are not directly comparable.",
@@ -1318,7 +1326,11 @@
             polarityDetail: "Обґрунтування",
             polarityReason: "Причина виключення",
             polarityUnavailableReason: "Причина недоступності",
-            polaritySolubilityMedium: "Середовище",
+            polaritySolubilityMedium: "Середовище оцінки (ESOL)",
+            polarityIndex: "Індекс полярності",
+            polarityIndexGrade: "Грейд за індексом",
+            polarityClassFloor: "Мінімум за класом",
+            polarityStructClass: "Структурний клас",
             polarityLevelBasis: "Підстава рівня",
             polarityUnavailable: "недоступно",
             polarityScoreNote: "score — структурна евристика, не енергія і не ймовірність; оцінки різних механізмів напряму не порівнюються.",
@@ -1547,7 +1559,11 @@
             polarityDetail: "Evidencia",
             polarityReason: "Motivo de exclusión",
             polarityUnavailableReason: "Motivo de no disponibilidad",
-            polaritySolubilityMedium: "Medio",
+            polaritySolubilityMedium: "Medio de evaluación (ESOL)",
+            polarityIndex: "Índice de polaridad",
+            polarityIndexGrade: "Grado por índice",
+            polarityClassFloor: "Mínimo por clase",
+            polarityStructClass: "Clase estructural",
             polarityLevelBasis: "Base del nivel",
             polarityUnavailable: "no disponible",
             polarityScoreNote: "score es una heurística estructural, no energía ni probabilidad; las puntuaciones de distintos mecanismos no son directamente comparables.",
@@ -1945,6 +1961,12 @@
                 + `${escapeHtml(verdict.selected_grade)} (${polVal(verdict.value)})<br>`
                 + `<b>${escapeHtml(t('polarityConsensus'))}:</b> ${escapeHtml(verdict.consensus_grade)}<br>`
                 + `<b>${escapeHtml(t('polarityBasis'))}:</b> ${escapeHtml(verdict.basis)}<br>`
+                + `<b>${escapeHtml(t('polarityIndex'))}:</b> ${polVal(verdict.index, 3)}`
+                + ` (${escapeHtml(verdict.index_grade)})<br>`
+                + (verdict.class_floor
+                    ? `<b>${escapeHtml(t('polarityClassFloor'))}:</b> ${escapeHtml(verdict.class_floor)}<br>` : '')
+                + (data.studfile && data.studfile.class
+                    ? `<b>${escapeHtml(t('polarityStructClass'))}:</b> ${escapeHtml(data.studfile.class)}<br>` : '')
                 + (verdict.selected_reason
                     ? `<b>${escapeHtml(t('polarityUnavailableReason'))}:</b> ${escapeHtml(verdict.selected_reason)}<br>` : '')
                 + (data.dipole.value === null && data.dipole.info && data.dipole.info.reason

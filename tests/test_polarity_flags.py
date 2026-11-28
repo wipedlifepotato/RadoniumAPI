@@ -338,16 +338,85 @@ def test_other_unavailable_parameters_are_null_with_reasons(smiles):
         assert rows[key]["reason"]
 
 
+GRADE_SEQUENCE = [
+    GradeKey.NONPOLAR,
+    GradeKey.SLIGHTLY_NONPOLAR,
+    GradeKey.MODERATELY_NONPOLAR,
+    GradeKey.LOW_POLAR,
+    GradeKey.MODERATELY_POLAR,
+    GradeKey.POLAR,
+    GradeKey.HIGHLY_POLAR,
+]
+
+
 @pytest.mark.parametrize("smiles", TEST_SMILES)
-def test_verdict_matches_consensus_on_control_molecules(smiles):
+def test_verdict_uses_index_and_structural_floor_on_control_molecules(smiles):
     body = analyse(smiles)
     verdict = body["verdict"]
+    candidates = [GradeKey(verdict["index_grade_key"])]
+    if verdict["class_floor_key"]:
+        candidates.append(GradeKey(verdict["class_floor_key"]))
+    expected = max(candidates, key=GRADE_SEQUENCE.index)
 
-    assert verdict["grade_key"] == verdict["consensus_grade_key"]
+    assert verdict["grade_key"] == expected.value
+    assert verdict["index"] is not None
     assert verdict["selected_grade_key"] is None
     assert verdict["value"] is None  # the default rational system is unavailable
     assert verdict["basis"]
-    assert body["flags"]["rule_keys"] == [TextKey.RULE_UNAVAILABLE_SELECTED.value]
+    rules = body["flags"]["rule_keys"]
+    assert TextKey.RULE_UNAVAILABLE_SELECTED.value in rules
+    if expected.value != verdict["consensus_grade_key"]:
+        assert TextKey.RULE_INDEX_FLOOR.value in rules
+
+
+@pytest.mark.parametrize("smiles", ["CC(=O)O", "CO", "CCO", "O", "OCCO"])
+def test_protic_solvents_are_never_classified_as_nonpolar(smiles):
+    body = analyse(smiles)
+    verdict = body["verdict"]
+    grade = GRADE_SEQUENCE.index(GradeKey(verdict["grade_key"]))
+
+    assert grade >= GRADE_SEQUENCE.index(GradeKey.MODERATELY_POLAR)
+    assert verdict["class_floor_key"] is not None
+
+
+def test_acetic_acid_grade_and_structural_class_are_explicit():
+    body = analyse("CC(=O)O", lang="ru")
+    verdict = body["verdict"]
+
+    assert verdict["grade_key"] == GradeKey.MODERATELY_POLAR.value
+    assert verdict["index"] is not None
+    assert body["studfile"]["class_key"] == "protic_polar"
+    assert "PROTIC" in body["flags"]["features"]
+
+
+def test_index_replaces_overestimated_raw_mu_grade():
+    # Gasteiger gives μ ≈ 5.6 D for nitromethane; the calibrated index does not
+    # let that single descriptor mark the solvent "highly polar".
+    body = analyse("C[N+](=O)[O-]")
+    verdict = body["verdict"]
+
+    assert verdict["consensus_grade_key"] == GradeKey.HIGHLY_POLAR.value
+    assert verdict["grade_key"] == GradeKey.MODERATELY_POLAR.value
+
+
+def test_aromatic_nitrogen_is_an_acceptor_and_sets_a_floor():
+    body = analyse("c1ccncc1")
+    verdict = body["verdict"]
+
+    assert verdict["index"] is not None
+    assert verdict["class_floor_key"] == GradeKey.LOW_POLAR.value
+    assert verdict["grade_key"] == GradeKey.LOW_POLAR.value
+
+
+@pytest.mark.parametrize("smiles", ["[NH4+]", "[Na+].CCO", "CCO.CO"])
+def test_index_is_not_fabricated_when_mu_is_undefined(smiles):
+    body = analyse(smiles)
+    verdict = body["verdict"]
+
+    assert verdict["index"] is None
+    assert verdict["index_grade_key"] == GradeKey.UNAVAILABLE.value
+    assert verdict["class_floor_key"] is None
+    assert verdict["grade_key"] == GradeKey.UNAVAILABLE.value
 
 
 def test_selected_system_availability_is_explicit_in_api():
@@ -357,7 +426,9 @@ def test_selected_system_availability_is_explicit_in_api():
     assert verdict["selected_system"]
     assert verdict["selected_available"] is True
     assert verdict["selected_reason"] is None
-    assert body["flags"]["rule_keys"] == [TextKey.RULE_SELECTED.value]
+    rules = body["flags"]["rule_keys"]
+    assert rules[0] == TextKey.RULE_SELECTED.value
+    assert TextKey.RULE_INDEX_FLOOR.value in rules
 
     rational = analyse("CCO")
     assert rational["verdict"]["selected_available"] is False
