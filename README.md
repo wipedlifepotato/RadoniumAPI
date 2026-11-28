@@ -8,7 +8,9 @@
 </p>
 
 </div>
-
+---
+# Docker
+`docker compose up -d`
 ---
 
 <div id="english"></div>
