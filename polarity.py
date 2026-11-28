@@ -566,15 +566,16 @@ THRESHOLDS: Dict[SystemKey, Tuple[float, ...]] = {
 # Numeric structural heuristic calibrated against common solvents/solutes.
 # It supplements, never replaces, the computed μ and never fabricates εr/P'.
 POLARITY_INDEX_BANDS: Tuple[float, ...] = (0.08, 0.18, 0.30, 0.45, 0.60, 0.78)
+# Sum of weights is 0.90.  "ionic" was removed because a net charge makes μ
+# unavailable and this index returns None; "hydrophilic" was removed because it
+# duplicated negative_logp.  Weights are not renormalised and bands are fixed.
 POLARITY_INDEX_WEIGHTS: Dict[str, float] = {
     "mu": 0.22,
     "tpsa": 0.07,
     "hbd": 0.06,
     "hba": 0.12,
-    "ionic": 0.01,
     "polar_group": 0.18,
     "aromatic_acceptor": 0.03,
-    "hydrophilic": 0.02,
     "negative_logp": 0.22,
 }
 POLAR_GROUP_KEYS = frozenset(
@@ -596,7 +597,10 @@ SMARTS_GROUPS: Tuple[Tuple[GroupKey, str], ...] = (
     (GroupKey.ALKYL, "[CX4]-[CX4]"),
     (GroupKey.AROMATIC, "[a]"),
     (GroupKey.HALOGEN, "[F,Cl,Br,I]"),
-    (GroupKey.CARBONYL, "[#6][CX3](=O)[#6,#8]"),
+    # Anchor on the carbonyl carbon itself: one match per C=O.  The old form
+    # [#6][CX3](=O)[#6,#8] missed aldehydes and amides (C(=O)N/H), and a form
+    # starting with a neighbour would count one group once per neighbour.
+    (GroupKey.CARBONYL, "[CX3](=O)"),
     (GroupKey.ETHER, "[CX3,CX4][OX2][CX4]"),
     (GroupKey.HYDROXYL, "[OX2H]"),
     (GroupKey.AMINE, "[NX3;H1,H2,H3;!$(N=*)]"),
@@ -1197,7 +1201,10 @@ def polarity_index(f: Dict[str, Any]) -> Optional[float]:
 
     Weights are an explicitly documented heuristic, not source scale values and
     not an experimental measurement.  An unavailable μ means the molecular
-    dipole is undefined (ion/mixture), so no number is fabricated.
+    dipole is undefined (ion/mixture), so no number is fabricated.  A net-zero
+    zwitterion is not "ionic" by formal charge and its μ comes from the same
+    neutral-molecule model; this number is a structural hint only, not a
+    measured property of a zwitterionic liquid.
     """
     if f["mu"] is None:
         return None
@@ -1208,11 +1215,9 @@ def polarity_index(f: Dict[str, Any]) -> Optional[float]:
         + w["tpsa"] * norm(f["tpsa"], 60.0)
         + w["hbd"] * (1.0 if f["hbd"] else 0.0)
         + w["hba"] * norm(min(f["hba"], 3), 3.0)
-        + w["ionic"] * (1.0 if f["ionic"] else 0.0)
         + w["polar_group"] * (1.0 if groups & POLAR_GROUP_KEYS else 0.0)
         + w["aromatic_acceptor"]
         * (1.0 if "aromatic" in groups and f["hba"] > 0 else 0.0)
-        + w["hydrophilic"] * norm(max(0.0, -f["logp"] - 0.3), 1.0)
         + w["negative_logp"] * norm(max(0.0, -f["logp"]), 3.0)
     )
     return round(max(0.0, min(1.0, value)), 4)
@@ -1228,7 +1233,11 @@ def grade_from_index(index: Optional[float]) -> GradeKey:
 
 
 def class_floor(f: Dict[str, Any]) -> GradeKey:
-    """Minimum grade implied by a computed structural class, when μ exists."""
+    """Structural hint, not a physical law or a measured lower bound.
+
+    analyse() uses it only when no liquid-phase scale is available; it must
+    never silently override a grade produced by another system.
+    """
     if f["mu"] is None:
         return GradeKey.UNAVAILABLE
     if f["protic"] and f["logp"] < -0.3:
@@ -1663,20 +1672,18 @@ def analyse(
     index_grade = grade_from_index(index)
     floor = class_floor(solute)
     # The raw μ bands are a poor solvent-polarity scale and are replaced by the
-    # calibrated index when no physical liquid-phase scale is available.  If a
-    # real scale (P°, εr, …) ever becomes available it still wins via max().
+    # calibrated index when no physical liquid-phase scale is available.  The
+    # index and the structural floor are heuristics: if a real scale (P°, εr, …)
+    # is available it decides alone and cannot be raised by a hint.
     physical_available = any(
         row["grade"] is not None and row["key"] is not SystemKey.DIPOLE
         for row in grade_rows
     )
-    raised = strongest_grade(
-        verdict_grade if physical_available else GradeKey.UNAVAILABLE,
-        index_grade,
-        floor,
-    )
-    if raised is not verdict_grade:
-        rules.append(TextKey.RULE_INDEX_FLOOR)
-    verdict_grade = raised
+    if not physical_available:
+        raised = strongest_grade(index_grade, floor)
+        if raised is not verdict_grade:
+            rules.append(TextKey.RULE_INDEX_FLOOR)
+        verdict_grade = raised
 
     systems = []
     for row in grade_rows:
