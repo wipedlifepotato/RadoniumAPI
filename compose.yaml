@@ -12,7 +12,6 @@ services:
         required: false
     environment:
       RADONIUM_LOCALES_DIR: ${RADONIUM_LOCALES_DIR:-/app/locales}
-    # The CLI flags override config.ini, which binds to 127.0.0.1 by default.
     command:
       - python3
       - main.py
@@ -22,11 +21,5 @@ services:
       - "1235"
       - --db
       - sqlite:////app/cache.db
-    volumes:
-      - cache-db:/app/cache.db
-      - chem-db:/app/chem.db
     restart: unless-stopped
 
-volumes:
-  cache-db:
-  chem-db:
