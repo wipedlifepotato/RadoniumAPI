@@ -13,6 +13,7 @@ from database import get_db, CachedName, NameToSmilesCache, PubChemToxicityCache
 from Molecule import Molecule
 from rdkit_router import router as rdkit_router, set_proxy as set_rdkit_proxy
 from inorg_router import router as inorg_router, set_proxy as set_inorg_proxy
+from polarity import router as polarity_router
 from i18n import get_text, get_lang
 import httpx
 
@@ -44,6 +45,10 @@ for route in rdkit_router.routes:
 
 # Подключаем Inorganic Chemistry роутер
 for route in inorg_router.routes:
+    app.routes.append(route)
+
+# Подключаем SMILES-driven полярность/растворимость
+for route in polarity_router.routes:
     app.routes.append(route)
 
 # ИСПРАВЛЕНИЕ: Создаем директорию, чтобы FastAPI не падал при старте, если ее нет

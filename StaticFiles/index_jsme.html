@@ -142,6 +142,18 @@
         }
         .result-table tr:nth-child(even) td { background: #fbfbfb; }
 
+        .polarity-table-wrap {
+            width: 100%;
+            max-height: 320px;
+            overflow: auto;
+            border: 1px solid #dcdde1;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .polarity-table-wrap .result-table { margin-top: 0; }
+        .polarity-section { margin-top: 10px; }
+        .polarity-section h4 { margin: 0 0 4px 0; font-size: 14px; }
+
         .warning-box {
             width: 100%;
             background: #fff3cd;
@@ -352,6 +364,7 @@
         <button class="tab-btn active" onclick="switchTab(event, 'basic')" data-i18n="basic">Basic</button>
         <button class="tab-btn" onclick="switchTab(event, 'adme')" data-i18n="adme">ADME <span class="badge badge-new">NEW</span></button>
         <button class="tab-btn" onclick="switchTab(event, 'analysis')" data-i18n="analysis">Analysis <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" onclick="switchTab(event, 'polarity')" data-i18n="polarity">Polarity</button>
         <button class="tab-btn" onclick="switchTab(event, 'huckel')" data-i18n="huckel">Hückel π <span class="badge badge-new">NEW</span></button>
         <button class="tab-btn" onclick="switchTab(event, 'advanced')" data-i18n="advanced">Advanced <span class="badge badge-new">NEW</span></button>
         <button class="tab-btn" onclick="switchTab(event, '3d')" data-i18n="viewer3d">3D Viewer <span class="badge badge-new">NEW</span></button>
@@ -412,6 +425,25 @@
                 <button class="btn-desc" onclick="getDescriptors()" data-i18n="descriptors">All Descriptors (200+)</button>
             </div>
             <div id="analysis_out" class="output-box">Analysis results will appear here...</div>
+        </div>
+    </div>
+
+    <!-- Polarity / Solvation Tools -->
+    <div id="tab-polarity" class="tab-content">
+        <div class="tools-panel">
+            <div class="tools-row">
+                <button class="btn-tool" onclick="getPolarity()" data-i18n="polarityBtn">Analyze polarity from SMILES</button>
+                <label>
+                    <span data-i18n="polaritySystemLabel">Classification system</span>
+                    <select id="polarity_system"><option value="rational">—</option></select>
+                </label>
+                <label>
+                    <span data-i18n="polaritySolventLabel">Solvent SMILES</span>
+                    <input type="text" id="polarity_solvent" value="O" data-i18n-placeholder="polaritySolventPlaceholder" placeholder="Solvent SMILES, e.g. O">
+                </label>
+            </div>
+            <div class="warning-box" data-i18n="polarityNote"></div>
+            <div id="polarity_out" class="output-box">Polarity results will appear here...</div>
         </div>
     </div>
 
@@ -796,6 +828,45 @@
             title: 'SMILES Редактор и Инструменты Анализа',
             load: 'Загрузить в JSME',
             basic: 'Базовый',
+            polarity: "Полярность",
+            polarityBtn: "Анализ из SMILES",
+            polaritySolventPlaceholder: "SMILES растворителя, напр. O",
+            polaritySystemLabel: "Система классификации",
+            polaritySolventLabel: "Растворитель (SMILES)",
+            polarityNote: "Числа рассчитываются из SMILES. Параметры без надёжной модели возвращают null; оценки не являются экспериментальными значениями. Механизмы — структурные эвристики, не энергии.",
+            polarityVerdict: "Вердикт",
+            polaritySelected: "Выбранная система",
+            polarityConsensus: "Консенсус",
+            polarityBasis: "Основание",
+            polarityParameters: "Параметры и происхождение",
+            polaritySystems: "Системы классификации",
+            polarityMechanisms: "Механизмы",
+            polarityApplied: "Применимые",
+            polarityExcluded: "Исключённые",
+            polaritySolubility: "Растворимость (QSPR)",
+            polarityConfidence: "Достоверность",
+            polarityNotes: "Примечания и правила",
+            polarityParam: "Параметр",
+            polarityValue: "Значение",
+            polarityEvidence: "Тип данных",
+            polarityMethod: "Метод",
+            polarityApplicability: "Применимость",
+            polarityUncertainty: "Неопределённость",
+            polaritySystem: "Система",
+            polarityGrade: "Класс",
+            polarityStrength: "Выраженность",
+            polarityMechanism: "Механизм",
+            polarityScore: "Оценка",
+            polarityDetail: "Обоснование",
+            polarityReason: "Причина исключения",
+            polarityUnavailableReason: "Причина недоступности",
+            polaritySolubilityMedium: "Среда",
+            polarityLevelBasis: "Основание уровня",
+            polarityUnavailable: "недоступно",
+            polarityScoreNote: "score — структурная эвристика, не энергия и не вероятность; разные механизмы напрямую не сравниваются.",
+            polarityError: "Ошибка запроса",
+            polarityNoData: "нет данных",
+            polaritySystemLoading: "загрузка систем…",
             adme: 'ADME',
             analysis: 'Анализ',
             advanced: 'Расширенный',
@@ -986,6 +1057,45 @@
             title: 'SMILES Editor & Analysis Tools',
             load: 'Load to JSME',
             basic: 'Basic',
+            polarity: "Polarity",
+            polarityBtn: "Analyze from SMILES",
+            polaritySolventPlaceholder: "Solvent SMILES, e.g. O",
+            polaritySystemLabel: "Classification system",
+            polaritySolventLabel: "Solvent (SMILES)",
+            polarityNote: "Numbers are calculated from SMILES. Parameters without a reliable model return null; estimates are not experimental values. Mechanisms are structural heuristics, not energies.",
+            polarityVerdict: "Verdict",
+            polaritySelected: "Selected system",
+            polarityConsensus: "Consensus",
+            polarityBasis: "Basis",
+            polarityParameters: "Parameters and provenance",
+            polaritySystems: "Classification systems",
+            polarityMechanisms: "Mechanisms",
+            polarityApplied: "Applied",
+            polarityExcluded: "Excluded",
+            polaritySolubility: "Solubility (QSPR)",
+            polarityConfidence: "Confidence",
+            polarityNotes: "Notes and rules",
+            polarityParam: "Parameter",
+            polarityValue: "Value",
+            polarityEvidence: "Data type",
+            polarityMethod: "Method",
+            polarityApplicability: "Applicability",
+            polarityUncertainty: "Uncertainty",
+            polaritySystem: "System",
+            polarityGrade: "Grade",
+            polarityStrength: "Strength",
+            polarityMechanism: "Mechanism",
+            polarityScore: "Score",
+            polarityDetail: "Evidence",
+            polarityReason: "Exclusion reason",
+            polarityUnavailableReason: "Reason unavailable",
+            polaritySolubilityMedium: "Medium",
+            polarityLevelBasis: "Level basis",
+            polarityUnavailable: "unavailable",
+            polarityScoreNote: "score is a structural heuristic, not energy or probability; scores of different mechanisms are not directly comparable.",
+            polarityError: "Request error",
+            polarityNoData: "no data",
+            polaritySystemLoading: "loading systems…",
             adme: 'ADME',
             analysis: 'Analysis',
             advanced: 'Advanced',
@@ -1176,6 +1286,45 @@
             title: 'SMILES Редактор та Інструменти Аналізу',
             load: 'Завантажити в JSME',
             basic: 'Базовий',
+            polarity: "Полярність",
+            polarityBtn: "Аналіз із SMILES",
+            polaritySolventPlaceholder: "SMILES розчинника, напр. O",
+            polaritySystemLabel: "Система класифікації",
+            polaritySolventLabel: "Розчинник (SMILES)",
+            polarityNote: "Числа обчислюються з SMILES. Параметри без надійної моделі повертають null; оцінки не є експериментальними значеннями. Механізми — структурні евристики, не енергії.",
+            polarityVerdict: "Вердикт",
+            polaritySelected: "Вибрана система",
+            polarityConsensus: "Консенсус",
+            polarityBasis: "Підстава",
+            polarityParameters: "Параметри та походження",
+            polaritySystems: "Системи класифікації",
+            polarityMechanisms: "Механізми",
+            polarityApplied: "Застосовні",
+            polarityExcluded: "Виключені",
+            polaritySolubility: "Розчинність (QSPR)",
+            polarityConfidence: "Достовірність",
+            polarityNotes: "Примітки та правила",
+            polarityParam: "Параметр",
+            polarityValue: "Значення",
+            polarityEvidence: "Тип даних",
+            polarityMethod: "Метод",
+            polarityApplicability: "Застосовність",
+            polarityUncertainty: "Невизначеність",
+            polaritySystem: "Система",
+            polarityGrade: "Клас",
+            polarityStrength: "Виразність",
+            polarityMechanism: "Механізм",
+            polarityScore: "Оцінка",
+            polarityDetail: "Обґрунтування",
+            polarityReason: "Причина виключення",
+            polarityUnavailableReason: "Причина недоступності",
+            polaritySolubilityMedium: "Середовище",
+            polarityLevelBasis: "Підстава рівня",
+            polarityUnavailable: "недоступно",
+            polarityScoreNote: "score — структурна евристика, не енергія і не ймовірність; оцінки різних механізмів напряму не порівнюються.",
+            polarityError: "Помилка запиту",
+            polarityNoData: "немає даних",
+            polaritySystemLoading: "завантаження систем…",
             adme: 'ADME',
             analysis: 'Аналіз',
             advanced: 'Розширений',
@@ -1366,6 +1515,45 @@
             title: 'Editor SMILES y Herramientas de Análisis',
             load: 'Cargar en JSME',
             basic: 'Básico',
+            polarity: "Polaridad",
+            polarityBtn: "Analizar desde SMILES",
+            polaritySolventPlaceholder: "SMILES del disolvente, p. ej. O",
+            polaritySystemLabel: "Sistema de clasificación",
+            polaritySolventLabel: "Disolvente (SMILES)",
+            polarityNote: "Los números se calculan a partir de SMILES. Los parámetros sin modelo fiable devuelven null; las estimaciones no son valores experimentales. Los mecanismos son heurísticas estructurales, no energías.",
+            polarityVerdict: "Veredicto",
+            polaritySelected: "Sistema seleccionado",
+            polarityConsensus: "Consenso",
+            polarityBasis: "Base",
+            polarityParameters: "Parámetros y procedencia",
+            polaritySystems: "Sistemas de clasificación",
+            polarityMechanisms: "Mecanismos",
+            polarityApplied: "Aplicables",
+            polarityExcluded: "Excluidos",
+            polaritySolubility: "Solubilidad (QSPR)",
+            polarityConfidence: "Confianza",
+            polarityNotes: "Notas y reglas",
+            polarityParam: "Parámetro",
+            polarityValue: "Valor",
+            polarityEvidence: "Tipo de dato",
+            polarityMethod: "Método",
+            polarityApplicability: "Aplicabilidad",
+            polarityUncertainty: "Incertidumbre",
+            polaritySystem: "Sistema",
+            polarityGrade: "Clase",
+            polarityStrength: "Intensidad",
+            polarityMechanism: "Mecanismo",
+            polarityScore: "Puntuación",
+            polarityDetail: "Evidencia",
+            polarityReason: "Motivo de exclusión",
+            polarityUnavailableReason: "Motivo de no disponibilidad",
+            polaritySolubilityMedium: "Medio",
+            polarityLevelBasis: "Base del nivel",
+            polarityUnavailable: "no disponible",
+            polarityScoreNote: "score es una heurística estructural, no energía ni probabilidad; las puntuaciones de distintos mecanismos no son directamente comparables.",
+            polarityError: "Error de solicitud",
+            polarityNoData: "sin datos",
+            polaritySystemLoading: "cargando sistemas…",
             adme: 'ADME',
             analysis: 'Análisis',
             advanced: 'Avanzado',
@@ -1693,6 +1881,145 @@
         document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
         document.getElementById('tab-' + tabName).classList.add('active');
         event.currentTarget.classList.add('active');
+    }
+
+    // --- Polarity / Solvation Endpoints ---
+
+    function polVal(value, digits = 2) {
+        if (value === null || value === undefined) return escapeHtml(t('polarityUnavailable'));
+        if (typeof value === 'number') return Number(value).toFixed(digits);
+        return escapeHtml(value);
+    }
+
+    function polTable(headerKeys, rows) {
+        if (!rows.length) return `<div>${escapeHtml(t('polarityNoData'))}</div>`;
+        const head = headerKeys.map(key => `<th>${escapeHtml(t(key))}</th>`).join('');
+        const body = rows.map(cells => `<tr>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+        return `<div class="polarity-table-wrap"><table class="result-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+
+    async function loadPolaritySystems() {
+        const select = document.getElementById('polarity_system');
+        const previous = select.value || 'rational';
+        try {
+            const res = await fetch(`${rdkit_api_h}polarity/api/systems?lang=${currentLang}`);
+            const data = await res.json();
+            if (!res.ok || !Array.isArray(data.systems)) throw new Error('systems');
+            select.innerHTML = data.systems.map(system =>
+                `<option value="${escapeHtml(system.key)}">${escapeHtml(system.name)}</option>`
+            ).join('');
+            if (Array.from(select.options).some(option => option.value === previous)) {
+                select.value = previous;
+            }
+        } catch (e) {
+            if (!select.options.length) {
+                select.innerHTML = `<option value="rational">${escapeHtml(t('polarityUnavailable'))}</option>`;
+            }
+        }
+        return select.value || 'rational';
+    }
+
+    async function getPolarity() {
+        const smiles = document.getElementById('smiles').value.trim();
+        const solvent = document.getElementById('polarity_solvent').value.trim() || 'O';
+        const out = document.getElementById('polarity_out');
+        if (!smiles) return;
+        out.innerHTML = `<b>${escapeHtml(t('polaritySystemLoading'))}</b>`;
+
+        const system = await loadPolaritySystems();
+        try {
+            const url = `${rdkit_api_h}polarity/api/analyze?smiles=${encodeURIComponent(smiles)}`
+                + `&system=${encodeURIComponent(system)}&solvent_smiles=${encodeURIComponent(solvent)}`
+                + `&lang=${currentLang}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (!res.ok) {
+                out.innerHTML = `<span style="color:red">${escapeHtml(t('polarityError'))}: ${escapeHtml(data.detail || '')}</span>`;
+                return;
+            }
+
+            const verdict = data.verdict;
+            let html = `<div class="polarity-section">`
+                + `<b>${escapeHtml(t('polarityVerdict'))}:</b> ${escapeHtml(verdict.grade)}<br>`
+                + `<b>${escapeHtml(t('polaritySelected'))}:</b> ${escapeHtml(verdict.selected_system)} — `
+                + `${escapeHtml(verdict.selected_grade)} (${polVal(verdict.value)})<br>`
+                + `<b>${escapeHtml(t('polarityConsensus'))}:</b> ${escapeHtml(verdict.consensus_grade)}<br>`
+                + `<b>${escapeHtml(t('polarityBasis'))}:</b> ${escapeHtml(verdict.basis)}<br>`
+                + (verdict.selected_reason
+                    ? `<b>${escapeHtml(t('polarityUnavailableReason'))}:</b> ${escapeHtml(verdict.selected_reason)}<br>` : '')
+                + (data.dipole.value === null && data.dipole.info && data.dipole.info.reason
+                    ? `<b>${escapeHtml(t('polarityUnavailableReason'))}:</b> ${escapeHtml(data.dipole.info.reason)}<br>` : '')
+                + `<b>${escapeHtml(t('polaritySolventLabel'))}:</b> ${escapeHtml(data.solvent_smiles)}<br>`
+                + `<b>${escapeHtml(t('polarityNotes'))}:</b> `
+                + data.flags.rules.map(rule => escapeHtml(rule)).join('; ')
+                + `</div>`;
+
+            html += `<div class="polarity-section"><h4>${escapeHtml(t('polarityParameters'))}</h4>`
+                + polTable(
+                    ['polarityParam', 'polarityValue', 'polarityEvidence', 'polarityMethod', 'polarityApplicability', 'polarityUncertainty'],
+                    data.parameters.map(p => [
+                        escapeHtml(p.label),
+                        polVal(p.value),
+                        escapeHtml(p.evidence_label),
+                        escapeHtml(p.method),
+                        escapeHtml(p.applicability),
+                        escapeHtml(p.uncertainty),
+                    ])
+                ) + `</div>`;
+
+            html += `<div class="polarity-section"><h4>${escapeHtml(t('polaritySystems'))}</h4>`
+                + polTable(
+                    ['polaritySystem', 'polarityValue', 'polarityGrade', 'polarityBasis', 'polarityReason'],
+                    data.systems.map(s => [
+                        escapeHtml(s.name),
+                        polVal(s.value),
+                        escapeHtml(s.grade),
+                        escapeHtml(s.basis),
+                        escapeHtml(s.reason || ''),
+                    ])
+                ) + `</div>`;
+
+            html += `<div class="polarity-section"><h4>${escapeHtml(t('polarityMechanisms'))}</h4>`
+                + `<b>${escapeHtml(t('polarityApplied'))}:</b>`
+                + polTable(
+                    ['polarityMechanism', 'polarityScore', 'polarityStrength', 'polarityEvidence', 'polarityDetail'],
+                    data.mechanisms.applied.map(m => [
+                        escapeHtml(m.name),
+                        `${polVal(m.score)} (${escapeHtml(m.score_type_label)})`,
+                        escapeHtml(m.strength),
+                        escapeHtml(m.evidence_label || m.score_type_label),
+                        escapeHtml(m.evidence_text),
+                    ])
+                )
+                + `<b>${escapeHtml(t('polarityExcluded'))}:</b>`
+                + polTable(
+                    ['polarityMechanism', 'polarityReason'],
+                    data.mechanisms.excluded.map(m => [escapeHtml(m.name), escapeHtml(m.reason)])
+                )
+                + `<div>${escapeHtml(t('polarityScoreNote'))}</div></div>`;
+
+            const sol = data.solubility;
+            html += `<div class="polarity-section"><b>${escapeHtml(t('polaritySolubility'))}:</b> `
+                + `${escapeHtml(sol.label)} — logS ${polVal(sol.logS_mol_L)}<br>`
+                + `<b>${escapeHtml(t('polaritySolubilityMedium'))}:</b> ${escapeHtml(sol.medium)}<br>`
+                + `${escapeHtml(sol.method)} (${escapeHtml(sol.evidence_label)})<br>`
+                + `<b>${escapeHtml(t('polarityLevelBasis'))}:</b> ${escapeHtml(sol.level_basis)}<br>`
+                + `${escapeHtml(sol.note || '')}<br>`
+                + `${escapeHtml(sol.reason || '')}<br>`
+                + sol.factors.map(f => `${escapeHtml(f.label)}: ${escapeHtml(f.value)}`).join(' | ')
+                + `</div>`;
+
+            html += `<div class="polarity-section"><b>${escapeHtml(t('polarityConfidence'))}:</b> `
+                + `${escapeHtml(data.confidence.label)}<br>`
+                + data.confidence.factors.map(f => `• ${escapeHtml(f)}<br>`).join('')
+                + `<b>${escapeHtml(t('polarityNotes'))}:</b><br>`
+                + data.notes.map(note => `• ${escapeHtml(note)}<br>`).join('')
+                + `</div>`;
+
+            out.innerHTML = html;
+        } catch (e) {
+            out.innerHTML = `<span style="color:red">${escapeHtml(t('polarityError'))}: ${escapeHtml(e.message || '')}</span>`;
+        }
     }
 
     // --- Basic Endpoints ---
