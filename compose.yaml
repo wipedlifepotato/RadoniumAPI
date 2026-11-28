@@ -1,0 +1,32 @@
+services:
+  chem:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: chem-smiles-api:local
+    container_name: chem-smiles-api
+    ports:
+      - "1235:1235"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RADONIUM_LOCALES_DIR: ${RADONIUM_LOCALES_DIR:-/app/locales}
+    # The CLI flags override config.ini, which binds to 127.0.0.1 by default.
+    command:
+      - python3
+      - main.py
+      - --host
+      - 0.0.0.0
+      - --port
+      - "1235"
+      - --db
+      - sqlite:////app/cache.db
+    volumes:
+      - cache-db:/app/cache.db
+      - chem-db:/app/chem.db
+    restart: unless-stopped
+
+volumes:
+  cache-db:
+  chem-db:
