@@ -1,0 +1,18 @@
+ENTRY       M00307            Pathway   Module
+NAME        Pyruvate oxidation, pyruvate => acetyl-CoA
+DEFINITION  ((K00163,K00161+K00162)+K00627+K00382-K13997),(K00169+K00170+K00171+(K00172,K00189)),K03737,(K28726+K28727+K28729+K28728),K21682
+CLASS       Pathway modules; Carbohydrate metabolism; Central carbohydrate metabolism
+PATHWAY     map00010  Glycolysis / Gluconeogenesis
+            map00020  Citrate cycle (TCA cycle)
+            map00620  Pyruvate metabolism
+            map00785  Lipoic acid metabolism
+            map01200  Carbon metabolism
+            map01210  2-Oxocarboxylic acid metabolism
+            map01100  Metabolic pathways
+ORTHOLOGY   K00163,K00161,K00162,K00627,K00382,K13997  pyruvate dehydrogenase complex [EC:1.2.4.1 2.3.1.12 1.8.1.4] [RN:R00209 R00014 R03270 R02569 R07618]
+            K00169,K00170,K00171,K00172,K00189  pyruvate:ferredoxin oxidoreductase [EC:1.2.7.1] [RN:R01196]
+            K03737  pyruvate-ferredoxin/flavodoxin oxidoreductase [EC:1.2.7.1 1.2.8.1] [RN:R01196 R10866]
+            K28726,K28727,K28729,K28728  pyruvate synthase (flavodoxin) [EC:1.2.8.1] [RN:R10866]
+            K21682  pyruvate dehydrogenase (NADP+) [EC:1.2.1.51] [RN:R00210]
+COMPLETE    hsa  Homo sapiens (human)
+            ptr  Pan troglodytes (chimpanzee)

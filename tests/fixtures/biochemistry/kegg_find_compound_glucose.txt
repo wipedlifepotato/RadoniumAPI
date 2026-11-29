@@ -1,0 +1,113 @@
+C00029	UDP-glucose; UDPglucose; UDP-D-glucose; Uridine diphosphate glucose; UDP-alpha-D-glucose
+C00031	D-Glucose; Grape sugar; Dextrose; Glucose; D-Glucopyranose
+C00092	D-Glucose 6-phosphate; Glucose 6-phosphate; Robison ester
+C00103	D-Glucose 1-phosphate; alpha-D-Glucose 1-phosphate; Cori ester; D-Glucose alpha-1-phosphate
+C00140	N-Acetyl-D-glucosamine; N-Acetylchitosamine; 2-Acetamido-2-deoxy-D-glucose; GlcNAc
+C00221	beta-D-Glucose; beta-D-Glucopyranose
+C00267	alpha-D-Glucose
+C00329	D-Glucosamine; Chitosamine; 2-Amino-2-deoxy-D-glucose
+C00394	GDP-glucose; GDP-D-glucose; GDP-alpha-D-glucose
+C00498	ADP-glucose; ADP-alpha-D-glucose; Adenosine diphosphoglucose
+C00501	CDP-glucose; CDP-D-Glucose
+C00586	2-Deoxy-D-glucose; 2-Deoxy-D-arabino-hexose; D-arabino-2-Deoxyhexose
+C00663	beta-D-Glucose 1-phosphate
+C00668	alpha-D-Glucose 6-phosphate
+C00718	Amylose; Amylose chain; (1,4-alpha-D-Glucosyl)n; (1,4-alpha-D-Glucosyl)n+1; (1,4-alpha-D-Glucosyl)n-1; 4-{(1,4)-alpha-D-Glucosyl}(n-1)-D-glucose; 1,4-alpha-D-Glucan
+C00842	dTDP-glucose; dTDP-D-glucose; dTDP-alpha-D-glucose
+C01009	UDP-2-deoxyglucose
+C01158	1-O-Galloyl-beta-D-glucose; 1-Galloyl-beta-glucose; beta-Glucogallin; 1-Galloyl-beta-D-glucose
+C01172	beta-D-Glucose 6-phosphate
+C01175	1-O-Sinapoyl-beta-D-glucose; 1-O-Sinapoyl beta-D-glucoside
+C01219	CDP-4-dehydro-6-deoxy-D-glucose
+C01231	alpha-D-Glucose 1,6-bisphosphate; alpha-D-Glucose 1,6-biphosphate; D-Glucose 1,6-bisphosphate
+C01518	Nigerose; Sakebiose; 3-O-alpha-D-Glucopyranosyl-D-glucose
+C02048	Laminaribiose; Laminariaceae; 3-beta-D-Glucosyl-D-glucose
+C02130	Acetyl-maltose; 6-O-Acetyl-alpha-D-glucopyranosyl-(1->4)-D-glucose
+C02264	D-Glucose oxime
+C02522	6-Deoxy-D-glucose; D-Quinovose; 6-Deoxy-D-glucopyranose; D-Chinovose; D-Glucomethylose; Isorhamnose; D-Epifucose; Isorhodeose
+C02655	6-Acetyl-D-glucose
+C02779	2-Dehydro-D-glucose
+C02827	D-Glucose 6-sulfate
+C03018	Oligoglycosylglucose
+C03367	6-alpha-Maltosylglucose
+C03598	CDP-3,6-dideoxy-D-glucose; CDP-paratose; CDP-alpha-D-paratose; CDP-3,6-dideoxy-alpha-D-ribo-hexose
+C03799	Polyprenylphosphate-glucose
+C03811	alpha-D-Glucose 3-phosphate
+C04089	UDP-4-dehydro-6-deoxy-D-glucose; UDP-4-keto-6-deoxy-D-glucose; UDP-4-oxo-6-deoxy-D-glucose; UDP-4-dehydro-6-deoxy-alpha-D-glucose
+C04101	1-O,6-O-Digalloyl-beta-D-glucose
+C04197	Indole-3-acetyl-beta-1-D-glucoside; 1-O-(Indol-3-yl)acetyl-beta-D-glucose
+C04268	dTDP-4-amino-4,6-dideoxy-D-glucose; dTDP-4-amino-4,6-dideoxy-alpha-D-glucose; dTDP-viosamine; dTDP-4-amino-4,6-dideoxy-alpha-D-glucopyranose
+C04275	1,2-Bis-O-sinapoyl-beta-D-glucose; 1,2-Bis-O-sinapoyl-beta-D-glucoside
+C04297	CDP-4-dehydro-3,6-dideoxy-D-glucose; CDP-3,6-dideoxy-D-erythro-hexos-4-ulose; CDP-4-dehydro-3,6-dideoxy-alpha-D-glucose
+C04360	1-O,2-O,6-O-Trigalloyl-beta-D-glucose; 1,2,6-Trigalloylglucose
+C04473	3-alpha-D-Galactosyl-[lipopolysaccharide glucose]
+C04516	1,2,3,6-Tetrakis-O-galloyl-beta-D-glucose; 1,2,3,6-Tetra-O-galloyl-beta-D-glucose
+C04534	6-Phospho-beta-D-glucosyl-(1,4)-D-glucose; Cellobiose 6'-phosphate; Cellobiose 6-phosphate
+C04566	Membrane-derived-oligosaccharide D-glucose
+C04576	Pentagalloylglucose; 1,2,3,4,6-Pentakis-O-galloyl-beta-D-glucose; Pentagalloyl-beta-D-glucose
+C04613	UDP-2-acetamido-4-dehydro-2,6-dideoxyglucose; UDP-2-acetamido-2,6-dideoxy-alpha-D-xylo-hexos-4-ulose; UDP-2-acetamido-2,6-dideoxy-alpha-D-xylo-hex-4-ulose; UDP-2-acetamido-2,6-dideoxy-alpha-D-xylohex-4-ulose; UDP-4-keto-6-deoxy-GlcNAc
+C04630	UDP-2-acetamido-4-amino-2,4,6-trideoxy-alpha-D-glucose; UDP-4-amino-4,6-dideoxy-N-acetyl-alpha-D-glucosamine; UDP-N-acetylbacillosamine
+C04645	6-(D-Glucose-1-phospho)-D-mannosylglycoprotein; Glycoprotein 6-(D-glucose-1-phospho)-D-mannose
+C04725	Oligosaccharide containing 6-methyl-D-glucose units; 1,4-alpha-D-Glucooligosaccharide containing 6-O-methyl-D-glucose units
+C04794	3-(4-Deoxy-beta-D-gluc-4-enuronosyl)-N-acetyl-D-glucosamine; 3-(4-Deoxy-alpha-L-threo-hex-4-enopyranosyluronic acid)-2-acetamido-2-deoxy-D-glucose
+C04809	Membrane-derived-oligosaccharide 6-(glycerophospho)-D-glucose
+C05402	Melibiose; 6-O-(alpha-D-Galactopyranosyl)-D-glucopyranose; D-Gal-alpha1->6D-Glucose
+C05404	D-Gal alpha 1->6D-Gal alpha 1->6D-Glucose; D-Gal-alpha1->6D-Gal-alpha1->6D-Glucose; Manninotriose
+C06018	dTDP-4-acetamido-4,6-dideoxy-D-glucose; dTDP-4-acetamido-4,6-dideoxy-alpha-D-glucose; dTDP-N-acetylviosamine
+C06369	2-Deoxy-D-glucose 6-phosphate
+C06478	3,6-Anhydroglucose; 3,6-Anhydro-D-glucose
+C06620	dTDP-3,4-dioxo-2,6-dideoxy-D-glucose; dTDP-3,4-didehydro-2,6-dideoxy-alpha-D-glucose; dTDP-3,4-diketo-2,6-dideoxy-D-glucose; dTDP-3,4-diketo-2,6-dideoxyglucose
+C08193	Aurothioglucose
+C08245	6-O-beta-D-Xylopyranosyl-D-glucose; Primeverose
+C10243	1,2,3,4-Tetragalloyl-alpha-D-glucose
+C10433	1-Caffeoyl-beta-D-glucose
+C11907	dTDP-4-oxo-6-deoxy-D-glucose; dTDP-4-dehydro-6-deoxy-D-glucose; dTDP-4-dehydro-6-deoxy-alpha-D-glucose; dTDP-4-dehydro-6-deoxy-alpha-D-glucopyranose; dTDP-4-oxo-6-deoxy-alpha-D-glucose; dTDP-4-dehydro-6-deoxy-alpha-D-galactose; dTDP-4-dehydro-6-deoxy-D-galactose; dTDP-6-deoxy-D-xylo-hexos-4-ulose; dTDP-6-deoxy-D-xylo-4-hexulose; 4,6-Dideoxy-4-oxo-dTDP-D-glucose; dTDP-4-keto-6-deoxy-D-glucose; dTDP-4-keto-6-deoxyglucose
+C11908	dTDP-3-oxo-6-deoxy-D-glucose; dTDP-3-oxo-6-deoxy-alpha-D-glucose; dTDP-3-dehydro-6-deoxy-alpha-D-glucopyranose; dTDP-3-dehydro-6-deoxy-alpha-D-glucose; dTDP-3-keto-6-deoxy-alpha-D-glucose; dTDP-3-keto-6-deoxyglucose; dTDP-6-deoxy-D-ribo-hexos-3-ulose; 3,6-Dideoxy-3-oxo-dTDP-D-glucose
+C11909	dTDP-3-oxo-4,6-dideoxy-D-glucose; dTDP-3-oxo-4,6-dideoxy-alpha-D-glucose; dTDP-3-dehydro-4,6-dideoxy-alpha-D-glucopyranose; dTDP-3-keto-4,6-dideoxy-D-glucose; dTDP-3-keto-4,6-dideoxyglucose
+C11910	dTDP-3-amino-3,4,6-trideoxy-D-glucose; dTDP-3-amino-3,4,6-trideoxy-alpha-D-glucose; dTDP-3-amino-3,4,6-trideoxy-alpha-D-glucopyranose; dTDP-3-amino-3,4,6-trideoxyglucose
+C11911	dTDP-D-desosamine; dTDP-3-dimethylamino-3,4,6-trideoxy-D-glucose; dTDP-alpha-D-desosamine; dTDP-3-dimethylamino-3,4,6-trideoxy-alpha-D-glucose; dTDP-3-dimethylamino-3,4,6-trideoxy-alpha-D-glucopyranose
+C11922	dTDP-4-oxo-2,6-dideoxy-D-glucose; dTDP-4-oxo-2,6-dideoxy-alpha-D-glucose; dTDP-4-dehydro-2,6-dideoxy-alpha-D-glucose; dTDP-4-keto-2,6-dideoxy-D-glucose; dTDP-4-keto-2,6-dideoxyglucose
+C11923	dTDP-D-olivose; dTDP-2,6-dideoxy-D-glucose; dTDP-alpha-D-olivose
+C11925	dTDP-3-amino-3,6-dideoxy-D-glucose; dTDP-3-amino-3,6-dideoxy-alpha-D-glucopyranose; dTDP-3-amino-3,6-dideoxy-alpha-D-glucose
+C12067	2-Deoxy-2-dimethylamino-alpha-D-Glucose
+C12210	UDP-3-ketoglucose; UDP-3-keto-D-glucose
+C12212	Kanosamine; D-Kanosamine; 3-Amino-3-deoxy-D-glucose
+C12318	dTDP-3-amino-2,3,6-trideoxy-4-keto-D-glucose; dTDP-3-amino-2,3,6-trideoxy-D-threo-hexopyranos-4-ulose; dTDP-3-amino-4-oxo-2,3,6-trideoxy-D-glucose; dTDP-3-amino-4-keto-2,3,6-trideoxy-D-glucose
+C15479	D-Quinovosamine; 2-Amino-2,6-dideoxy-D-glucose
+C15481	N-Acetyl-D-quinovosamine; 2-Acetamido-2,6-dideoxy-D-glucose
+C15541	NDP-glucose; NDP-D-glucose; NDP-alpha-D-glucose
+C15548	2-alpha-D-Glucosyl-D-glucose; Kojibiose; alpha-D-Glucopyranosyl-(1->2)-D-glucopyranose
+C15906	Glucose-dependent insulinotropic peptide; Gastric inhibitory peptide; GIP
+C15970	Abscisic acid glucose ester; Abscisic acid-beta-D-glucopyranosyl ester; beta-D-Glucopyranosyl abscisate
+C16827	p-Coumaroyl-D-glucose; 1-O-(4-Coumaroyl)-beta-D-glucose; 1-O-(4-Hydroxycinnamoyl)-beta-D-glucose
+C17087	dTDP-(3R)-amino-3,6-dideoxy-D-glucose; dTDP-3-amino-3,6-dideoxy-D-allose
+C17093	dTDP-3-amino-4,6-dideoxy-3,4-dehydroglucose
+C17139	dTDP-3,4-dioxo-2,6-dideoxy-L-glucose
+C17326	CDP-4-dehydro-3,6-dideoxy-D-glucose epimer
+C17458	Gallotannin; 1,3,6-Tri-o-galloyl-beta-D-glucose
+C17759	1-O-Feruloyl-beta-D-glucose; 1-Feruloyl-D-glucose
+C18029	dTDP-3-oxo-2,6-dideoxy-D-glucose; dTDP-(2,6-dideoxy-alpha-D-erythro-hexopyranos-3-ulos-1-yl) ester; dTDP-3-keto-2,6-dideoxyglucose; dTDP-3-dehydro-2,6-dideoxy-alpha-D-glucose
+C18032	dTDP-4-oxo-2,3,6-trideoxy-D-glucose; dTDP-[(2R,6R)-tetrahydro-6-methyl-5-oxo-2H-pyran-2-yl] ester; dTDP-4-dehydro-2,3,6-trideoxy-alpha-D-hexopyranose; dTDP-4-keto-2,3,6-trideoxy-D-glucose
+C18033	dTDP-4-amino-2,3,4,6-tetradeoxy-D-glucose; dTDP-[(2R,5S,6R)-5-aminotetrahydro-6-methyl-2H-pyran-2-yl] ester; dTDP-4-amino-2,3,4,6-tetradeoxy-alpha-D-erythro-hexopyranose
+C18035	dTDP-3-methyl-4-oxo-2,6-dideoxy-D-glucose; dTDP-(2,6-dideoxy-3-C-methyl-alpha-D-threo-hexopyranos-4-ulos-1-yl) ester; dTDP-4-keto-3-C-methyl-2,6-dideoxyglucose; dTDP-4-dehydro-3-C-methyl-2,6-dideoxy-alpha-D-glucose
+C19632	Kojibiose; 2-O-alpha-D-Glucopyranosyl-D-glucose
+C20470	1-O-Vanilloyl-beta-D-glucose
+C20577	6-Tuliposide A; 6-O-(4-Hydroxy-2-methylenebutanoyl)-D-glucose
+C20668	3-Dehydro-D-glucose 6-phosphate
+C20829	Sulfoquinovose; 6-Sulfo-D-quinovose; 6-Deoxy-6-sulfo-D-glucopyranose; 6-Deoxy-6-sulfo-D-glucose
+C20978	Glucoselysine
+C20979	Glucoselysine-6-phosphate
+C21073	dTDP-3-N,N-dimethylamino-2,3,6-trideoxy-4-keto-D-glucose; dTDP-3-N,N-dimethylamino-4-oxo-2,3,6-trideoxy-D-glucose; dTDP-3-N,N-dimethylamino-4-keto-2,3,6-trideoxy-D-glucose
+C21186	6-Tuliposide B; 6-O-[(3S)-3,4-Dihydroxy-2-methylenebutanoyl]-D-glucose
+C21348	dTDP-4-hydroxyamino-4,6-dideoxy-alpha-D-glucose
+C21395	dTDP-4-(methylamino)-2,3,4,6-tetradeoxy-D-glucose; dTDP-4-(methylamino)-2,3,4,6-tetradeoxy-alpha-D-erythro-hexopyranose
+C22097	(1->6)-alpha-D-Glucan containing a (1->3)-alpha-D-glucose branch
+C22230	(1->6)-alpha-D-Glucan containing a (1->2)-alpha-D-glucose branch
+C22247	UDP-2-acetamido-4-(D-alanylamino)-2,4,6-trideoxy-alpha-D-glucopyranose; UDP-2-acetamido-4-(D-alanylamino)-2,4,6-trideoxy-alpha-D-glucose
+C22257	dTDP-3-acetamido-3,6-dideoxy-alpha-D-glucose; dTDP-D-Qui3NAc
+C22260	UDP-2-acetamido-2,6-dideoxy-beta-L-glucose; UDP-L-QuiNAc
+C22262	UDP-2-acetamido-2,6-dideoxy-alpha-D-glucose; UDP-N-acetyl-alpha-D-quinovosamine; UDP-N-acetyl-6-deoxy-alpha-D-glucosamine; UDP-D-QuiNAc
+C22430	Phenyllactylglucose
+C22508	6-Dehydro-D-glucose; 6-Oxo-Glc; 6-Oxo-D-quinovose
+C22635	3-Dehydro-D-glucopyranose; 3-Dehydro-D-glucose
+C22855	Glucose monomycolate; GMM

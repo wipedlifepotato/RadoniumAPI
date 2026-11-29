@@ -3044,9 +3044,10 @@
         } catch (e) { out.innerHTML = "API Connection Error"; }
     }
 </script>
-<center><p>For periodatic table use 'Kalzium' or <a href='#' id='periodaticTable' target='_blank'>Not recomended, but there is periodatic table</a></p></center>
+<center><p>For periodatic table use 'Kalzium' or <a href='#' id='periodaticTable' target='_blank'>Not recomended, but there is periodatic table</a> · <a href='#' id='biochemistryPage' target='_blank'>Known biochemical pathways</a></p></center>
 <script>
 	document.getElementById('periodaticTable').href= isLocal ? '/periodatic_table' : nginx_path+"/periodatic_table"
+	document.getElementById('biochemistryPage').href= isLocal ? '/biochemistry' : nginx_path+"/biochemistry"
 </script>
 </body>
 </html>

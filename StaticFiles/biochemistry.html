@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known biochemical pathways</title>
+<style>
+  :root { color-scheme: light; --border: #d9dee6; --muted: #5b6573; --accent: #1d6fb8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c2430; background: #f5f7fa; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 1.2rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
+  p.subtitle { margin: 0 0 1rem; color: var(--muted); }
+  .panel { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  input[type=text] { flex: 1 1 320px; min-width: 0; padding: .7rem .8rem; border: 1px solid var(--border); border-radius: 7px; font-size: 1rem; }
+  button { padding: .65rem 1rem; border: 1px solid var(--accent); border-radius: 7px; background: var(--accent); color: #fff; cursor: pointer; font-size: .95rem; }
+  button.secondary { background: #fff; color: var(--accent); }
+  button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #9ecbfa; outline-offset: 2px; }
+  .examples { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+  .examples button { font-size: .85rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .badge { border: 1px solid var(--border); border-radius: 999px; padding: .3rem .7rem; font-size: .85rem; background: #f8fafc; }
+  .badge.off { color: #9a2f2f; border-color: #e6b7b7; background: #fff5f5; }
+  .notice { border-left: 4px solid #c98a00; background: #fff9e8; padding: .6rem .8rem; margin-top: .8rem; border-radius: 5px; }
+  .hit, .claim, .prov { border-top: 1px solid var(--border); padding: .55rem 0; }
+  .hit:first-child, .claim:first-child, .prov:first-child { border-top: 0; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .7rem; }
+  .svg-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: .5rem; }
+  .svg-scroll svg { min-width: 760px; display: block; }
+  .biochem-title { font-size: 14px; font-weight: 600; fill: #1c2430; }
+  .biochem-meta, .biochem-caption { font-size: 10px; fill: var(--muted); }
+  .biochem-edge { stroke: #5b6573; stroke-width: 1.6; }
+  .biochem-node { cursor: pointer; }
+  .biochem-node circle { fill: #e8f4ff; stroke: var(--accent); stroke-width: 2; }
+  .biochem-node rect { fill: #eef8ee; stroke: #2f8b4c; stroke-width: 2; }
+  .biochem-node:hover circle, .biochem-node:hover rect { filter: brightness(.94); }
+  .biochem-node-label { font-size: 10px; fill: #12263a; text-anchor: middle; font-weight: 600; }
+  .biochem-caption { text-anchor: middle; }
+  .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .48); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 10; }
+  .modal.hidden { display: none; }
+  .modal-card { background: #fff; border-radius: 12px; max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 1.2rem; }
+  .modal-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+  a { color: var(--accent); }
+  ul { margin: .35rem 0 0 1.1rem; padding: 0; }
+  li { margin: .2rem 0; }
+  @media (max-width: 700px) {
+    .wrap { padding: .7rem; }
+    .panel { padding: .8rem; }
+    .modal-card { padding: .9rem; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1 data-i18n="biochemistry.title">Known biochemical pathways</h1>
+    <p class="subtitle" data-i18n="biochemistry.subtitle">Curated KEGG/Rhea/UniProt/ChEBI evidence; no predicted reactions</p>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <label for="biochemQuery" class="muted" data-i18n="biochemistry.placeholder" style="flex-basis:100%">SMILES or metabolite name</label>
+      <input id="biochemQuery" type="text" data-i18n-placeholder="biochemistry.placeholder" placeholder="SMILES or metabolite name (e.g. glucose)">
+      <button id="biochemAnalyze" type="button" data-i18n="biochemistry.analyze">Analyze</button>
+    </div>
+    <div class="examples">
+      <span class="muted" data-i18n="biochemistry.examples">Examples</span>
+      <button class="secondary example" type="button" data-query="glucose">glucose</button>
+      <button class="secondary example" type="button" data-query="OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O">D-glucose SMILES</button>
+      <button class="secondary example" type="button" data-query="[NH3+]CCCC[C@H]([NH3+])C(=O)[O-]">L-lysine</button>
+      <button class="secondary example" type="button" data-query="Cn1c(=O)c2c(ncn2C)n(C)c1=O">caffeine</button>
+      <button class="secondary example" type="button" data-query="CC1(C)S[C@@H]2[C@H](NC(=O)Cc3ccccc3)C(=O)N2[C@H]1C(=O)[O-]">penicillin G</button>
+      <button class="secondary example" type="button" data-query="CC(=O)Nc1ccc(O)cc1">paracetamol</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="biochemistry.sources">Source status</h2>
+    <div id="biochemStatus" class="badges"></div>
+    <div id="biochemNotice" class="notice" hidden></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="biochemistry.identification">Structure identification</h2>
+    <div id="biochemIdentification" class="muted">—</div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="biochemistry.pathways">Curated pathways</h2>
+    <div id="biochemPathwayTabs" class="tabs"></div>
+    <div id="biochemPathways" class="svg-scroll"></div>
+    <p id="biochemNoPathways" class="muted" hidden data-i18n="biochemistry.no_pathways">No curated pathway with matching reactions was found</p>
+  </section>
+</main>
+
+<div id="biochemModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="biochemDetailTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="biochemDetailTitle" data-i18n="biochemistry.details">Details</h2>
+      <button id="biochemClose" class="secondary" type="button" data-i18n="biochemistry.close">Close</button>
+    </div>
+    <div id="biochemDetailBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = { query: "", pathways: [], labels: {}, lang: "en" };
+
+  function apiBase() {
+    if (typeof window.BIOCHEM_API_BASE === "string" && window.BIOCHEM_API_BASE) return window.BIOCHEM_API_BASE.replace(/\/$/, "");
+    if (typeof isLocal !== "undefined" && typeof nginx_path !== "undefined" && !isLocal) {
+      return nginx_path.replace(/\/$/, "") + "/api/biochemistry";
+    }
+    return "/api/biochemistry";
+  }
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    if (className) node.className = className;
+    return node;
+  }
+
+  function safeUrl(value) {
+    if (typeof value !== "string" || !value) return null;
+    try {
+      const parsed = new URL(value, window.location.origin);
+      return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : null;
+    } catch (_) { return null; }
+  }
+
+  function label(key, fallback) {
+    return state.labels[key] || fallback || key;
+  }
+
+  function applyLabels(labels) {
+    state.labels = labels || {};
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const value = state.labels[node.getAttribute("data-i18n")];
+      if (value) node.textContent = value;
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+      const value = state.labels[node.getAttribute("data-i18n-placeholder")];
+      if (value) node.placeholder = value;
+    });
+  }
+
+  async function loadLabels() {
+    const params = new URLSearchParams(window.location.search);
+    state.lang = params.get("lang") || "en";
+    try {
+      const response = await fetch(apiBase() + "/labels?lang=" + encodeURIComponent(state.lang));
+      if (response.ok) applyLabels(await response.json());
+    } catch (_) { /* static English fallback stays visible */ }
+  }
+
+  async function getJson(path) {
+    const response = await fetch(apiBase() + path);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || ("HTTP " + response.status));
+    return data;
+  }
+
+  function renderStatus(sources) {
+    const container = $("biochemStatus");
+    container.replaceChildren();
+    (sources || []).forEach((source) => {
+      const available = source.enabled && source.available;
+      const badge = el("span", source.source + ": " + (available ? "OK" : label("biochemistry.source_unavailable", "source unavailable")), "badge" + (available ? "" : " off"));
+      badge.title = source.detail || "";
+      container.appendChild(badge);
+    });
+  }
+
+  function renderNotice(payload) {
+    const notice = $("biochemNotice");
+    notice.replaceChildren();
+    if (!payload.incomplete) { notice.hidden = true; return; }
+    notice.hidden = false;
+    notice.appendChild(el("strong", label("biochemistry.incomplete", "Results are incomplete")));
+    const list = el("ul");
+    (payload.limitations || []).forEach((item) => list.appendChild(el("li", item)));
+    notice.appendChild(list);
+  }
+
+  function renderIdentification(compound) {
+    const container = $("biochemIdentification");
+    container.replaceChildren();
+    if (!compound) return;
+    container.appendChild(el("div", compound.query_kind + ": " + compound.query));
+    if (compound.canonical_smiles) container.appendChild(el("div", "Canonical SMILES: " + compound.canonical_smiles));
+    if (compound.inchikey) container.appendChild(el("div", "InChIKey: " + compound.inchikey));
+    (compound.hits || []).forEach((hit) => {
+      const row = el("div", null, "hit");
+      const heading = el("strong", hit.source + " " + hit.record_id + " — " + hit.name);
+      row.appendChild(heading);
+      row.appendChild(el("div", hit.match_method + " · " + hit.identification_status, "muted"));
+      if (hit.identification_status === "IDENTIFIED") {
+        row.appendChild(el("div", label("biochemistry.structure_identity_only", "Structure identity only"), "muted"));
+      }
+      const link = el("a", hit.url, "muted");
+      const href = safeUrl(hit.url);
+      if (href) { link.href = href; link.target = "_blank"; link.rel = "noopener noreferrer"; }
+      row.appendChild(link);
+      container.appendChild(row);
+    });
+  }
+
+  function sanitizeSvg(markup) {
+    const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+    if (doc.querySelector("parsererror")) return null;
+    const allowed = new Set(["svg", "defs", "marker", "path", "line", "text", "g", "circle", "rect"]);
+    doc.querySelectorAll("*").forEach((node) => {
+      if (!allowed.has(node.nodeName.toLowerCase())) { node.remove(); return; }
+      Array.from(node.attributes).forEach((attr) => {
+        const name = attr.name.toLowerCase();
+        if (name.startsWith("on") || name === "style" || name === "href" || name === "xlink:href") {
+          node.removeAttribute(attr.name);
+        }
+      });
+    });
+    return document.importNode(doc.documentElement, true);
+  }
+
+  function renderPathways(pathways) {
+    state.pathways = pathways || [];
+    const tabs = $("biochemPathwayTabs");
+    const target = $("biochemPathways");
+    tabs.replaceChildren();
+    target.replaceChildren();
+    $("biochemNoPathways").hidden = state.pathways.length > 0;
+    state.pathways.forEach((pathway, index) => {
+      const button = el("button", pathway.id + " — " + pathway.name, index === 0 ? "" : "secondary");
+      button.type = "button";
+      button.addEventListener("click", () => selectPathway(index));
+      tabs.appendChild(button);
+    });
+    if (state.pathways.length) selectPathway(0);
+  }
+
+  function selectPathway(index) {
+    const pathway = state.pathways[index];
+    if (!pathway) return;
+    const target = $("biochemPathways");
+    target.replaceChildren();
+    const safe = sanitizeSvg(pathway.svg || "");
+    if (safe) target.appendChild(safe);
+  }
+
+  async function analyze(query) {
+    state.query = query.trim();
+    if (!state.query) return;
+    $("biochemNotice").hidden = true;
+    try {
+      const payload = await getJson("/pathways?q=" + encodeURIComponent(state.query));
+      renderStatus(payload.sources);
+      renderNotice(payload);
+      renderIdentification(payload.compound);
+      renderPathways(payload.pathways);
+    } catch (error) {
+      const notice = $("biochemNotice");
+      notice.hidden = false;
+      notice.replaceChildren(el("strong", error.message));
+    }
+  }
+
+  function addList(container, title, items) {
+    if (!items || !items.length) return;
+    container.appendChild(el("strong", title));
+    const list = el("ul");
+    items.forEach((item) => list.appendChild(el("li", typeof item === "string" ? item : JSON.stringify(item))));
+    container.appendChild(list);
+  }
+
+  function addLink(container, url, text) {
+    const href = safeUrl(url);
+    if (!href) return;
+    const link = el("a", text || href);
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    container.appendChild(link);
+    container.appendChild(el("br"));
+  }
+
+  function renderDetail(payload) {
+    const body = $("biochemDetailBody");
+    body.replaceChildren();
+    const detail = payload.compound || payload.reaction;
+    if (!detail) return;
+    if (payload.compound) {
+      $("biochemDetailTitle").textContent = label("biochemistry.metabolite_details", "Metabolite details") + ": " + detail.compound_id;
+      body.appendChild(el("p", detail.name || detail.compound_id));
+      body.appendChild(el("div", "Role: " + detail.role + " · Source: " + detail.source));
+      body.appendChild(el("div", detail.pathway_name || ""));
+      body.appendChild(el("p", detail.note || "", "muted"));
+    } else {
+      $("biochemDetailTitle").textContent = label("biochemistry.reaction_details", "Reaction details") + ": " + detail.id;
+      body.appendChild(el("p", detail.equation || ""));
+      body.appendChild(el("div", label("biochemistry.equation_direction", "Equation direction") + ": " + detail.equation_direction));
+      body.appendChild(el("div", label("biochemistry.physiological_direction", "Physiological direction") + ": " + detail.physiological_direction));
+      addList(body, "EC", detail.ec_numbers);
+      (detail.enzymes || []).forEach((enzyme) => {
+        const box = el("div", null, "claim");
+        box.appendChild(el("strong", enzyme.accession + " — " + enzyme.name + " (" + enzyme.organism + ")"));
+        (enzyme.claims || []).forEach((claim) => {
+          box.appendChild(el("div", claim.ec_number + ": " + claim.physiological_direction + " · " + claim.status + " · " + (claim.eco_codes || []).join(", "), "muted"));
+          addLink(box, claim.url, claim.url);
+        });
+        body.appendChild(box);
+      });
+      body.appendChild(el("strong", label("biochemistry.provenance", "Provenance")));
+      (detail.provenance || []).forEach((prov) => {
+        const box = el("div", null, "prov");
+        box.appendChild(el("div", prov.source + " " + prov.record_id + " · " + prov.field));
+        box.appendChild(el("div", prov.claim));
+        if ((prov.eco_codes || []).length) box.appendChild(el("div", (prov.eco_codes || []).join(", "), "muted"));
+        addLink(box, prov.url, prov.url);
+        addList(box, label("biochemistry.limitations", "Limitations"), prov.limitations);
+        body.appendChild(box);
+      });
+    }
+    addList(body, label("biochemistry.limitations", "Limitations"), payload.limitations);
+    $("biochemModal").classList.remove("hidden");
+  }
+
+  async function openDetails(kind, id) {
+    const endpoint = kind === "reaction" ? "reaction" : "compound";
+    try {
+      const payload = await getJson("/" + endpoint + "?q=" + encodeURIComponent(state.query) + "&id=" + encodeURIComponent(id));
+      renderDetail(payload);
+    } catch (error) {
+      const body = $("biochemDetailBody");
+      body.replaceChildren(el("p", error.message));
+      $("biochemModal").classList.remove("hidden");
+    }
+  }
+
+  function nodeFromEvent(event) {
+    const target = event.target;
+    if (target && target.closest) return target.closest("[data-kind]");
+    return null;
+  }
+
+  $("biochemAnalyze").addEventListener("click", () => analyze($("biochemQuery").value));
+  $("biochemQuery").addEventListener("keydown", (event) => { if (event.key === "Enter") analyze($("biochemQuery").value); });
+  document.querySelectorAll(".example").forEach((button) => {
+    button.addEventListener("click", () => { $("biochemQuery").value = button.dataset.query; analyze(button.dataset.query); });
+  });
+  $("biochemClose").addEventListener("click", () => $("biochemModal").classList.add("hidden"));
+  $("biochemModal").addEventListener("click", (event) => { if (event.target === $("biochemModal")) $("biochemModal").classList.add("hidden"); });
+  $("biochemPathways").addEventListener("click", (event) => {
+    const node = nodeFromEvent(event);
+    if (node && node.dataset.kind && node.dataset.id) openDetails(node.dataset.kind, node.dataset.id);
+  });
+  $("biochemPathways").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const node = nodeFromEvent(event);
+    if (node && node.dataset.kind && node.dataset.id) { event.preventDefault(); openDetails(node.dataset.kind, node.dataset.id); }
+  });
+  loadLabels();
+})();
+</script>
+</body>
+</html>

@@ -14,6 +14,7 @@ from Molecule import Molecule
 from rdkit_router import router as rdkit_router, set_proxy as set_rdkit_proxy
 from inorg_router import router as inorg_router, set_proxy as set_inorg_proxy
 from polarity import router as polarity_router
+from biochemistry.router import router as biochemistry_router
 from i18n import get_text, get_lang
 import httpx
 
@@ -51,6 +52,10 @@ for route in inorg_router.routes:
 for route in polarity_router.routes:
     app.routes.append(route)
 
+# Подключаем биохимию известных путей (аддитивно)
+for route in biochemistry_router.routes:
+    app.routes.append(route)
+
 # ИСПРАВЛЕНИЕ: Создаем директорию, чтобы FastAPI не падал при старте, если ее нет
 os.makedirs("StaticFiles", exist_ok=True)
 
@@ -84,6 +89,21 @@ async def serve_periodatic_table():
         with open(table_path, "r", encoding="utf-8") as f:
             return f.read()
     return f"<h1>{get_text('periodic_table_title')}</h1><p>{get_text('periodic_table_not_found')}</p>"
+
+
+@app.get("/biochemistry", response_class=HTMLResponse, include_in_schema=False)
+async def serve_biochemistry():
+    """Serve the known-pathway client (isolated from the chemistry UI)."""
+    page_path = os.path.join(
+        os.path.dirname(__file__), "StaticFiles", "biochemistry.html"
+    )
+    if os.path.exists(page_path):
+        with open(page_path, "r", encoding="utf-8") as f:
+            return f.read()
+    return (
+        f"<h1>{get_text('biochemistry.title')}</h1>"
+        f"<p>{get_text('biochemistry.no_pathways')}</p>"
+    )
 
 
 app.add_middleware(

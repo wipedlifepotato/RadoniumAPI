@@ -6,3 +6,4 @@ PySocks
 pydantic
 pyOpenMS
 httpx
+networkx

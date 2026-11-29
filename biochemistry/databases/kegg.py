@@ -1,0 +1,286 @@
+"""KEGG REST adapter.
+
+KEGG curates compounds, reactions and reference pathways/modules.  It does
+not provide protein sequences or physiological flux measurements.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Dict, List, Optional, Tuple
+
+from ..models import (
+    Provenance,
+    SOURCE_CAPABILITIES,
+    SourceName,
+)
+from .base import CacheResult, SourceAdapter
+
+_EC_RE = re.compile(r"\b\d+\.\d+\.\d+(?:\.\d+)?\b")
+_ORTHOLOGY_RE = re.compile(
+    r"^(K\d+(?:,K\d+)*)\s+(.+?)"
+    r"(?:\s+\[EC:([^\]]+)\])?"
+    r"(?:\s+\[RN:([^\]]+)\])?\s*$"
+)
+
+
+def parse_flat(text: str) -> Dict[str, List[str]]:
+    """Parse the KEGG flat-file format into {FIELD: [value, ...]}."""
+
+    result: Dict[str, List[str]] = {}
+    current: Optional[str] = None
+    for line in text.splitlines():
+        if not line.strip() or line.strip() == "///":
+            continue
+        if line[:12].strip():
+            current = line[:12].strip()
+            result.setdefault(current, []).append(line[12:].strip())
+        elif current:
+            result[current].append(line.strip())
+    return result
+
+
+def _tokens(values: List[str]) -> List[str]:
+    return [token for value in values for token in value.split()]
+
+
+class KEGGAdapter(SourceAdapter):
+    name = SourceName.KEGG
+    base_url = "https://rest.kegg.jp"
+    capabilities = SOURCE_CAPABILITIES[SourceName.KEGG]
+    default_ttl = 86400
+
+    def _provenance(
+        self,
+        record_id: str,
+        field: str,
+        claim: str,
+        cache: CacheResult,
+        raw: Optional[str] = None,
+        limitations: Optional[List[str]] = None,
+    ) -> Provenance:
+        return Provenance(
+            source=self.name,
+            record_id=record_id,
+            url=f"https://www.kegg.jp/entry/{record_id}",
+            field=field,
+            claim=claim,
+            method="KEGG REST flat-file parsing",
+            retrieved_at=cache.retrieved_at,
+            raw_excerpt=raw[:500] if raw else None,
+            limitations=(limitations or []) + (
+                ["served from stale cache"] if cache.stale else []
+            ),
+        )
+
+    def _flat(self, path: str) -> Tuple[Dict[str, List[str]], CacheResult]:
+        cache = self.get_text(path)
+        return parse_flat(cache.data), cache
+
+    @staticmethod
+    def _meta(data: Dict[str, Any], cache: CacheResult) -> Dict[str, Any]:
+        data["_retrieved_at"] = cache.retrieved_at
+        data["_stale"] = cache.stale
+        return data
+
+    def find_compound(self, name: str) -> List[Dict[str, Any]]:
+        from urllib.parse import quote
+
+        cache = self.get_text("/find/compound/" + quote(name, safe=""))
+        hits = []
+        for line in cache.data.splitlines():
+            if "\t" not in line:
+                continue
+            identifier, description = line.split("\t", 1)
+            hits.append(
+                self._meta(
+                    {
+                        "id": identifier,
+                        "name": description.split(";", 1)[0].strip(),
+                        "names": [n.strip() for n in description.split(";")],
+                        "url": f"https://www.kegg.jp/entry/{identifier}",
+                        "find_provenance": self._provenance(
+                            identifier,
+                            "find/compound",
+                            f"Name search '{name}' returned {identifier}: {description}",
+                            cache,
+                            raw=line,
+                            limitations=[
+                                "name search is a lookup hint, not structure identity"
+                            ],
+                        ),
+                    },
+                    cache,
+                )
+            )
+        return hits
+
+    def get_compound(self, compound_id: str) -> Dict[str, Any]:
+        if ":" in compound_id:
+            identifier = compound_id
+        elif compound_id.upper().startswith("C"):
+            identifier = "cpd:" + compound_id
+        else:
+            identifier = "cpd:C" + compound_id
+        path = "/get/" + identifier
+        flat, cache = self._flat(path)
+        entry = (flat.get("ENTRY") or [""])[0].split()[0]
+        pathways = []
+        for line in flat.get("PATHWAY", []):
+            parts = line.split(None, 1)
+            if len(parts) == 2:
+                pathways.append({"id": parts[0], "name": parts[1]})
+        # KEGG often writes the stereochemically specific form in reactions
+        # (e.g. C00267 alpha-D-Glucose) and points back to the general
+        # compound (C00031 D-Glucose) in COMMENT [CPD:...].
+        related_ids = []
+        for line in flat.get("COMMENT", []):
+            related_ids.extend(re.findall(r"\[CPD:(C\d+)\]", line))
+        return self._meta(
+            {
+                "id": entry,
+                "names": flat.get("NAME", []),
+                "formula": (flat.get("FORMULA") or [None])[0],
+                "exact_mass": (flat.get("EXACT_MASS") or [None])[0],
+                "molecular_weight": (flat.get("MOL_WEIGHT") or [None])[0],
+                "related_ids": sorted(set(related_ids)),
+                "pathways": pathways,
+                "reaction_ids": _tokens(flat.get("REACTION", [])),
+                "url": f"https://www.kegg.jp/entry/{entry}",
+                "provenance": [
+                    self._provenance(
+                        entry,
+                        "ENTRY/FORMULA/PATHWAY",
+                        f"Compound record {entry}: {(flat.get('FORMULA') or [''])[0]}",
+                        cache,
+                    )
+                ],
+            },
+            cache,
+        )
+
+    def link_pathways(self, compound_id: str) -> List[str]:
+        cid = compound_id if ":" in compound_id else "cpd:" + compound_id
+        cache = self.get_text("/link/pathway/" + cid)
+        return [
+            line.split("\t", 1)[1].replace("path:", "")
+            for line in cache.data.splitlines()
+            if "\t" in line and "path:" in line
+        ]
+
+    def link_modules(self, pathway_id: str) -> List[str]:
+        pid = pathway_id if ":" in pathway_id else "path:" + pathway_id
+        cache = self.get_text("/link/module/" + pid)
+        return [
+            line.split("\t", 1)[1].replace("md:", "")
+            for line in cache.data.splitlines()
+            if "\t" in line and "md:" in line
+        ]
+
+    def get_pathway(self, pathway_id: str) -> Dict[str, Any]:
+        pid = pathway_id if ":" in pathway_id else "path:" + pathway_id
+        flat, cache = self._flat("/get/" + pid)
+        entry = (flat.get("ENTRY") or [""])[0].split()[0]
+        return self._meta(
+            {
+                "id": entry,
+                "name": (flat.get("NAME") or [""])[0].rstrip(";"),
+                "description": (flat.get("DESCRIPTION") or [None])[0],
+                "class": (flat.get("CLASS") or [None])[0],
+                "url": f"https://www.kegg.jp/entry/{entry}",
+                "provenance": [
+                    self._provenance(
+                        entry,
+                        "NAME/DESCRIPTION",
+                        (flat.get("NAME") or [""])[0],
+                        cache,
+                        raw=(flat.get("DESCRIPTION") or [None])[0],
+                    )
+                ],
+            },
+            cache,
+        )
+
+    def get_module(self, module_id: str) -> Dict[str, Any]:
+        mid = module_id if ":" in module_id else "md:" + module_id
+        flat, cache = self._flat("/get/" + mid)
+        entry = (flat.get("ENTRY") or [""])[0].split()[0]
+        reactions: List[Dict[str, Any]] = []
+        for line in flat.get("ORTHOLOGY", []):
+            match = _ORTHOLOGY_RE.match(line.strip())
+            if not match:
+                continue
+            ko, description, ec_raw, rn_raw = match.groups()
+            reactions.append(
+                {
+                    "ko": [k for k in ko.split(",")],
+                    "enzyme_name": description.strip(),
+                    "ec_numbers": (
+                        [e for e in _EC_RE.findall(ec_raw)] if ec_raw else []
+                    ),
+                    "reaction_ids": rn_raw.split() if rn_raw else [],
+                }
+            )
+        name = (flat.get("NAME") or [""])[0].rstrip(";")
+        return self._meta(
+            {
+                "id": entry,
+                "name": name,
+                "class": (flat.get("CLASS") or [None])[0],
+                "pathway_ids": _tokens(flat.get("PATHWAY", [])),
+                "reactions": reactions,
+                "complete_organisms": [
+                    {
+                        "code": line.split(None, 1)[0],
+                        "name": (
+                            line.split(None, 1)[1]
+                            if len(line.split(None, 1)) > 1
+                            else ""
+                        ),
+                    }
+                    for line in flat.get("COMPLETE", [])
+                ],
+                "url": f"https://www.kegg.jp/entry/{entry}",
+                "provenance": [
+                    self._provenance(
+                        entry,
+                        "NAME",
+                        name,
+                        cache,
+                        limitations=[
+                            "module name may encode an intended direction, not a "
+                            "measured physiological flux"
+                        ],
+                    )
+                ],
+            },
+            cache,
+        )
+
+    def get_reaction(self, reaction_id: str) -> Dict[str, Any]:
+        rid = reaction_id if ":" in reaction_id else "rn:" + reaction_id
+        flat, cache = self._flat("/get/" + rid)
+        entry = (flat.get("ENTRY") or [""])[0].split()[0]
+        equation = (flat.get("EQUATION") or [""])[0]
+        return self._meta(
+            {
+                "id": entry,
+                "name": (flat.get("NAME") or [""])[0].rstrip(";"),
+                "definition": (flat.get("DEFINITION") or [None])[0],
+                "equation": equation,
+                "ec_numbers": _EC_RE.findall(" ".join(flat.get("ENZYME", []))),
+                "url": f"https://www.kegg.jp/entry/{entry}",
+                "provenance": [
+                    self._provenance(
+                        entry, "EQUATION", f"Equation: {equation}", cache
+                    ),
+                    self._provenance(
+                        entry,
+                        "ENZYME",
+                        "EC numbers: "
+                        + ", ".join(_EC_RE.findall(" ".join(flat.get("ENZYME", [])))),
+                        cache,
+                    ),
+                ],
+            },
+            cache,
+        )
