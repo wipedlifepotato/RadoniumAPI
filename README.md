@@ -8,10 +8,6 @@
 </p>
 
 </div>
----
-# Docker
-`docker compose up -d`
----
 
 <div id="english"></div>
 
@@ -143,6 +139,12 @@ sudo systemctl status chem
 
 ### Port and Host
 Configured via `config.ini` or command-line arguments. CLI arguments take priority: `-h/--host`, `-p/--port`, `-s/--socks`, `-d/--db`. If an argument is omitted, the value from `config.ini` is used.
+
+---
+## Docker
+```docker compose up -d```
+
+
 
 ## License
 [LICENSE](LICENSE)
