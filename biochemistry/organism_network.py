@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from uuid import uuid4
 
@@ -103,28 +104,56 @@ class BuildContext:
     limitations: List[str]
 
 
+_BUILTIN_ORGANISMS = [
+    {"organism_id":"hsa","scientific_name":"Homo sapiens (human)","taxonomy_id":9606,"kegg_organism_code":"hsa","kegg_t_number":"T01001","source":"KEGG","url":"https://www.kegg.jp/entry/gn:T01001"},
+    {"organism_id":"mmu","scientific_name":"Mus musculus (mouse)","taxonomy_id":10090,"kegg_organism_code":"mmu","kegg_t_number":"T01002","source":"KEGG","url":"https://www.kegg.jp/entry/gn:T01002"},
+    {"organism_id":"rno","scientific_name":"Rattus norvegicus (rat)","taxonomy_id":10116,"kegg_organism_code":"rno","kegg_t_number":"T01003","source":"KEGG","url":"https://www.kegg.jp/entry/gn:T01003"},
+    {"organism_id":"sce","scientific_name":"Saccharomyces cerevisiae (budding yeast)","taxonomy_id":559292,"kegg_organism_code":"sce","kegg_t_number":"T00005","source":"KEGG","url":"https://www.kegg.jp/entry/gn:T00005"},
+    {"organism_id":"eco","scientific_name":"Escherichia coli K-12 MG1655","taxonomy_id":511145,"kegg_organism_code":"eco","kegg_t_number":"T00007","source":"KEGG","url":"https://www.kegg.jp/entry/gn:T00007"},
+    {"organism_id":"dme","scientific_name":"Drosophila melanogaster (fruit fly)","taxonomy_id":7227,"kegg_organism_code":"dme","kegg_t_number":"T01005","source":"KEGG","url":"https://www.kegg.jp/entry/gn:T01005"},
+    {"organism_id":"ath","scientific_name":"Arabidopsis thaliana (thale cress)","taxonomy_id":3702,"kegg_organism_code":"ath","kegg_t_number":"T00041","source":"KEGG","url":"https://www.kegg.jp/entry/gn:T00041"},
+]
+
+
 class OrganismNetworkService:
     def __init__(self, store: OrganismStore):
         self.store = store
+        self._last_list_limitations: List[str] = []
 
     # ---- organism registry ----
 
+    def _builtin_organisms(self, query: Optional[str] = None) -> List[Dict[str, Any]]:
+        items = []
+        q = (query or "").strip().lower()
+        for item in _BUILTIN_ORGANISMS:
+            org = dict(item)
+            org.setdefault("provenance", [])
+            org.setdefault("limitations", ["Built-in minimal organism registry fallback; KEGG live listing unavailable in this environment."])
+            if not q or q in org["organism_id"].lower() or q in org["scientific_name"].lower() or q in str(org.get("kegg_organism_code","" )).lower():
+                items.append(org)
+        return items
+
     def list_organisms(self, adapters: Dict[str, Any], query: Optional[str] = None) -> List[Dict[str, Any]]:
+        self._last_list_limitations = []
         # Prefer local registry; optionally enrich from KEGG list.
         local = self.store.list_organisms(limit=500, query=query)
         if local:
             return local
         kegg = adapters.get("KEGG")
-        if kegg is None:
+        organisms = None
+        if kegg is not None:
+            try:
+                organisms = kegg.find_organism(query) if query else kegg.list_organisms()
+            except Exception as exc:
+                self._last_list_limitations = [f"KEGG organism listing unavailable: {exc}"]
+                organisms = None
+        if organisms is None:
+            fallback = self._builtin_organisms(query)
+            if fallback:
+                for org in fallback:
+                    self.store.upsert_organism(org)
+                return fallback
             return []
-        try:
-            organisms = kegg.find_organism(query) if query else kegg.list_organisms()
-        except Exception as exc:
-            return [{
-                "organism_id": "unknown",
-                "scientific_name": "KEGG organism listing unavailable",
-                "limitations": [str(exc)],
-            }]
         result = []
         for item in organisms[:200]:
             org = self._organism_from_kegg(item)
@@ -139,18 +168,31 @@ class OrganismNetworkService:
         org = self.store.get_organism(organism_id)
         if org:
             return org
-        # try resolve from KEGG
         kegg = adapters.get("KEGG")
-        if kegg is None:
-            return None
-        try:
-            matches = kegg.find_organism(organism_id)
-        except Exception:
-            return None
-        for item in matches:
-            org = self._organism_from_kegg(item)
-            self.store.upsert_organism(org)
+        if kegg is not None:
+            # Try targeted lookup first (works when /list/organism returns 400).
+            try:
+                if hasattr(kegg, "get_organism_info") and re.fullmatch(r"[a-z]{3,4}", organism_id.strip().lower()):
+                    info = kegg.get_organism_info(organism_id.strip().lower())
+                    if info:
+                        org = self._organism_from_kegg(info)
+                        self.store.upsert_organism(org)
+                        return org
+            except Exception:
+                pass
+            try:
+                matches = kegg.find_organism(organism_id)
+            except Exception:
+                matches = []
+            for item in matches:
+                org = self._organism_from_kegg(item)
+                self.store.upsert_organism(org)
+                if org["organism_id"] == organism_id or org.get("kegg_organism_code") == organism_id:
+                    return org
+        # final fallback for common organisms when KEGG listing is unavailable
+        for org in self._builtin_organisms(organism_id):
             if org["organism_id"] == organism_id or org.get("kegg_organism_code") == organism_id:
+                self.store.upsert_organism(org)
                 return org
         return self.store.get_organism(organism_id)
 

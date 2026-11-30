@@ -334,20 +334,77 @@ class KEGGAdapter(SourceAdapter):
             )
         return rows
 
+    def get_organism_info(self, org_code: str) -> Optional[Dict[str, Any]]:
+        """Targeted organism lookup via /info/<org>. More robust when /list/organism fails."""
+        code = org_code.strip().lower()
+        if not code or not re.fullmatch(r"[a-z]{3,4}", code):
+            return None
+        cache = self.get_text(f"/info/{code}")
+        text = cache.data.strip()
+        if not text or text.startswith("ERROR") or text.startswith("error"):
+            return None
+        # Common format: "hsa	Homo sapiens (human)\n..."
+        lines = [l for l in text.splitlines() if l.strip()]
+        if not lines:
+            return None
+        first = lines[0]
+        if "\t" in first:
+            c, name = first.split("\t", 1)
+            c = c.strip().lower()
+            name = name.strip()
+        else:
+            c, name = code, first.strip()
+        if not c:
+            return None
+        tnum = ""
+        for l in lines[1:]:
+            m = re.search(r"(T\d{5})", l)
+            if m:
+                tnum = m.group(1)
+                break
+        item = {
+            "kegg_organism_code": c,
+            "scientific_name": name,
+            "kegg_t_number": tnum,
+            "url": f"https://www.kegg.jp/entry/gn:{tnum}" if tnum else f"https://rest.kegg.jp/info/{c}",
+            "provenance": [self._provenance(
+                tnum or c, "info/organism", f"KEGG organism info {c}: {name}", cache, raw=first,
+                limitations=["Targeted info lookup; not a full organism registry listing."]
+            )],
+        }
+        return self._meta(item, cache)
+
     def find_organism(self, query: str) -> List[Dict[str, Any]]:
         needle = query.strip().lower()
         if not needle:
             return []
+        # Targeted shortcut for organism codes (hsa, mmu, etc.) - works even when /list/organism fails.
+        if re.fullmatch(r"[a-z]{3,4}", needle):
+            try:
+                info = self.get_organism_info(needle)
+                if info:
+                    return [info]
+            except Exception:
+                pass
         # Prefer exact code match, then substring on name/code.
+        try:
+            items = self.list_organisms()
+        except Exception:
+            # Last resort: try info lookup if query looks like code
+            if re.fullmatch(r"[a-z]{3,4}", needle):
+                try:
+                    info = self.get_organism_info(needle)
+                    return [info] if info else []
+                except Exception:
+                    return []
+            return []
         matches = []
-        for item in self.list_organisms():
+        for item in items:
             code = str(item.get("kegg_organism_code", "")).lower()
             name = str(item.get("scientific_name", "")).lower()
             tnum = str(item.get("kegg_t_number", "")).lower()
             score = 0
             if needle in {code, tnum, name}:
-                score = 3
-            elif needle == code or needle == tnum:
                 score = 3
             elif needle in code or needle in name:
                 score = 2

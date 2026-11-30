@@ -121,14 +121,75 @@ def _dedupe(items: list[str]) -> list[str]:
 
 
 def _collect_limitations(pathways: list[Any]) -> list[str]:
-    items: list[str] = []
+    """Legacy flat list (backward compat). Prefer _collect_limitation_items."""
+    return [i["message"] for i in _collect_limitation_items(pathways)]
+
+
+def _collect_limitation_items(pathways: list[Any]) -> list[Dict[str, Any]]:
+    items: list[Dict[str, Any]] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    def add(scope: str, object_type: str, object_id: str, message: Any, source: str = "") -> None:
+        msg = str(message).strip()
+        if not msg:
+            return
+        key = (scope, object_id, msg)
+        if key in seen:
+            return
+        seen.add(key)
+        items.append({
+            "scope": scope,  # global|pathway|reaction|enzyme|metabolite|claim
+            "object_type": object_type,
+            "object_id": object_id,
+            "source": source,
+            "message": msg,
+        })
+
     for pathway in pathways:
-        items.extend(pathway.limitations)
-        for reaction in pathway.reactions:
-            items.extend(reaction.limitations)
-        for enzyme in (item for reaction in pathway.reactions for item in reaction.enzymes):
-            items.extend(enzyme.limitations)
-    return _dedupe(items)
+        for lim in getattr(pathway, "limitations", []) or []:
+            add("pathway", "pathway", pathway.id, lim, str(getattr(pathway.source, "value", pathway.source)))
+        for reaction in getattr(pathway, "reactions", []) or []:
+            for lim in getattr(reaction, "limitations", []) or []:
+                add("reaction", "reaction", reaction.id, lim, str(getattr(reaction.source, "value", reaction.source)))
+            for enz in getattr(reaction, "enzymes", []) or []:
+                for lim in getattr(enz, "limitations", []) or []:
+                    add("enzyme", "enzyme", enz.accession, lim, "UniProt")
+                for claim in getattr(enz, "catalytic_claims", []) or []:
+                    for prov in getattr(claim, "provenance", []) or []:
+                        for lim in getattr(prov, "limitations", []) or []:
+                            add("claim", "claim", f"{enz.accession}:{claim.ec_number}", lim, str(getattr(prov.source, "value", prov.source)))
+    return items
+
+
+def _status_explanation(status: Any) -> str:
+    s = str(getattr(status, "value", status) or "").upper()
+    return {
+        "IDENTIFIED": "Structure identity confirmed by explicit identifier/structure match; not biochemical evidence.",
+        "NAME_MATCH": "Matched by name only; structure/identity may be ambiguous.",
+        "DATABASE_CURATED": "Curated by source database; still requires context-specific interpretation.",
+        "UNKNOWN": "No confirmed assertion available from sources.",
+        "INSUFFICIENT_DATA": "Required data is missing or incomplete for a confident conclusion.",
+        "AMBIGUOUS": "Multiple plausible interpretations exist; no single answer selected automatically.",
+    }.get(s, "Status reported by upstream source/analysis.")
+
+
+def _claim_view(claim: Any) -> Dict[str, Any]:
+    if hasattr(claim, "model_dump"):
+        d = claim.model_dump(mode="json")
+    elif isinstance(claim, dict):
+        d = dict(claim)
+    else:
+        d = {"claim": str(claim)}
+    provs = d.get("provenance") or []
+    d["status_explanation"] = _status_explanation(d.get("status"))
+    d["provenance"] = provs
+    return d
+
+
+def _provenance_view(prov: Any) -> Dict[str, Any]:
+    d = prov.model_dump(mode="json") if hasattr(prov, "model_dump") else dict(prov)
+    d["status_explanation"] = _status_explanation(d.get("identification_status") or d.get("status"))
+    return d
 
 
 def _store_analysis(payload: Dict[str, Any]) -> str:
@@ -458,6 +519,10 @@ def known_pathways(
             "limitations": limitations,
             "incomplete": _incomplete(statuses, limitations),
         }
+        limitation_items = _collect_limitation_items(pathways)
+        payload["limitation_items"] = limitation_items
+        payload["limitations"] = _dedupe([i["message"] for i in limitation_items] + limitations)
+        payload["incomplete"] = _incomplete(statuses, payload["limitations"])
         analysis_id = _store_analysis(payload)
         return {**payload, "analysis_id": analysis_id}
 
@@ -690,84 +755,169 @@ def network_routes_endpoint(
     )
 
 
+def _compound_from_snapshot(snapshot: Dict[str, Any], compound_id: str) -> Optional[Dict[str, Any]]:
+    pathways = [PathwayRecord.model_validate(p) for p in snapshot.get("pathways", [])]
+    found = None
+    appears: list[Dict[str, Any]] = []
+    related_pathways: set[str] = set()
+    for pathway in pathways:
+        for reaction in pathway.reactions:
+            for item in reaction.substrates + reaction.products:
+                if item.compound_id == compound_id:
+                    found = item
+                    related_pathways.add(pathway.id)
+                    appears.append({
+                        "pathway_id": pathway.id,
+                        "pathway_name": pathway.name,
+                        "reaction_id": reaction.id,
+                        "reaction_name": reaction.name,
+                        "equation": reaction.equation,
+                        "role": item.role.value if hasattr(item.role, "value") else str(item.role),
+                        "coefficient": item.coefficient,
+                        "direction": reaction.equation_direction.value if hasattr(reaction.equation_direction, "value") else str(reaction.equation_direction),
+                    })
+    if found is None:
+        return None
+    # enrich from identified compound hits if ids/names match
+    ident = snapshot.get("compound") or {}
+    hits = ident.get("hits") or []
+    enrich_hit = None
+    for h in hits:
+        rid = str(h.get("record_id", ""))
+        if rid.endswith(compound_id) or rid == compound_id or (found.name and h.get("name") and found.name.lower() in str(h.get("name")).lower()):
+            enrich_hit = h
+            break
+    obj_limitations = []
+    for a in appears:
+        # reaction-specific limitations are attached to reaction cards; only metabolite-relevant here
+        pass
+    if not found.name:
+        obj_limitations.append({"scope":"metabolite","object_type":"metabolite","object_id":compound_id,"source":str(found.source),"message":"Metabolite name not provided by source for this node."})
+    if enrich_hit is None and not ident.get("canonical_smiles"):
+        obj_limitations.append({"scope":"metabolite","object_type":"metabolite","object_id":compound_id,"source":"","message":"No detailed structure record linked in current analysis snapshot; chemical properties may be unavailable."})
+    return {
+        "compound": {
+            **found.model_dump(mode="json"),
+            "pathway_ids": sorted(related_pathways),
+            "pathway_name": next((a["pathway_name"] for a in appears), ""),
+            "appears_in_reactions": appears,
+            "chemical": {
+                "formula": (enrich_hit or {}).get("formula") or ident.get("formula"),
+                "smiles": (enrich_hit or {}).get("smiles") or ident.get("canonical_smiles"),
+                "inchikey": (enrich_hit or {}).get("inchikey") or ident.get("inchikey"),
+                "molecular_weight": ident.get("molecular_weight"),
+                "charge": None,
+            },
+            "identification": {
+                "query": ident.get("query"),
+                "query_kind": ident.get("query_kind"),
+                "ambiguous": ident.get("ambiguous", False),
+                "candidates": ident.get("candidates", []),
+            },
+            "source_links": [h for h in hits if str(h.get("record_id","")).endswith(compound_id) or h == enrich_hit],
+            "note": "Curated reference node from analysis; not proof of flux in a particular organism.",
+        },
+        "sources": snapshot.get("sources", []),
+        "limitations": [i["message"] for i in obj_limitations],
+        "limitation_items": obj_limitations,
+    }
+
+
 @router.get("/compound")
 def compound_details(
     q: str = Query(..., min_length=1),
     id: str = Query(..., min_length=1, description="Compound identifier"),
+    analysis_id: Optional[str] = Query(None),
 ):
-    """Return one curated compound node from the result for this query."""
+    """Return one curated compound node. Prefer analysis snapshot for context."""
 
+    if analysis_id and analysis_id in _analyses:
+        payload = _compound_from_snapshot(_analyses[analysis_id], id)
+        if payload is not None:
+            return payload
     with _source_adapters() as adapters:
         statuses = _statuses(adapters)
-        limitations: list[str] = []
         try:
             compound = identify(q, adapters)
             records, pathway_limitations = find_pathways(
                 compound, adapters, max_pathways=6, max_modules=6, max_reactions=8
             )
-            limitations.extend(pathway_limitations)
-            limitations.extend(_collect_limitations(records))
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         except Exception as exc:
             raise HTTPException(status_code=503, detail=f"sources unavailable: {exc}") from exc
 
-        for pathway in records:
-            for reaction in pathway.reactions:
-                for item in reaction.substrates + reaction.products:
-                    if item.compound_id == id:
-                        return {
-                            "compound": {
-                                **item.model_dump(mode="json"),
-                                "pathway_id": pathway.id,
-                                "pathway_name": pathway.name,
-                                "note": (
-                                    "Curated reference node; not proof of flux "
-                                    "in a particular organism."
-                                ),
-                            },
-                            "sources": _status_payload(statuses),
-                            "limitations": _dedupe(limitations),
-                        }
-        raise HTTPException(
-            status_code=404, detail=f"compound {id} not found in curated results"
-        )
+        snapshot = {
+            "compound": compound.model_dump(mode="json"),
+            "pathways": [p.model_dump(mode="json") for p in records],
+            "sources": _status_payload(statuses),
+            "limitations": _dedupe(pathway_limitations + _collect_limitations(records)),
+        }
+        payload = _compound_from_snapshot(snapshot, id)
+        if payload is not None:
+            return payload
+        raise HTTPException(status_code=404, detail=f"compound {id} not found in curated results")
+
+
+def _reaction_from_snapshot(snapshot: Dict[str, Any], reaction_id: str) -> Optional[Dict[str, Any]]:
+    pathways = [PathwayRecord.model_validate(p) for p in snapshot.get("pathways", [])]
+    for pathway in pathways:
+        for reaction in pathway.reactions:
+            if reaction.id != reaction_id:
+                continue
+            rx = reaction.model_dump(mode="json")
+            rx["pathway_id"] = pathway.id
+            rx["pathway_name"] = pathway.name
+            rx["provenance"] = [_provenance_view(p) for p in (reaction.provenance or [])]
+            rx["physiological_claims"] = [_claim_view(c) for c in (getattr(reaction, "physiological_claims", None) or [])]
+            for enz in rx.get("enzymes", []):
+                enz["status_explanation"] = "UniProt protein record; catalytic claim status is shown per claim."
+                for claim in enz.get("catalytic_claims", []) or []:
+                    claim["status_explanation"] = _status_explanation(claim.get("status"))
+                    claim["provenance"] = [_provenance_view(p) for p in (claim.get("provenance") or [])]
+            lim_items = []
+            for lim in (reaction.limitations or []):
+                lim_items.append({"scope":"reaction","object_type":"reaction","object_id":reaction.id,"source":str(getattr(reaction.source, "value", reaction.source)),"message":lim})
+            return {
+                "reaction": rx,
+                "sources": snapshot.get("sources", []),
+                "limitations": [i["message"] for i in lim_items],
+                "limitation_items": lim_items,
+            }
+    return None
 
 
 @router.get("/reaction")
 def reaction_details(
     q: str = Query(..., min_length=1),
     id: str = Query(..., min_length=1, description="Reaction identifier"),
+    analysis_id: Optional[str] = Query(None),
 ):
-    """Return one curated reaction from the result for this compound."""
+    """Return one curated reaction. Prefer analysis snapshot for context."""
 
+    if analysis_id and analysis_id in _analyses:
+        payload = _reaction_from_snapshot(_analyses[analysis_id], id)
+        if payload is not None:
+            return payload
     with _source_adapters() as adapters:
-        limitations: list[str] = []
         try:
             compound = identify(q, adapters)
             records, pathway_limitations = find_pathways(
                 compound, adapters, max_pathways=6, max_modules=6, max_reactions=8
             )
-            limitations.extend(pathway_limitations)
-            limitations.extend(_collect_limitations(records))
-            limitations = _dedupe(limitations)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         except Exception as exc:
             raise HTTPException(status_code=503, detail=f"sources unavailable: {exc}") from exc
-
-        for pathway in records:
-            for reaction in pathway.reactions:
-                if reaction.id == id:
-                    return {
-                        "reaction": reaction.model_dump(mode="json"),
-                        "pathway_id": pathway.id,
-                        "sources": _status_payload(_statuses(adapters)),
-                        "limitations": limitations,
-                    }
-        raise HTTPException(
-            status_code=404, detail=f"reaction {id} not found in curated results"
-        )
+        snapshot = {
+            "pathways": [p.model_dump(mode="json") for p in records],
+            "sources": _status_payload(_statuses(adapters)),
+            "limitations": _dedupe(pathway_limitations + _collect_limitations(records)),
+        }
+        payload = _reaction_from_snapshot(snapshot, id)
+        if payload is not None:
+            return payload
+        raise HTTPException(status_code=404, detail=f"reaction {id} not found in curated results")
 
 
 # ---- Stage 3.3 organism-specific network endpoints (additive) ----
@@ -777,10 +927,16 @@ def reaction_details(
 def list_organisms(q: Optional[str] = Query(None, description="Search organism name/code")):
     with _source_adapters() as adapters:
         items = _organism_service.list_organisms(adapters, query=q)
+        limitations = list(getattr(_organism_service, "_last_list_limitations", []) or [])
+        # remove fabricated unknowns if any old cache/service returns them
+        items = [i for i in items if i.get("organism_id") != "unknown"]
+        if not items and not limitations:
+            limitations = ["No organisms found. KEGG listing may be unavailable; try a specific organism code like hsa/mmu/sce/eco."]
         return {
             "organisms": items,
             "sources": _status_payload(_statuses(adapters)),
-            "limitations": [] if items else ["organism listing unavailable"],
+            "limitations": limitations,
+            "incomplete": bool(limitations),
         }
 
 

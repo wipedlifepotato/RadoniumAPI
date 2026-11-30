@@ -154,52 +154,59 @@
 
     <div id="tab-network" class="section">
       <h2>Metabolic Network / Graph</h2>
-      <p class="muted">Interactive SVG graph from current analysis network. Click node to inspect; use neighbor filter for local subgraph.</p>
+      <p class="muted"><strong>How to use:</strong> 1) run Search/Identification, 2) click <em>Load/Refresh graph</em>, 3) click a node to open its scientific card. The graph shows curated analysis reactions/directions; it is not measured flux and UNKNOWN direction is not drawn as reversible.</p>
+      <div id="networkNotice" class="notice">No analysis loaded yet. Run Search/Identification, then load the graph.</div>
       <div class="row" style="margin-bottom:.5rem">
         <label>Max reactions <input id="netMaxReactions" type="number" value="60" min="1" max="200" style="width:90px"></label>
-        <label><input type="checkbox" id="netExcludeCurrency"> Exclude currency metabolites</label>
+        <label><input type="checkbox" id="netExcludeCurrency" checked> Exclude currency metabolites</label>
         <label>Focus node <input id="netFocus" placeholder="compound/reaction ID" style="width:180px"></label>
         <label>Neighbor depth <input id="netDepth" type="number" value="1" min="0" max="4" style="width:70px"></label>
-        <button id="netLoad" class="btn small">Load graph</button>
+        <button id="netLoad" class="btn small primary">Load/Refresh graph</button>
       </div>
       <div class="grid grid-2">
-        <div id="networkGraph" class="pathways" style="min-height:320px; border:1px solid var(--border,#dbe2ea); border-radius:12px; padding:.5rem; overflow:auto;"></div>
+        <div>
+          <div id="networkGraph" class="pathways" style="min-height:320px; border:1px solid var(--border,#dbe2ea); border-radius:12px; padding:.5rem; overflow:auto;">Graph not loaded.</div>
+          <div class="muted" style="margin-top:.4rem">Legend: blue circle=metabolite, orange box=reaction. Arrows reflect equation direction; missing/UNKNOWN direction has no arrow.</div>
+        </div>
         <div>
           <h3>Selected node</h3>
-          <div id="networkSelection" class="muted">No selection.</div>
+          <div id="networkSelection" class="muted">No selection. Click a node.</div>
           <h3>Network stats</h3>
-          <pre id="networkStats" class="kv muted"></pre>
+          <pre id="networkStats" class="kv muted">Load graph to see stats.</pre>
         </div>
       </div>
     </div>
 
     <div id="tab-organism" class="section">
       <h2>Organism-Specific Models</h2>
-      <p class="muted">Load/build organism network from existing Stage 3.3 store. Build is explicit user action. Incomplete data is reported.</p>
+      <p class="muted"><strong>How to use:</strong> 1) Search organism (e.g. <code>hsa</code> or <code>human</code>), 2) select ID, 3) click <em>Build</em> (explicit; may take time/incomplete), 4) click <em>Load network</em> to inspect reactions. Evidence and limitations are shown as-is; EC alone is not organism-specific reaction proof.</p>
+      <div id="orgNotice" class="notice">No organism loaded. Search, then Build/Load.</div>
       <div class="row" style="margin-bottom:.5rem">
         <input id="orgQuery" placeholder="Search organism (hsa, human...)" style="max-width:260px">
         <button id="orgSearch" class="btn small">Search</button>
         <input id="orgId" placeholder="organism_id (e.g. hsa)" style="max-width:180px">
-        <button id="orgBuild" class="btn small">Build</button>
+        <button id="orgBuild" class="btn small primary">Build</button>
         <button id="orgLoad" class="btn small">Load network</button>
       </div>
       <div class="grid grid-2">
         <div>
           <h3>Organisms</h3>
-          <ul id="orgList" class="list" style="max-height:260px; overflow:auto; border:1px solid var(--border,#dbe2ea); border-radius:10px;"></ul>
+          <ul id="orgList" class="list" style="max-height:260px; overflow:auto; border:1px solid var(--border,#dbe2ea); border-radius:10px;"><li class="muted">No search results yet.</li></ul>
         </div>
         <div>
           <h3>Build / Quality</h3>
-          <pre id="orgInfo" class="kv muted"></pre>
+          <pre id="orgInfo" class="kv muted">No organism selected.</pre>
         </div>
       </div>
       <h3>Organism reactions</h3>
+      <div class="muted" style="margin-bottom:.4rem">Association status is derived from explicit evidence. <code>UNKNOWN</code> means no organism-specific association evidence in this build; it is not proof of absence. <code>REFERENCE_ONLY</code> means KEGG reference/map context only.</div>
       <div class="table-wrap"><table><thead><tr><th>Reaction</th><th>Equation</th><th>Direction</th><th>Association</th><th>Evidence</th></tr></thead><tbody id="orgReactionsBody"></tbody></table></div>
     </div>
 
     <div id="tab-fba" class="section">
       <h2>FBA / FVA Workspace</h2>
-      <p class="muted">Mathematical CBM core. No invented biomass/exchange/bounds/compartments. UNKNOWN direction is not treated as reversible. Incomplete models return INSUFFICIENT_DATA with diagnostics.</p>
+      <p class="muted"><strong>How to use:</strong> 1) keep “Synthetic / manual JSON” for a working demo, 2) click <em>Validate</em>, 3) click <em>Run FBA</em>, then <em>Run FVA</em>. Outputs are mathematical model results, not experimental in vivo fluxes. Missing bounds/objective/stoichiometry return <code>INSUFFICIENT_DATA</code> with diagnostics; no invented biomass/exchange/bounds.</p>
+      <div id="fbaNotice" class="notice">Ready. Synthetic demo model is prefilled — click Validate or Run FBA.</div>
       <div class="grid grid-2">
         <div>
           <h3>1-4. Model / Bounds / Objective</h3>
@@ -210,6 +217,7 @@
             <input id="fbaOrganismId" placeholder="organism_id (hsa)" style="max-width:160px">
             <input id="fbaBuildId" placeholder="build_id (optional)" style="max-width:220px">
           </div>
+          <div class="muted" style="margin-top:.35rem">Organism builds often have no explicit flux bounds; FBA may return INSUFFICIENT_DATA until you provide USER_DEFINED bounds/objective.</div>
           <label style="display:block; margin-top:.5rem;">Reactions JSON (synthetic model)</label>
           <textarea id="fbaReactionsJson" spellcheck="false">[
   {"id":"EX_A","metabolites":{"A":-1},"lower_bound":-10,"upper_bound":0},
@@ -238,10 +246,10 @@
             <button id="fbaRun" class="btn small primary">Run FBA</button>
             <button id="fbaRunFva" class="btn small">Run FVA</button>
           </div>
-          <div id="fbaStatusBadge" class="muted"></div>
-          <pre id="fbaSummary" class="kv muted" style="max-height:220px; overflow:auto;"></pre>
+          <div id="fbaStatusBadge" class="muted">No run yet.</div>
+          <pre id="fbaSummary" class="kv muted" style="max-height:220px; overflow:auto;">Run Validate/FBA to see summary.</pre>
           <h4>Diagnostics / Limitations</h4>
-          <pre id="fbaDiagnostics" class="kv muted" style="max-height:180px; overflow:auto;"></pre>
+          <pre id="fbaDiagnostics" class="kv muted" style="max-height:180px; overflow:auto;">No diagnostics yet.</pre>
         </div>
       </div>
 
@@ -259,7 +267,7 @@
       </div>
       <div style="margin-top:1rem;">
         <h3>Model matrix / stored result</h3>
-        <pre id="fbaMatrixOut" class="kv muted" style="max-height:220px; overflow:auto;"></pre>
+        <pre id="fbaMatrixOut" class="kv muted" style="max-height:220px; overflow:auto;">Build matrix to inspect S.</pre>
       </div>
     </div>
 
@@ -331,11 +339,22 @@
     notice.replaceChildren();
     if (isError) { notice.hidden=false; notice.appendChild(el("strong", String(payloadOrError))); return; }
     const payload = payloadOrError || {};
-    const lims = payload.limitations || [];
-    if (!payload.incomplete && !lims.length) { notice.hidden = true; return; }
+    const items = payload.limitation_items || (payload.limitations||[]).map(m=>({scope:"global",object_type:"analysis",object_id:"",source:"",message:m}));
+    if (!payload.incomplete && !items.length) { notice.hidden = true; return; }
     notice.hidden = false;
     notice.appendChild(el("strong", label("biochemistry.incomplete", "Results are incomplete")));
-    const ul = el("ul"); lims.forEach(x => ul.appendChild(el("li", typeof x==="string"?x:JSON.stringify(x)))); notice.appendChild(ul);
+    notice.appendChild(el("div", "Limitations are grouped by scope; open technical details only when needed.", "muted"));
+    const byScope = new Map();
+    items.forEach(it=>{ const k=(it.scope||"global"); if(!byScope.has(k)) byScope.set(k,[]); byScope.get(k).push(it); });
+    for (const [scope, arr] of byScope.entries()) {
+      const det=document.createElement("details"); det.open = scope==="global";
+      const sum=document.createElement("summary"); sum.textContent = `${scope} (${arr.length})`; det.appendChild(sum);
+      const ul=el("ul");
+      const seen=new Set();
+      arr.forEach(it=>{ const msg=it.message||String(it); const key=msg+"|"+(it.object_id||""); if(seen.has(key)) return; seen.add(key); const li=document.createElement("li"); li.textContent = msg + (it.object_id?` [${it.object_id}]`:""); ul.appendChild(li); });
+      det.appendChild(ul);
+      notice.appendChild(det);
+    }
   }
 
   function renderStatus(sources) {
@@ -425,11 +444,17 @@
     Array.from($("biochemPathwayTabs").children).forEach((b,i)=>{ b.classList.toggle("secondary", i!==index); });
     const target = $("biochemPathways"); target.replaceChildren();
     const svg = sanitizeSvg(p.svg || ""); if (svg) target.appendChild(svg);
-    $("pathwayOverview").replaceChildren(
-      el("div", `${p.id} — ${p.name}`),
-      el("div", `Source: ${p.source} · Scope: ${p.scope} · Direction: ${p.direction} · Target role: ${p.target_role}`, "muted"),
-      el("div", `Order status: ${p.reaction_order_status}`, "muted")
-    );
+    const ov=$("pathwayOverview"); ov.replaceChildren();
+    ov.appendChild(kvTable([
+      ["Pathway", `${p.id} — ${p.name}`],
+      ["Source / scope", `${p.source || ""} · ${p.scope || ""}`],
+      ["Direction (curated module assertion)", p.direction || "UNKNOWN"],
+      ["Target role", p.target_role || "UNKNOWN"],
+      ["Reaction order status", p.reaction_order_status || "UNKNOWN"],
+      ["Cycle nodes", (p.cycle_nodes||[]).length ? p.cycle_nodes.join(", ") : "none reported"],
+      ["Description", p.description || "Not provided by source"],
+    ]));
+    ov.appendChild(el("div", "KEGG reference pathway/module information is not organism-specific flux proof. Organism-specific evidence is shown separately.", "muted"));
     const rb=$("pathwayReactionsBody"); rb.replaceChildren();
     (p.reactions||[]).forEach(r=>{ const tr=document.createElement("tr");
       const td1=document.createElement("td"); const b=document.createElement("button"); b.className="btn small secondary"; b.dataset.kind="reaction"; b.dataset.id=r.id; b.textContent=r.id; td1.appendChild(b);
@@ -442,13 +467,18 @@
       [m.name||"", m.role||"", m.source||""].forEach(v=>{ const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
       tr.insertBefore(td1, tr.firstChild); mb.appendChild(tr); }));
     const ev=$("pathwayEvidence"); ev.replaceChildren();
-    (p.reactions||[]).flatMap(r=>r.provenance||[]).slice(0,100).forEach(pr => {
-      const box=el("div",null,"panel"); box.style.padding=".6rem"; box.style.marginBottom=".5rem";
-      box.appendChild(el("div", `${pr.source} ${pr.record_id} · ${pr.field}`, "mono"));
-      box.appendChild(el("div", pr.claim || "", "muted"));
-      ev.appendChild(box);
+    ev.appendChild(el("div","Evidence is scoped to claims/reactions. Technical duplicates are deduplicated by scope+message.", "muted"));
+    (p.reactions||[]).forEach(r => {
+      (r.provenance||[]).forEach(pr => {
+        const box=el("div",null,"panel"); box.style.padding=".6rem"; box.style.marginBottom=".5rem";
+        const head=el("div"); head.appendChild(el("strong", `${r.id}: ${pr.source} ${pr.record_id}`)); head.appendChild(el("span", ` · ${pr.field||""} `, "muted")); head.appendChild(statusBadge(pr.identification_status||pr.status||"UNKNOWN", pr.status_explanation||"")); box.appendChild(head);
+        box.appendChild(el("div", pr.claim || ""));
+        addLink(box, pr.url, pr.url);
+        if((pr.limitations||[]).length) box.appendChild(limitationBox(pr.limitations.map(m=>({scope:"claim",object_type:"provenance",object_id:r.id,source:pr.source,message:m})),"Claim limitations"));
+        ev.appendChild(box);
+      });
     });
-    if (!ev.children.length) ev.textContent = "No provenance loaded.";
+    if (!ev.querySelector('.panel')) ev.appendChild(el("div","No provenance loaded for this pathway.", "muted"));
   }
 
   function renderReactions() {
@@ -484,10 +514,16 @@
   function renderSourcesPanel(payload) {
     const p = $("sourcesPanel"); p.replaceChildren();
     const src = el("div"); src.appendChild(el("h3","Source status"));
-    (payload.sources||[]).forEach(s => src.appendChild(el("div", `${s.source}: ${s.enabled?"enabled":"disabled"} / ${s.available?"available":"unavailable"} ${s.detail?("- "+s.detail):""}`, s.available?"ok":"warn")));
+    (payload.sources||[]).forEach(s => {
+      const row=el("div", null, "panel"); row.style.padding=".5rem"; row.style.marginBottom=".4rem";
+      row.appendChild(statusBadge(s.available && s.enabled ? "OK" : "UNAVAILABLE"));
+      row.appendChild(el("span", ` ${s.source}: ${s.enabled?"enabled":"disabled"} / ${s.available?"available":"unavailable"}`));
+      if(s.detail) row.appendChild(el("div", s.detail, "muted"));
+      src.appendChild(row);
+    });
     p.appendChild(src);
-    const lim = el("div"); lim.style.marginTop=".75rem"; lim.appendChild(el("h3","Limitations"));
-    const ul=el("ul"); (payload.limitations||[]).forEach(x=>ul.appendChild(el("li",x))); lim.appendChild(ul); p.appendChild(lim);
+    const limItems = payload.limitation_items || (payload.limitations||[]).map(m=>({scope:"global",object_type:"analysis",object_id:"",source:"",message:m}));
+    p.appendChild(limitationBox(limItems, "Data quality / limitations (scoped)"));
   }
 
   async function analyze(query) {
@@ -503,6 +539,7 @@
       collectFromPathways(payload.pathways || []);
       renderPathways(payload.pathways || []);
       renderReactions(); renderMetabolites(); renderSourcesPanel(payload);
+      const nn=$("networkNotice"); if(nn){ nn.hidden=false; nn.className="notice ok"; nn.textContent=`Analysis loaded (${state.reactions.length} reactions). Click Load/Refresh graph in Network/Graph.`; }
       pushHistory(state.query);
     } catch (e) { setNotice(e.message, true); }
   }
@@ -510,64 +547,188 @@
   async function openDetails(kind, id) {
     const endpoint = kind === "reaction" ? "reaction" : "compound";
     try {
-      const url = state.analysisId
-        ? "/analysis/" + encodeURIComponent(state.analysisId) + "?kind=" + endpoint + "&id=" + encodeURIComponent(id)
-        : "/" + endpoint + "?q=" + encodeURIComponent(state.query) + "&id=" + encodeURIComponent(id);
-      const payload = await getJson(url);
+      const qs = new URLSearchParams({q: state.query || "", id});
+      if (state.analysisId) qs.set("analysis_id", state.analysisId);
+      const payload = await getJson("/" + endpoint + "?" + qs.toString());
       renderDetail(payload);
     } catch (error) {
       $("biochemDetailTitle").textContent = "Details";
-      $("biochemDetailBody").replaceChildren(el("p", error.message));
+      const body = $("biochemDetailBody"); body.replaceChildren();
+      body.appendChild(el("div", error.message, "warn"));
+      body.appendChild(el("div", "The selected object could not be resolved in the current analysis context. No placeholder scientific data was generated.", "muted"));
       $("biochemModal").classList.remove("hidden");
     }
   }
 
-  function addList(container, title, items) {
-    if (!items || !items.length) return;
-    container.appendChild(el("strong", title));
-    const list = el("ul"); items.forEach(item => list.appendChild(el("li", typeof item==="string"?item:JSON.stringify(item))));
-    container.appendChild(list);
-  }
   function addLink(container, url, text) {
     const href = safeUrl(url); if (!href) return;
-    const a = el("a", text || href); a.href = href; a.target="_blank"; a.rel="noopener noreferrer"; container.appendChild(a); container.appendChild(el("br"));
+    const a = el("a", text || href); a.href = href; a.target="_blank"; a.rel="noopener noreferrer"; container.appendChild(a);
+  }
+  function statusBadge(status, explanation) {
+    const s = String(status||"UNKNOWN");
+    const up=s.toUpperCase();
+    const cls = ["IDENTIFIED","DATABASE_CURATED","OPTIMAL","COMPLETE"].includes(up) ? "badge" : (["UNKNOWN","INSUFFICIENT_DATA","AMBIGUOUS","INFEASIBLE","ERROR","FAILED","INFEASIBLE_OR_UNBOUNDED","TIME_LIMIT"].includes(up) ? "badge warn" : "badge");
+    const b = el("span", s, cls); b.title = explanation || ""; return b;
+  }
+  function kvTable(rows) {
+    const table=document.createElement("table"); const tb=document.createElement("tbody");
+    rows.forEach(([k,v])=>{ if(v===null||v===undefined||v===""||(Array.isArray(v)&&!v.length)) return; const tr=document.createElement("tr"); const td1=document.createElement("td"); td1.className="muted"; td1.style.width="32%"; td1.textContent=k; const td2=document.createElement("td"); if(v instanceof Node) td2.appendChild(v); else td2.textContent=Array.isArray(v)?v.join(", "):String(v); tr.append(td1,td2); tb.appendChild(tr); });
+    table.appendChild(tb); return table;
+  }
+  function limitationBox(items, title="Data quality / limitations") {
+    const wrap=el("div"); if(!items||!items.length) return wrap;
+    wrap.appendChild(el("h3", title));
+    items.forEach(it=>{
+      const msg = typeof it==="string"?it:(it.message||JSON.stringify(it));
+      const scope = typeof it==="string"?"":(it.scope||"");
+      const obj = typeof it==="string"?"":(it.object_id||"");
+      const src = typeof it==="string"?"":(it.source||"");
+      const box=el("div",null,"notice"); box.style.marginTop=".45rem";
+      box.appendChild(statusBadge("INSUFFICIENT_DATA","Missing, ambiguous, or limited data."));
+      box.appendChild(el("div", msg)); 
+      box.appendChild(el("div", [scope&&("Scope: "+scope), obj&&("Object: "+obj), src&&("Source: "+src)].filter(Boolean).join(" · "), "muted"));
+      const det=document.createElement("details"); const sum=document.createElement("summary"); sum.textContent="Technical details"; det.appendChild(sum);
+      det.appendChild(el("pre", typeof it==="string"?it:JSON.stringify(it,null,2), "kv muted")); box.appendChild(det);
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+  function renderProvenanceList(container, provenance) {
+    if(!provenance||!provenance.length) return;
+    container.appendChild(el("h3", label("biochemistry.provenance","Provenance / Evidence")));
+    provenance.forEach(p=>{
+      const box=el("div",null,"panel"); box.style.padding=".75rem"; box.style.marginTop=".5rem";
+      const head=el("div"); head.appendChild(el("strong", `${p.source||""} ${p.record_id||""}`)); head.appendChild(el("span", ` · ${p.field||""} `, "muted"));
+      head.appendChild(statusBadge(p.identification_status||p.status||"UNKNOWN", p.status_explanation||"")); box.appendChild(head);
+      if(p.claim) box.appendChild(el("div", p.claim));
+      const meta=[]; if(p.method) meta.push("Method: "+p.method); if((p.eco_codes||[]).length) meta.push("ECO: "+p.eco_codes.join(", ")); if(p.organism) meta.push("Organism: "+p.organism); if(p.taxon_id) meta.push("Taxon: "+p.taxon_id);
+      if(meta.length) box.appendChild(el("div", meta.join(" · "), "muted"));
+      addLink(box, p.url, p.url);
+      if((p.limitations||[]).length) box.appendChild(limitationBox(p.limitations.map(m=>({scope:"claim",object_type:"provenance",object_id:p.record_id||"",source:p.source||"",message:m})), "Claim limitations"));
+      container.appendChild(box);
+    });
   }
 
   function renderDetail(payload) {
     const body = $("biochemDetailBody"); body.replaceChildren();
-    const detail = payload.compound || payload.reaction; if (!detail) return;
+    const detail = payload.compound || payload.reaction; if(!detail) return;
     if (payload.compound) {
       $("biochemDetailTitle").textContent = label("biochemistry.metabolite_details", "Metabolite details") + ": " + detail.compound_id;
-      body.appendChild(el("p", detail.name || detail.compound_id));
-      body.appendChild(el("div", "Role: "+detail.role+" · Source: "+detail.source));
-      body.appendChild(el("div", detail.pathway_name || ""));
-      body.appendChild(el("p", detail.note || "", "muted"));
+      const chem = detail.chemical || {};
+      const idInfo = detail.identification || {};
+      const summary=el("div",null,"panel"); summary.style.padding=".75rem";
+      summary.appendChild(el("h3","A. Scientific information"));
+      summary.appendChild(kvTable([
+        ["Name", detail.name || "Not provided by source"],
+        ["Primary ID", detail.compound_id],
+        ["Formula", chem.formula || "Unknown / not provided by source"],
+        ["Molecular weight", chem.molecular_weight != null ? String(chem.molecular_weight) : "Unknown / not provided by source"],
+        ["Charge", chem.charge != null ? String(chem.charge) : "Not provided by source"],
+        ["SMILES", chem.smiles || "Not provided by source"],
+        ["InChIKey", chem.inchikey || "Not provided by source"],
+        ["Role in selected context", detail.role || "UNKNOWN"],
+        ["Source", detail.source || "Unknown"],
+      ]));
+      if (idInfo.ambiguous) summary.appendChild(el("div","Ambiguity: name query matched multiple structures; no single structure selected automatically. Review candidates in evidence section.", "notice"));
+      body.appendChild(summary);
+
+      const bio=el("div",null,"panel"); bio.style.padding=".75rem"; bio.style.marginTop=".75rem";
+      bio.appendChild(el("h3","B. Biological context / navigation"));
+      bio.appendChild(el("div", `Appears in ${(detail.appears_in_reactions||[]).length} reaction context(s), ${(detail.pathway_ids||[]).length} pathway(s).`, "muted"));
+      const tbl=document.createElement("table"); const thead=document.createElement("thead"); const hr=document.createElement("tr");
+      ["Pathway","Reaction","Role","Coeff","Direction"].forEach(h=>{ const th=document.createElement("th"); th.textContent=h; hr.appendChild(th); }); thead.appendChild(hr); tbl.appendChild(thead);
+      const tb=document.createElement("tbody");
+      (detail.appears_in_reactions||[]).forEach(a=>{
+        const tr=document.createElement("tr");
+        const tdP=document.createElement("td"); tdP.textContent=`${a.pathway_id} — ${a.pathway_name||""}`;
+        const tdR=document.createElement("td"); const b=document.createElement("button"); b.className="btn small secondary"; b.dataset.kind="reaction"; b.dataset.id=a.reaction_id; b.textContent=a.reaction_id; tdR.appendChild(b); tdR.appendChild(el("div", a.reaction_name||"", "muted"));
+        const tdRole=document.createElement("td"); tdRole.textContent=a.role||"";
+        const tdC=document.createElement("td"); tdC.textContent=String(a.coefficient??"");
+        const tdD=document.createElement("td"); tdD.textContent=a.direction||"";
+        tr.append(tdP,tdR,tdRole,tdC,tdD); tb.appendChild(tr);
+      });
+      tbl.appendChild(tb); bio.appendChild(tbl);
+      body.appendChild(bio);
+
+      const ev=el("div",null,"panel"); ev.style.padding=".75rem"; ev.style.marginTop=".75rem";
+      ev.appendChild(el("h3","C. Evidence / source records"));
+      const hits = detail.source_links && detail.source_links.length ? detail.source_links : [];
+      if(!hits.length) ev.appendChild(el("div","No detailed source hit linked to this metabolite in the current analysis snapshot.", "muted"));
+      hits.forEach(h=>{
+        const box=el("div",null,"notice"); box.style.marginTop=".45rem";
+        box.appendChild(el("div", `${h.source||""} ${h.record_id||""} — ${h.name||""}`));
+        box.appendChild(statusBadge(h.identification_status||"UNKNOWN", h.identification_status==="IDENTIFIED"?"Structure identity only; not biochemical pathway/reaction evidence.":""));
+        box.appendChild(el("div", `Match method: ${h.match_method||"unknown"}`, "muted"));
+        addLink(box, h.url, h.url);
+        if((h.limitations||[]).length) box.appendChild(limitationBox(h.limitations.map(m=>({scope:"metabolite",object_type:"source_hit",object_id:h.record_id||"",source:h.source||"",message:m})), "Source hit limitations"));
+        ev.appendChild(box);
+      });
+      body.appendChild(ev);
+      body.appendChild(limitationBox(payload.limitation_items || [], "Metabolite data quality"));
     } else {
       $("biochemDetailTitle").textContent = label("biochemistry.reaction_details", "Reaction details") + ": " + detail.id;
-      body.appendChild(el("p", detail.equation || ""));
-      body.appendChild(el("div", label("biochemistry.equation_direction","Equation direction")+": "+detail.equation_direction));
-      body.appendChild(el("div", label("biochemistry.physiological_direction","Physiological direction")+": "+detail.physiological_direction));
-      addList(body, "EC", detail.ec_numbers);
-      (detail.enzymes||[]).forEach(enzyme => {
-        const box = el("div", null, "notice"); box.style.marginTop=".5rem";
-        box.appendChild(el("strong", enzyme.accession+" — "+enzyme.name+" ("+enzyme.organism+")"));
-        (enzyme.claims||[]).forEach(claim => {
-          box.appendChild(el("div", claim.ec_number+": "+claim.physiological_direction+" · "+claim.status+" · "+(claim.eco_codes||[]).join(", "), "muted"));
-          addLink(box, claim.url, claim.url);
+      const summary=el("div",null,"panel"); summary.style.padding=".75rem";
+      summary.appendChild(el("h3","A. Scientific information"));
+      summary.appendChild(kvTable([
+        ["ID / name", `${detail.id} — ${detail.name||"Not provided by source"}`],
+        ["Equation", detail.equation || "Not provided by source"],
+        ["Equation direction", detail.equation_direction || "UNKNOWN"],
+        ["Physiological direction", detail.physiological_direction || "UNKNOWN"],
+        ["EC classification", (detail.ec_numbers||[]).length ? detail.ec_numbers.join(", ") : "Not provided by source"],
+        ["Equation complete", detail.equation_complete ? "yes" : "no"],
+        ["Unknown coefficients", (detail.unknown_coefficients||[]).length ? detail.unknown_coefficients.join(", ") : "none reported"],
+        ["Warnings", (detail.equation_warnings||[]).length ? detail.equation_warnings.join("; ") : "none reported"],
+        ["Errors", (detail.equation_errors||[]).length ? detail.equation_errors.join("; ") : "none reported"],
+      ]));
+      body.appendChild(summary);
+
+      const parts=el("div",null,"panel"); parts.style.padding=".75rem"; parts.style.marginTop=".75rem";
+      parts.appendChild(el("h3","Substrates / products"));
+      const tbl=document.createElement("table"); const thead=document.createElement("thead"); const hr=document.createElement("tr");
+      ["Side","Coeff","ID","Name","Role"].forEach(h=>{ const th=document.createElement("th"); th.textContent=h; hr.appendChild(th); }); thead.appendChild(hr); tbl.appendChild(thead);
+      const tb=document.createElement("tbody");
+      function addSide(items, side) {
+        (items||[]).forEach(s=>{
+          const tr=document.createElement("tr");
+          const tdS=document.createElement("td"); tdS.textContent=side;
+          const tdC=document.createElement("td"); tdC.textContent=String(s.coefficient??"");
+          const tdI=document.createElement("td"); const b=document.createElement("button"); b.className="btn small secondary"; b.dataset.kind="metabolite"; b.dataset.id=s.compound_id; b.textContent=s.compound_id; tdI.appendChild(b);
+          const tdN=document.createElement("td"); tdN.textContent=s.name||"Not provided by source";
+          const tdR=document.createElement("td"); tdR.textContent=s.role||"";
+          tr.append(tdS,tdC,tdI,tdN,tdR); tb.appendChild(tr);
         });
-        body.appendChild(box);
+      }
+      addSide(detail.substrates, "substrate"); addSide(detail.products, "product");
+      tbl.appendChild(tb); parts.appendChild(tbl);
+      body.appendChild(parts);
+
+      const bio=el("div",null,"panel"); bio.style.padding=".75rem"; bio.style.marginTop=".75rem";
+      bio.appendChild(el("h3","B. Biological context / enzymes / claims"));
+      bio.appendChild(el("div","EC classification is not, by itself, proof of organism-specific reaction presence. Physiological direction is shown only when explicitly supported by claim evidence.", "muted"));
+      if(!(detail.enzymes||[]).length) bio.appendChild(el("div","No protein/enzyme evidence attached in current analysis.", "muted"));
+      (detail.enzymes||[]).forEach(enzyme=>{
+        const box=el("div",null,"notice"); box.style.marginTop=".5rem";
+        box.appendChild(el("strong", `${enzyme.accession} — ${enzyme.name||""} (${enzyme.organism||"organism unknown"})`));
+        box.appendChild(el("div", `EC: ${(enzyme.ec_numbers||[]).join(", ") || "unknown"} · Reviewed: ${enzyme.reviewed?"yes":"no"}`, "muted"));
+        (enzyme.catalytic_claims||enzyme.claims||[]).forEach(claim=>{
+          const cbox=el("div",null,"panel"); cbox.style.padding=".5rem"; cbox.style.marginTop=".35rem";
+          cbox.appendChild(el("div", `Catalytic claim: ${claim.ec_number||""} · physiological direction: ${claim.physiological_direction||claim.direction||"UNKNOWN"}`));
+          cbox.appendChild(statusBadge(claim.status||"UNKNOWN", claim.status_explanation||""));
+          if((claim.eco_codes||[]).length) cbox.appendChild(el("div","ECO: "+claim.eco_codes.join(", "), "muted"));
+          renderProvenanceList(cbox, claim.provenance||[]);
+          box.appendChild(cbox);
+        });
+        if((enzyme.limitations||[]).length) box.appendChild(limitationBox(enzyme.limitations.map(m=>({scope:"enzyme",object_type:"enzyme",object_id:enzyme.accession,source:"UniProt",message:m})),"Enzyme limitations"));
+        bio.appendChild(box);
       });
-      body.appendChild(el("strong", label("biochemistry.provenance","Provenance")));
-      (detail.provenance||[]).forEach(prov => {
-        const box = el("div", null, "notice"); box.style.marginTop=".5rem";
-        box.appendChild(el("div", prov.source+" "+prov.record_id+" · "+prov.field, "mono"));
-        box.appendChild(el("div", prov.claim));
-        addLink(box, prov.url, prov.url);
-        addList(box, label("biochemistry.limitations","Limitations"), prov.limitations);
-        body.appendChild(box);
-      });
+      body.appendChild(bio);
+
+      const ev=el("div",null,"panel"); ev.style.padding=".75rem"; ev.style.marginTop=".75rem";
+      ev.appendChild(el("h3","C. Evidence / quality"));
+      renderProvenanceList(ev, detail.provenance||[]);
+      body.appendChild(ev);
+      body.appendChild(limitationBox(payload.limitation_items || detail.limitations || [], "Reaction data quality"));
     }
-    addList(body, label("biochemistry.limitations","Limitations"), payload.limitations);
     $("biochemModal").classList.remove("hidden");
   }
 
@@ -575,16 +736,28 @@
 
   // Network graph
   async function loadNetwork() {
-    if (!state.query) { $("networkStats").textContent = "Run analysis first."; return; }
+    const notice = $("networkNotice");
+    if (!state.query || !state.reactions.length) {
+      const msg = "Run Search/Identification first. The graph uses the current analysis reactions.";
+      $("networkStats").textContent = msg;
+      $("networkGraph").replaceChildren(el("div", msg, "muted"));
+      if (notice) { notice.hidden=false; notice.textContent = msg; notice.className="notice"; }
+      return;
+    }
     const maxR = Number($("netMaxReactions").value||60);
     const excludeCurrency = $("netExcludeCurrency").checked;
     const path = `/network/stats?q=${encodeURIComponent(state.query)}&max_reactions=${maxR}&exclude_currency_metabolites=${excludeCurrency}` + (state.analysisId?`&analysis_id=${encodeURIComponent(state.analysisId)}`:"");
     try {
+      $("networkStats").textContent = "Loading network stats...";
       const stats = await getJson(path);
       $("networkStats").textContent = JSON.stringify(stats.stats || stats, null, 2);
-      // Build local SVG from current reactions as a lightweight interactive view (no backend dependency on new endpoint)
       renderLocalNetworkGraph();
-    } catch(e) { $("networkStats").textContent = e.message; }
+      if (notice) { notice.hidden=false; notice.className="notice ok"; notice.textContent = `Graph loaded from current analysis (${Math.min(state.reactions.length,maxR)} reactions max). Click nodes for details.`; }
+    } catch(e) {
+      $("networkStats").textContent = "Network stats error: " + e.message;
+      renderLocalNetworkGraph(); // still render local graph if analysis exists
+      if (notice) { notice.hidden=false; notice.className="notice"; notice.textContent = "Stats endpoint failed, but local graph was rendered from analysis: " + e.message; }
+    }
   }
 
   function renderLocalNetworkGraph() {
@@ -607,6 +780,7 @@
       (r.substrates||[]).forEach(m=>{ if(excludeCurrency && currency.has(m.compound_id)) return; nodes.set("c:"+m.compound_id,{id:m.compound_id,kind:"metabolite",label:m.compound_id,name:m.name||m.compound_id}); edges.push({from:"c:"+m.compound_id,to:"r:"+r.id,direction:r.equation_direction,rxn:r.id}); });
       (r.products||[]).forEach(m=>{ if(excludeCurrency && currency.has(m.compound_id)) return; nodes.set("c:"+m.compound_id,{id:m.compound_id,kind:"metabolite",label:m.compound_id,name:m.name||m.compound_id}); edges.push({from:"r:"+r.id,to:"c:"+m.compound_id,direction:r.equation_direction,rxn:r.id}); });
     });
+    if (!nodes.size) { $("networkGraph").replaceChildren(el("div","No graph nodes to display. Adjust filters or load analysis.", "muted")); return; }
     const arr=[...nodes.values()];
     const w = Math.max(700, arr.length*28); const h=420;
     const pos=new Map();
@@ -638,19 +812,40 @@
   // Organism
   async function searchOrganisms() {
     const q = $("orgQuery").value.trim();
-    const data = await getJson("/organisms" + (q?`?q=${encodeURIComponent(q)}`:""));
-    const ul=$("orgList"); ul.replaceChildren();
-    (data.organisms||[]).forEach(o=>{ const li=el("li", `${o.organism_id} — ${o.name||""}`); li.onclick=()=>{ $("orgId").value=o.organism_id; $("fbaOrganismId").value=o.organism_id; loadOrganism(); }; ul.appendChild(li); });
-    $("orgInfo").textContent = JSON.stringify({count:(data.organisms||[]).length, limitations:data.limitations||[]}, null, 2);
+    $("orgNotice").className="notice"; $("orgNotice").textContent = "Searching organisms...";
+    try {
+      const data = await getJson("/organisms" + (q?`?q=${encodeURIComponent(q)}`:""));
+      const ul=$("orgList"); ul.replaceChildren();
+      let organisms = (data.organisms||[]).filter(o => o && o.organism_id && o.organism_id !== "unknown");
+      const lims = data.limitations || [];
+      // If listing endpoint failed but user typed a specific code, try direct organism lookup.
+      if (!organisms.length && q && /^[A-Za-z0-9]{3,4}$/.test(q)) {
+        try {
+          const one = await getJson(`/organisms/${encodeURIComponent(q.toLowerCase())}`);
+          if (one && one.organism) organisms = [one.organism];
+        } catch (_) {}
+      }
+      organisms.forEach(o=>{ const li=el("li"); const b=document.createElement("button"); b.className="btn small secondary"; b.style.width="100%"; b.style.textAlign="left"; b.textContent=`${o.organism_id} — ${o.scientific_name||o.name||""}`; b.onclick=()=>{ $("orgId").value=o.organism_id; $("fbaOrganismId").value=o.organism_id; $("orgNotice").textContent=`Selected ${o.organism_id}. Click Build or Load network.`; loadOrganism().catch(()=>{}); }; li.appendChild(b); ul.appendChild(li); });
+      if(!organisms.length) {
+        ul.appendChild(el("li","No selectable organisms returned.","muted"));
+        $("orgNotice").className="notice warn";
+        $("orgNotice").textContent = lims.length ? `Organism listing unavailable: ${lims.join(" | ")}` : "No organisms found. Try a code like hsa/mmu/sce/eco.";
+        return;
+      }
+      $("orgNotice").className = lims.length ? "notice warn" : "notice ok";
+      $("orgNotice").textContent = `Found ${organisms.length} organism(s). Select one, then Build or Load network.` + (lims.length ? ` Limitations: ${lims.join(" | ")}` : "");
+    } catch(e){ $("orgNotice").className="notice warn"; $("orgNotice").textContent = "Organism search failed: "+e.message; }
   }
   async function buildOrganism() {
-    const id=$("orgId").value.trim(); if(!id) return;
-    $("orgInfo").textContent = "Building...";
-    try { const r=await postJson(`/organisms/${encodeURIComponent(id)}/build`, {max_pathways:2,max_reactions:80,include_uniprot:true}); $("orgInfo").textContent = JSON.stringify(r,null,2); await loadOrganism(); }
-    catch(e){ $("orgInfo").textContent = e.message; }
+    const id=$("orgId").value.trim(); if(!id){ $("orgNotice").className="notice warn"; $("orgNotice").textContent="Enter organism_id first."; return; }
+    $("orgInfo").textContent = "Building organism network... (explicit action)";
+    $("orgNotice").className="notice"; $("orgNotice").textContent = `Building ${id}. This may take time and can be incomplete; limitations will be reported.`;
+    try { const r=await postJson(`/organisms/${encodeURIComponent(id)}/build`, {max_pathways:2,max_reactions:80,include_uniprot:true}); $("orgInfo").textContent = JSON.stringify(r,null,2); $("orgNotice").className="notice ok"; $("orgNotice").textContent = `Build complete for ${id}. Loading network...`; await loadOrganism(); }
+    catch(e){ $("orgInfo").textContent = e.message; $("orgNotice").className="notice warn"; $("orgNotice").textContent = "Build failed: "+e.message; }
   }
   async function loadOrganism() {
-    const id=$("orgId").value.trim(); if(!id) return;
+    const id=$("orgId").value.trim(); if(!id){ $("orgNotice").className="notice warn"; $("orgNotice").textContent="Enter organism_id first."; return; }
+    $("orgNotice").className="notice"; $("orgNotice").textContent = `Loading organism ${id}...`;
     try {
       const [org, quality, net] = await Promise.all([
         getJson(`/organisms/${encodeURIComponent(id)}`),
@@ -659,8 +854,19 @@
       ]);
       $("orgInfo").textContent = JSON.stringify({organism:org.organism, active_build:org.active_build, quality}, null, 2);
       const body=$("orgReactionsBody"); body.replaceChildren();
-      (net.reactions||[]).forEach(r=>{ const tr=document.createElement("tr"); [r.reaction_id,r.equation||"",r.equation_direction||"",r.association_status||"",String(r.evidence_count??0)].forEach((v,i)=>{ const td=document.createElement("td"); if(i<2) td.className="mono"; td.textContent=String(v); tr.appendChild(td); }); body.appendChild(tr); });
-    } catch(e){ $("orgInfo").textContent = e.message; }
+      (net.reactions||[]).forEach(r=>{
+        const assoc = r.organism_association_status || r.association_status || "UNKNOWN";
+        const evCount = (r.organism_evidence||r.evidence||[]).length || r.evidence_count || 0;
+        const tr=document.createElement("tr");
+        const vals=[r.reaction_id, r.equation||"", r.equation_direction||"UNKNOWN", assoc, String(evCount)];
+        vals.forEach((v,i)=>{ const td=document.createElement("td"); if(i<2) td.className=i===0?"mono":"mono"; td.textContent=String(v); if(i===3 && String(v)==="UNKNOWN") { td.title="No organism-specific association evidence found in current build; this is not a presence/absence proof."; td.className=(td.className?td.className+" ":"")+"warn"; } tr.appendChild(td); });
+        body.appendChild(tr);
+      });
+      if(!(net.reactions||[]).length) { const tr=document.createElement("tr"); const td=document.createElement("td"); td.colSpan=5; td.className="muted"; td.textContent="No reactions loaded. Build may be incomplete or unavailable."; tr.appendChild(td); body.appendChild(tr); }
+      const counts = (quality && quality.association_status_counts) ? quality.association_status_counts : {};
+      const countsStr = Object.keys(counts).length ? Object.entries(counts).map(([k,v])=>`${k}: ${v}`).join(', ') : 'no status counts';
+      $("orgNotice").className="notice ok"; $("orgNotice").textContent = `Loaded ${id}: ${(net.reactions||[]).length} reactions. Association statuses — ${countsStr}. UNKNOWN means no organism-specific evidence in this build, not proof of absence.`;
+    } catch(e){ $("orgInfo").textContent = e.message; $("orgNotice").className="notice warn"; $("orgNotice").textContent = "Load failed: "+e.message; }
   }
 
   // FBA
@@ -682,17 +888,18 @@
   function setFbaSummary(obj) { $("fbaSummary").textContent = typeof obj==="string"?obj:JSON.stringify(obj,null,2); }
   function setFbaDiag(obj) { $("fbaDiagnostics").textContent = typeof obj==="string"?obj:JSON.stringify(obj,null,2); }
 
+  function fbaSetNotice(msg, kind="notice") { const n=$("fbaNotice"); n.className = kind==="ok"?"notice ok":kind==="warn"?"notice warn":"notice"; n.textContent = msg; }
   async function fbaBuildModel() {
-    try { const req=buildFbaRequest(); const r=await postJson("/fba/model", req); setFbaSummary({result_id:r.result_id, model_id:r.model?.model_id, reactions:r.model?.reactions?.length, metabolites:r.model?.metabolites?.length, limitations:r.model?.limitations}); setFbaDiag(r.model?.limitations||[]); }
-    catch(e){ setFbaSummary(e.message); }
+    try { fbaSetNotice("Building model..."); const req=buildFbaRequest(); const r=await postJson("/fba/model", req); setFbaSummary({result_id:r.result_id, model_id:r.model?.model_id, reactions:r.model?.reactions?.length, metabolites:r.model?.metabolites?.length, limitations:r.model?.limitations}); setFbaDiag(r.model?.limitations||[]); fbaSetNotice(`Model built: ${r.model?.reactions?.length||0} reactions, ${r.model?.metabolites?.length||0} metabolites.`, "ok"); }
+    catch(e){ setFbaSummary(e.message); fbaSetNotice("Build model failed: "+e.message, "warn"); }
   }
   async function fbaMatrix() {
-    try { const req=buildFbaRequest(); const r=await postJson("/fba/matrix", req); $("fbaMatrixOut").textContent = JSON.stringify(r.matrix, null, 2); setFbaSummary({result_id:r.result_id, shape:r.matrix?.shape, nnz:r.matrix?.nnz}); setFbaDiag(r.matrix?.limitations||[]); }
-    catch(e){ setFbaSummary(e.message); }
+    try { fbaSetNotice("Building matrix..."); const req=buildFbaRequest(); const r=await postJson("/fba/matrix", req); $("fbaMatrixOut").textContent = JSON.stringify(r.matrix, null, 2); setFbaSummary({result_id:r.result_id, shape:r.matrix?.shape, nnz:r.matrix?.nnz}); setFbaDiag(r.matrix?.limitations||[]); fbaSetNotice(`Matrix built: shape ${r.matrix?.shape}, nnz ${r.matrix?.nnz}.`, "ok"); }
+    catch(e){ setFbaSummary(e.message); fbaSetNotice("Matrix failed: "+e.message, "warn"); }
   }
   async function fbaValidate() {
-    try { const req=buildFbaRequest(); const r=await postJson("/fba/validate", req); setFbaSummary(r.validation); setFbaDiag([...(r.validation?.issues||[]), ...(r.validation?.limitations||[])]); $("fbaStatusBadge").replaceChildren(); $("fbaStatusBadge").appendChild(el("span", r.validation?.can_run_fba?"Can run FBA":"Cannot run FBA", "badge"+(r.validation?.can_run_fba?"":" warn"))); }
-    catch(e){ setFbaSummary(e.message); }
+    try { fbaSetNotice("Validating..."); const req=buildFbaRequest(); const r=await postJson("/fba/validate", req); setFbaSummary(r.validation); setFbaDiag([...(r.validation?.issues||[]), ...(r.validation?.limitations||[])]); $("fbaStatusBadge").replaceChildren(); $("fbaStatusBadge").appendChild(el("span", r.validation?.can_run_fba?"Can run FBA":"Cannot run FBA", "badge"+(r.validation?.can_run_fba?"":" warn"))); fbaSetNotice(r.validation?.can_run_fba?"Validation passed: model can run FBA.":"Validation found blocking issues; see diagnostics.", r.validation?.can_run_fba?"ok":"warn"); }
+    catch(e){ setFbaSummary(e.message); fbaSetNotice("Validation failed: "+e.message, "warn"); }
   }
   function renderFluxes(result) {
     const f = ($("fluxFilter").value||"").toLowerCase(); const nonZero=$("fluxNonZero").checked;
@@ -707,12 +914,14 @@
   }
   async function fbaRun() {
     try {
+      fbaSetNotice("Running FBA...");
       const req=buildFbaRequest(); const r=await postJson("/fba/run", req); state.fbaResult=r.result;
       $("fbaStatusBadge").replaceChildren(); const sb=el("span", r.result.status, "badge"+(r.result.status==="OPTIMAL"?"":" warn")); const sm=el("span", " objective="+String(r.result.objective_value), "muted"); $("fbaStatusBadge").append(sb,sm);
       setFbaSummary({status:r.result.status, objective_value:r.result.objective_value, n_variables:r.result.n_variables, n_constraints:r.result.n_constraints, solve_time_seconds:r.result.solve_time_seconds, result_id:r.result_id});
       setFbaDiag([...(r.result.limitations||[]), ...(r.result.excluded_reactions||[]).map(x=>`excluded ${x.reaction_id}: ${x.reason}`)]);
       renderFluxes(r.result);
-    } catch(e){ setFbaSummary(e.message); }
+      fbaSetNotice(r.result.status==="OPTIMAL" ? `FBA optimal. Objective=${r.result.objective_value}.` : `FBA finished with status ${r.result.status}. Check diagnostics; no fake fluxes are shown.`, r.result.status==="OPTIMAL"?"ok":"warn");
+    } catch(e){ setFbaSummary(e.message); fbaSetNotice("FBA failed: "+e.message, "warn"); }
   }
   function renderFva(result) {
     const body=$("fvaBody"); body.replaceChildren(); const bars=$("fvaBars"); bars.replaceChildren();
@@ -733,8 +942,13 @@
     });
   }
   async function fbaRunFva() {
-    try { const req=buildFbaRequest(); const r=await postJson("/fba/fva", req); state.fvaResult=r.result; setFbaSummary({status:r.status||r.result?.status, result_id:r.result_id, objective_value:r.result?.objective_value, intervals:(r.result?.intervals||[]).length}); setFbaDiag(r.result?.limitations||[]); renderFva(r.result); $("fbaStatusBadge").replaceChildren(); $("fbaStatusBadge").appendChild(el("span","FVA "+r.result.status,"badge"+(r.result.status==="OPTIMAL"?"":" warn"))); }
-    catch(e){ setFbaSummary(e.message); }
+    try {
+      fbaSetNotice("Running FVA...");
+      const req=buildFbaRequest(); const r=await postJson("/fba/fva", req); state.fvaResult=r.result; setFbaSummary({status:r.status||r.result?.status, result_id:r.result_id, objective_value:r.result?.objective_value, intervals:(r.result?.intervals||[]).length}); setFbaDiag(r.result?.limitations||[]); renderFva(r.result);
+      $("fbaStatusBadge").replaceChildren(); $("fbaStatusBadge").appendChild(el("span","FVA "+r.result.status,"badge"+(r.result.status==="OPTIMAL"?"":" warn")));
+      fbaSetNotice(r.result.status==="OPTIMAL" ? `FVA complete: ${(r.result.intervals||[]).length} intervals.` : `FVA status ${r.result.status}. Check diagnostics.`, r.result.status==="OPTIMAL"?"ok":"warn");
+    }
+    catch(e){ setFbaSummary(e.message); fbaSetNotice("FVA failed: "+e.message, "warn"); }
   }
 
   // Tabs
