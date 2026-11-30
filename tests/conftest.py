@@ -49,6 +49,11 @@ def biochem_offline_sources(monkeypatch):
         "/get/cpd:C00031": "kegg_compound_C00031.txt",
         "/get/cpd:C00267": "kegg_compound_C00267.txt",
         "/get/cpd:C00221": "kegg_compound_C00221.txt",
+        "/get/cpd:C00002": "kegg_compound_C00002.txt",
+        "/get/cpd:C00008": "kegg_compound_C00008.txt",
+        "/get/cpd:C00668": "kegg_compound_C00668.txt",
+        "/get/cpd:C00020": "kegg_compound_C00020.txt",
+        "/get/cpd:C00404": "kegg_compound_C00404.txt",
         "/link/pathway/cpd:C00031": "kegg_link_pathway_C00031.txt",
         "/get/path:map00010": "kegg_pathway_map00010.txt",
         "/link/module/path:map00010": "kegg_link_module_map00010.txt",
@@ -59,6 +64,8 @@ def biochem_offline_sources(monkeypatch):
         "/get/rn:R01786": "kegg_reaction_R01786.txt",
         "/get/rn:R02189": "kegg_reaction_R02189.txt",
         "/get/rn:R09085": "kegg_reaction_R09085.txt",
+        "/get/rn:R00307": "kegg_reaction_R00307.txt",
+        "/get/cpd:C22502": "kegg_compound_C22502.txt",
     }
     for path, filename in kegg_files.items():
         responses[("KEGG", path)] = text(filename)
@@ -68,7 +75,21 @@ def biochem_offline_sources(monkeypatch):
         "uniprot_search_ec_2.7.1.1.json"
     )
     responses[("ChEBI", "/compound/17234/")] = js("chebi_17234.json")
+    for chebi_id in (
+        "15378", "15422", "16761", "17665", "17925", "229467",
+        "30616", "37720", "4194", "456216",
+    ):
+        responses[("ChEBI", f"/compound/{chebi_id}/")] = js(
+            f"chebi_{chebi_id}.json"
+        )
     responses[("Rhea", "/sparql")] = js("rhea_22741.json")
+    responses[("Rhea", "/sparql/28549")] = js("rhea_28549.json")
+    responses[("Rhea", "/sparql/participants")] = js(
+        "rhea_22740_participants.json"
+    )
+    responses[("Rhea", "/sparql/28549/participants")] = js(
+        "rhea_28549_participants.json"
+    )
     tsvs = {
         "rhea2ec.tsv": "rhea2ec.tsv",
         "rhea-directions.tsv": "rhea-directions.tsv",
@@ -87,7 +108,19 @@ def biochem_offline_sources(monkeypatch):
         elif url.host == "www.ebi.ac.uk":
             key = ("ChEBI", url.path.replace("/chebi/backend/api/public", ""))
         elif url.host == "sparql.rhea-db.org":
-            key = ("Rhea", url.path)
+            decoded = request.url.params.get("query") or request.content.decode(
+                "utf-8", "replace"
+            )
+            if "28549" in decoded:
+                key = (
+                    ("Rhea", "/sparql/28549/participants")
+                    if "substratesOrProducts" in decoded
+                    else ("Rhea", "/sparql/28549")
+                )
+            elif "substratesOrProducts" in decoded:
+                key = ("Rhea", "/sparql/participants")
+            else:
+                key = ("Rhea", url.path)
         elif url.host == "ftp.expasy.org":
             key = ("Rhea", url.path.rsplit("/", 1)[-1])
         else:

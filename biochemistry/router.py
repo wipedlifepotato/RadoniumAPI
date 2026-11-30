@@ -5,22 +5,54 @@ sources were available, what was retrieved and why the result is incomplete.
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import time
 from contextlib import contextmanager
-from typing import Any, Dict, Iterator, Optional
+from datetime import datetime, timezone
+from typing import Any, Dict, Iterator, Literal, Optional
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from i18n import get_lang, get_text
 
+from .balance import balance_reaction
 from .databases import ADAPTERS
-from .models import SourceStatus
+from .models import IdentifiedCompound, PathwayRecord, SourceStatus
+from .network import (
+    DirectionMode,
+    analyze_gaps,
+    build_network,
+    components_report,
+    connected_components,
+    cycles_report,
+    dead_ends_report,
+    find_alternative_routes,
+    find_cycles,
+    find_dead_ends,
+    find_routes,
+    find_shortest_routes,
+    network_stats,
+    network_visualization_data,
+)
 from .pathways import find_pathways
 from .structures import identify
-from .visualization import render_pathways
+from .visualization import render_network_svg, render_pathways
 
 router = APIRouter(prefix="/api/biochemistry", tags=["biochemistry"])
 
 _adapter_override: Optional[Dict[str, Any]] = None
+# Analysis snapshots let the UI open details without repeating identification
+# and pathway discovery.  Kept small and process-local by design.
+_analyses: Dict[str, Dict[str, Any]] = {}
+_MAX_ANALYSES = 20
+# Stage 3.2 networks are immutable per input fingerprint.  Traversals never
+# touch adapters; balance data is resolved before the graph is cached.
+_network_cache: Dict[str, Any] = {}
+_MAX_NETWORK_CACHE = 8
+_source_cache: Dict[str, tuple[list[PathwayRecord], list[str], list[Dict[str, Any]], str]] = {}
+_MAX_SOURCE_CACHE = 8
 
 _LABEL_KEYS = (
     "biochemistry.title",
@@ -91,6 +123,248 @@ def _collect_limitations(pathways: list[Any]) -> list[str]:
         for enzyme in (item for reaction in pathway.reactions for item in reaction.enzymes):
             items.extend(enzyme.limitations)
     return _dedupe(items)
+
+
+def _store_analysis(payload: Dict[str, Any]) -> str:
+    analysis_id = uuid4().hex
+    _analyses[analysis_id] = {
+        **payload,
+        "analysis_id": analysis_id,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    if len(_analyses) > _MAX_ANALYSES:
+        oldest = next(iter(_analyses))
+        _analyses.pop(oldest, None)
+    return analysis_id
+
+
+def _network_fingerprint(
+    pathways: list[PathwayRecord],
+    *,
+    query: str,
+    analysis_id: Optional[str],
+    mode: DirectionMode,
+    max_reactions: int,
+    verify_balance: bool,
+) -> str:
+    raw = {
+        "query": query,
+        "analysis_id": analysis_id,
+        "mode": mode.value,
+        "max_reactions": max_reactions,
+        "verify_balance": verify_balance,
+        "pathways": [
+            {
+                "id": pathway.id,
+                "reactions": [
+                    {
+                        "id": reaction.id,
+                        "equation": reaction.equation,
+                        "direction": reaction.equation_direction.value,
+                        "comparisons": [
+                            item.get("status")
+                            for item in reaction.comparisons
+                        ],
+                    }
+                    for reaction in pathway.reactions
+                ],
+            }
+            for pathway in pathways
+        ],
+    }
+    return hashlib.sha256(
+        json.dumps(raw, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+
+
+def _network_source(
+    q: str,
+    analysis_id: Optional[str],
+    adapters: Dict[str, Any],
+) -> tuple[list[PathwayRecord], list[str], list[Dict[str, Any]], str]:
+    """Reuse a stored analysis when requested; otherwise build a fresh source set."""
+
+    if analysis_id is not None:
+        snapshot = _analyses.get(analysis_id)
+        if snapshot is None:
+            raise HTTPException(status_code=404, detail="analysis snapshot not found")
+        pathways = [
+            PathwayRecord.model_validate(item)
+            for item in snapshot.get("pathways", [])
+        ]
+        return (
+            pathways,
+            list(snapshot.get("limitations", [])),
+            list(snapshot.get("sources", [])),
+            analysis_id,
+        )
+
+    cached = _source_cache.get(q)
+    if cached is not None:
+        return cached
+
+    statuses = _statuses(adapters)
+    limitations: list[str] = []
+    try:
+        compound = identify(q, adapters)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        compound = IdentifiedCompound(query=q, query_kind="unknown")
+        limitations.append(f"identification incomplete: {exc}")
+    limitations.extend(compound.limitations)
+
+    pathways: list[PathwayRecord] = []
+    try:
+        records, pathway_limitations = find_pathways(
+            compound, adapters, max_pathways=6, max_modules=6, max_reactions=12
+        )
+        pathways = records
+        limitations.extend(pathway_limitations)
+        limitations.extend(_collect_limitations(pathways))
+    except Exception as exc:
+        limitations.append(f"pathway discovery incomplete: {exc}")
+
+    limitations = _dedupe(limitations)
+    payload = {
+        "query": q,
+        "compound": compound.model_dump(mode="json"),
+        "pathways": render_pathways(pathways),
+        "sources": _status_payload(statuses),
+        "limitations": limitations,
+        "incomplete": _incomplete(statuses, limitations),
+    }
+    new_id = _store_analysis(payload)
+    result = (pathways, limitations, _status_payload(statuses), new_id)
+    _source_cache[q] = result
+    if len(_source_cache) > _MAX_SOURCE_CACHE:
+        _source_cache.pop(next(iter(_source_cache)))
+    return result
+
+
+def _get_network(
+    q: str,
+    analysis_id: Optional[str],
+    adapters: Dict[str, Any],
+    mode: DirectionMode,
+    max_reactions: int,
+    verify_balance: bool,
+) -> tuple[Any, list[str], list[Dict[str, Any]], str]:
+    pathways, limitations, sources, source_id = _network_source(
+        q, analysis_id, adapters
+    )
+    fingerprint = _network_fingerprint(
+        pathways,
+        query=q,
+        analysis_id=analysis_id,
+        mode=mode,
+        max_reactions=max_reactions,
+        verify_balance=verify_balance,
+    )
+    network = _network_cache.get(fingerprint)
+    if network is None:
+        network = build_network(
+            pathways,
+            adapters=adapters if verify_balance else None,
+            mode=mode,
+            verify_balance=verify_balance,
+            max_reactions=max_reactions,
+        )
+        _network_cache[fingerprint] = network
+        if len(_network_cache) > _MAX_NETWORK_CACHE:
+            _network_cache.pop(next(iter(_network_cache)))
+    return network, limitations, sources, source_id
+
+
+def _aggregate_provenance(network: Any) -> list[Dict[str, Any]]:
+    seen: set[str] = set()
+    result: list[Dict[str, Any]] = []
+    for _, attributes in network.graph.nodes(data=True):
+        for item in attributes.get("provenance", []):
+            payload = item.model_dump(mode="json") if hasattr(item, "model_dump") else dict(item)
+            key = json.dumps(payload, sort_keys=True, default=str)
+            if key not in seen:
+                seen.add(key)
+                result.append(payload)
+    return result
+
+
+def _cycle_identifiers(cycles: list[Dict[str, Any]]) -> tuple[list[str], list[str]]:
+    metabolites: list[str] = []
+    reactions: list[str] = []
+    for cycle in cycles:
+        for item in cycle.get("metabolites", []):
+            if item not in metabolites:
+                metabolites.append(item)
+        for item in cycle.get("reactions", []):
+            if item not in reactions:
+                reactions.append(item)
+    return metabolites, reactions
+
+
+def _dead_end_identifiers(report: Dict[str, Any]) -> list[str]:
+    result: list[str] = []
+    for key in (
+        "produced_not_consumed",
+        "consumed_not_produced",
+        "no_usable_reactions",
+        "blocked_by_unknown_direction",
+    ):
+        for item in report.get(key, []):
+            if item not in result:
+                result.append(item)
+    return result
+
+
+def _network_response(
+    network: Any,
+    source_limitations: list[str],
+    sources: list[Dict[str, Any]],
+    analysis_id: str,
+    payload: Any,
+    started: float,
+    *,
+    cycles: Optional[list[Dict[str, Any]]] = None,
+    dead_ends: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    body = (
+        payload.model_dump(mode="json")
+        if hasattr(payload, "model_dump")
+        else dict(payload)
+    )
+    limitations = _dedupe(
+        [*source_limitations, *network.limitations, *body.get("limitations", [])]
+    )
+    cycle_items = cycles if cycles is not None else (body.get("cycles") or [])
+    dead_items = dead_ends
+    if dead_items is None:
+        candidate = body.get("with_currency")
+        dead_items = candidate if isinstance(candidate, dict) else {}
+    cycle_metabolites, cycle_reactions = _cycle_identifiers(cycle_items)
+    svg_payload = network_visualization_data(
+        network,
+        cycle_metabolites=cycle_metabolites,
+        cycle_reactions=cycle_reactions,
+        dead_end_metabolites=_dead_end_identifiers(dead_items),
+        title=f"Network analysis {analysis_id[:8]}",
+    )
+    response = {
+        "result": body,
+        **body,
+        "node_ids": sorted(network.graph.nodes),
+        "provenance": _aggregate_provenance(network),
+        "limitations": limitations,
+        "parameters": {**network.parameters, **body.get("parameters", {})},
+        "sources": sources,
+        "analysis_id": analysis_id,
+        "incomplete": bool(limitations)
+        or any(not item.get("available", True) for item in sources),
+        "elapsed_ms": round((time.perf_counter() - started) * 1000, 3),
+        "svg": render_network_svg(svg_payload),
+    }
+    if analysis_id in _analyses:
+        _analyses[analysis_id]["network"] = response
+    return response
 
 
 @router.get("/status")
@@ -169,15 +443,245 @@ def known_pathways(
         except Exception as exc:
             limitations.append(f"pathway discovery incomplete: {exc}")
         limitations = _dedupe(limitations)
-
-        return {
+        rendered = render_pathways(pathways)
+        payload = {
             "query": q,
             "compound": compound.model_dump(mode="json"),
-            "pathways": render_pathways(pathways),
+            "pathways": rendered,
             "sources": _status_payload(statuses),
             "limitations": limitations,
             "incomplete": _incomplete(statuses, limitations),
         }
+        analysis_id = _store_analysis(payload)
+        return {**payload, "analysis_id": analysis_id}
+
+
+@router.get("/analysis/{analysis_id}")
+def analysis_snapshot(
+    analysis_id: str,
+    kind: Optional[str] = Query(None, description="compound or reaction"),
+    id: Optional[str] = Query(None, min_length=1),
+):
+    """Read a stored analysis result instead of recomputing it."""
+
+    snapshot = _analyses.get(analysis_id)
+    if snapshot is None:
+        raise HTTPException(status_code=404, detail="analysis snapshot not found")
+    if kind is None:
+        return snapshot
+    if id is None:
+        raise HTTPException(status_code=400, detail="id is required with kind")
+    if kind not in ("compound", "reaction"):
+        raise HTTPException(status_code=400, detail="unsupported detail kind")
+
+    for pathway in snapshot["pathways"]:
+        for reaction in pathway.get("reactions", []):
+            if kind == "reaction" and reaction.get("id") == id:
+                return {
+                    "reaction": reaction,
+                    "pathway_id": pathway.get("id"),
+                    "sources": snapshot["sources"],
+                    "limitations": snapshot["limitations"],
+                }
+            items = reaction.get("substrates", []) + reaction.get("products", [])
+            for item in items:
+                if kind == "compound" and item.get("compound_id") == id:
+                    return {
+                        "compound": {
+                            **item,
+                            "pathway_id": pathway.get("id"),
+                            "pathway_name": pathway.get("name"),
+                            "note": (
+                                "Curated reference node from a stored analysis; "
+                                "not proof of flux in a particular organism."
+                            ),
+                        },
+                        "sources": snapshot["sources"],
+                        "limitations": snapshot["limitations"],
+                    }
+    raise HTTPException(
+        status_code=404, detail=f"{kind} {id} not found in analysis snapshot"
+    )
+
+
+@router.get("/balance/{reaction_id}")
+def balance_endpoint(reaction_id: str):
+    """Locally verify one curated reaction's stoichiometry."""
+
+    with _source_adapters() as adapters:
+        report = balance_reaction(reaction_id, adapters)
+        return {
+            **report.model_dump(mode="json"),
+            "sources": _status_payload(_statuses(adapters)),
+        }
+
+
+@router.get("/network/stats")
+def network_stats_endpoint(
+    q: str = Query(..., min_length=1, description="SMILES or compound name"),
+    analysis_id: Optional[str] = Query(None, description="Reuse a stored analysis"),
+    direction_mode: DirectionMode = Query(DirectionMode.REVERSIBLE),
+    max_reactions: int = Query(80, ge=1, le=200),
+    verify_balance: bool = Query(True),
+):
+    """Local topology, data-quality and Stage 3.1 balance census."""
+
+    started = time.perf_counter()
+    with _source_adapters() as adapters:
+        network, limitations, sources, source_id = _get_network(
+            q, analysis_id, adapters, direction_mode, max_reactions, verify_balance
+        )
+        stats = network_stats(network)
+        gaps = analyze_gaps(network)
+        payload = {
+            **stats.model_dump(mode="json"),
+            "gaps": gaps.model_dump(mode="json"),
+            "parameters": {
+                **network.parameters,
+                "query": q,
+                "analysis_id": analysis_id,
+            },
+        }
+        cycles = [item.model_dump(mode="json") for item in find_cycles(network)[0]]
+        dead = find_dead_ends(network).model_dump(mode="json")
+    return _network_response(
+        network,
+        limitations,
+        sources,
+        source_id,
+        payload,
+        started,
+        cycles=cycles,
+        dead_ends=dead,
+    )
+
+
+@router.get("/network/components")
+def network_components_endpoint(
+    q: str = Query(..., min_length=1),
+    analysis_id: Optional[str] = Query(None),
+    direction_mode: DirectionMode = Query(DirectionMode.REVERSIBLE),
+    max_reactions: int = Query(80, ge=1, le=200),
+    verify_balance: bool = Query(True),
+):
+    started = time.perf_counter()
+    with _source_adapters() as adapters:
+        network, limitations, sources, source_id = _get_network(
+            q, analysis_id, adapters, direction_mode, max_reactions, verify_balance
+        )
+        payload = components_report(network)
+    return _network_response(
+        network, limitations, sources, source_id, payload, started
+    )
+
+
+@router.get("/network/cycles")
+def network_cycles_endpoint(
+    q: str = Query(..., min_length=1),
+    analysis_id: Optional[str] = Query(None),
+    direction_mode: DirectionMode = Query(DirectionMode.REVERSIBLE),
+    max_reactions: int = Query(80, ge=1, le=200),
+    verify_balance: bool = Query(True),
+):
+    started = time.perf_counter()
+    with _source_adapters() as adapters:
+        network, limitations, sources, source_id = _get_network(
+            q, analysis_id, adapters, direction_mode, max_reactions, verify_balance
+        )
+        payload = cycles_report(network)
+    return _network_response(
+        network,
+        limitations,
+        sources,
+        source_id,
+        payload,
+        started,
+        cycles=payload["with_currency"],
+    )
+
+
+@router.get("/network/dead-ends")
+def network_dead_ends_endpoint(
+    q: str = Query(..., min_length=1),
+    analysis_id: Optional[str] = Query(None),
+    direction_mode: DirectionMode = Query(DirectionMode.REVERSIBLE),
+    max_reactions: int = Query(80, ge=1, le=200),
+    verify_balance: bool = Query(True),
+):
+    started = time.perf_counter()
+    with _source_adapters() as adapters:
+        network, limitations, sources, source_id = _get_network(
+            q, analysis_id, adapters, direction_mode, max_reactions, verify_balance
+        )
+        payload = dead_ends_report(network)
+    return _network_response(
+        network,
+        limitations,
+        sources,
+        source_id,
+        payload,
+        started,
+        dead_ends=payload["with_currency"],
+    )
+
+
+@router.get("/network/routes")
+def network_routes_endpoint(
+    q: str = Query(..., min_length=1),
+    source: str = Query(..., min_length=1, description="Source metabolite ID"),
+    target: str = Query(..., min_length=1, description="Target metabolite ID"),
+    max_length: int = Query(6, ge=1, le=12),
+    max_routes: int = Query(10, ge=1, le=50),
+    direction_mode: DirectionMode = Query(DirectionMode.REVERSIBLE),
+    exclude_currency_metabolites: bool = Query(False),
+    search_mode: Literal["routes", "shortest", "alternative"] = Query("routes"),
+    max_expansions: int = Query(20000, ge=1, le=200000),
+    analysis_id: Optional[str] = Query(None),
+    max_reactions: int = Query(80, ge=1, le=200),
+    verify_balance: bool = Query(True),
+):
+    """Bounded route search over locally built, curated reaction graphs."""
+
+    started = time.perf_counter()
+    with _source_adapters() as adapters:
+        network, limitations, sources, source_id = _get_network(
+            q, analysis_id, adapters, direction_mode, max_reactions, verify_balance
+        )
+        if search_mode == "shortest":
+            result = find_shortest_routes(
+                network,
+                source,
+                target,
+                max_length=max_length,
+                max_routes=max_routes,
+                exclude_currency=exclude_currency_metabolites,
+                max_expansions=max_expansions,
+            )
+        elif search_mode == "alternative":
+            result = find_alternative_routes(
+                network,
+                source,
+                target,
+                max_length=max_length,
+                max_routes=max_routes,
+                exclude_currency=exclude_currency_metabolites,
+                max_expansions=max_expansions,
+            )
+        else:
+            result = find_routes(
+                network,
+                source,
+                target,
+                max_length=max_length,
+                max_routes=max_routes,
+                exclude_currency=exclude_currency_metabolites,
+                max_expansions=max_expansions,
+            )
+        payload = result.model_dump(mode="json")
+        payload["parameters"].update({"query": q, "analysis_id": analysis_id})
+    return _network_response(
+        network, limitations, sources, source_id, payload, started
+    )
 
 
 @router.get("/compound")

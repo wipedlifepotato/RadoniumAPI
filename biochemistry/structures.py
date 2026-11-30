@@ -78,6 +78,8 @@ def identify(query: str, adapters: Dict[str, Any]) -> IdentifiedCompound:
     mol: Optional[Chem.Mol] = None
     query_kind = "smiles" if looks_like_smiles(query) else "name"
     name_hits: List[Dict[str, str]] = []
+    candidates: List[Dict[str, Any]] = []
+    ambiguous = False
 
     if query_kind == "smiles":
         mol = Chem.MolFromSmiles(query)
@@ -91,13 +93,35 @@ def identify(query: str, adapters: Dict[str, Any]) -> IdentifiedCompound:
                 limitations.append(f"ChEBI name lookup unavailable: {exc}")
         for candidate in name_hits:
             smiles = rhea.chebi_smiles(candidate["chebi_id"])
-            if not smiles:
-                continue
-            parsed = Chem.MolFromSmiles(smiles)
-            if parsed is not None:
-                mol = parsed
-                break
-        if mol is None:
+            candidate_info: Dict[str, Any] = {
+                "chebi_id": candidate["chebi_id"],
+                "name": candidate["name"],
+                "match_method": "curated name lookup (chebiId_name.tsv)",
+                "name_rank": name_rank(candidate["name"], query),
+                "smiles": smiles,
+                "inchikey": None,
+                "status": "NAME_MATCH",
+            }
+            if smiles:
+                parsed = Chem.MolFromSmiles(smiles)
+                if parsed is not None:
+                    candidate_info["inchikey"] = Chem.MolToInchiKey(parsed)
+                    candidate_info["status"] = "STRUCTURE_MATCH"
+            candidates.append(candidate_info)
+
+        distinct_keys = {
+            item["inchikey"] for item in candidates if item["inchikey"]
+        }
+        if len(distinct_keys) > 1:
+            ambiguous = True
+            limitations.append(
+                "name query matched several distinct structures; no single "
+                "structure was selected automatically"
+            )
+        elif distinct_keys:
+            chosen = next(item for item in candidates if item["inchikey"])
+            mol = Chem.MolFromSmiles(chosen["smiles"])
+        if mol is None and not ambiguous:
             limitations.append(
                 "no ChEBI structure with a matching name could be parsed; "
                 "only name-level database hits are reported"
@@ -233,6 +257,8 @@ def identify(query: str, adapters: Dict[str, Any]) -> IdentifiedCompound:
         query=query,
         query_kind=query_kind,
         hits=hits,
+        ambiguous=ambiguous,
+        candidates=candidates,
         limitations=limitations,
         **identity,
     )

@@ -168,8 +168,11 @@ def test_reaction_enrichment_separates_equation_and_physiology(biochem_offline_s
     enrich_with_uniprot(reaction, adapters["UniProt"])
     enrich_with_rhea(reaction, adapters["Rhea"])
     assert reaction.enzymes[0].accession == "P19367"
-    assert reaction.physiological_direction is PhysiologicalDirection.LEFT_TO_RIGHT
+    # A single arbitrary protein cannot define reaction physiology.
+    assert reaction.physiological_direction is PhysiologicalDirection.UNKNOWN
     assert reaction.equation_direction.value == "LEFT_TO_RIGHT"
+    claim = reaction.enzymes[0].catalytic_claims[0]
+    assert claim.physiological_direction is PhysiologicalDirection.LEFT_TO_RIGHT
     claim = reaction.physiological_claims[0]
     assert claim.provenance[0].eco_codes == ["ECO:0000269", "ECO:0000269"]
     assert claim.status is EvidenceStatus.EXPERIMENTALLY_CONFIRMED

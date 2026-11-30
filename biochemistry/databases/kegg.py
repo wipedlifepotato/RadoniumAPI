@@ -135,6 +135,9 @@ class KEGGAdapter(SourceAdapter):
         related_ids = []
         for line in flat.get("COMMENT", []):
             related_ids.extend(re.findall(r"\[CPD:(C\d+)\]", line))
+        chebi_ids = []
+        for line in flat.get("DBLINKS", []):
+            chebi_ids.extend(re.findall(r"ChEBI:\s*(\d+)", line))
         return self._meta(
             {
                 "id": entry,
@@ -143,6 +146,9 @@ class KEGGAdapter(SourceAdapter):
                 "exact_mass": (flat.get("EXACT_MASS") or [None])[0],
                 "molecular_weight": (flat.get("MOL_WEIGHT") or [None])[0],
                 "related_ids": sorted(set(related_ids)),
+                "chebi_ids": [
+                    f"CHEBI:{value}" for value in sorted(set(chebi_ids))
+                ],
                 "pathways": pathways,
                 "reaction_ids": _tokens(flat.get("REACTION", [])),
                 "url": f"https://www.kegg.jp/entry/{entry}",

@@ -24,6 +24,10 @@ from .base import CacheResult, SourceAdapter
 
 FTP_BASE = "https://ftp.expasy.org/databases/rhea/tsv/"
 _TSV_TTL = 7 * 86400
+# Versioned derived index.  It is stored in the same SQLite cache as raw
+# source records; a failed rebuild keeps the previous row via cached().
+_CHEBI_INDEX_KEY = "chebi-index:v1:rhea-chebi-smiles+chebiId_name"
+_CHEBI_INDEX_TTL = 30 * 86400
 
 
 class RheaAdapter(SourceAdapter):
@@ -155,6 +159,69 @@ class RheaAdapter(SourceAdapter):
                 )
         return result
 
+    def master_id(self, rhea_id: str) -> str:
+        """Resolve LR/RL/BI variants to their master reaction identifier."""
+
+        identifier = self._normalise_id(rhea_id)
+        for row in self._tsv("rhea-directions.tsv"):
+            if identifier in row[:4]:
+                return row[0]
+        return identifier
+
+    def participants(self, rhea_id: str) -> List[Dict[str, Any]]:
+        """Curated Rhea participants with formula, charge and role."""
+
+        master = self.master_id(rhea_id)
+        query = (
+            "PREFIX rh: <http://rdf.rhea-db.org/> "
+            "SELECT ?side ?compound ?accession ?name ?formula ?charge ?coefficient "
+            "WHERE { "
+            f"{{ rh:{master} rh:side ?side }} UNION "
+            f"{{ rh:{master} rh:substratesOrProducts ?side }} . "
+            "?side rh:contains ?participant . "
+            "?participant rh:compound ?compound . "
+            "OPTIONAL { ?compound rh:accession ?accession } "
+            "OPTIONAL { ?compound rh:name ?name } "
+            "OPTIONAL { ?compound rh:formula ?formula } "
+            "OPTIONAL { ?compound rh:charge ?charge } "
+            "OPTIONAL { ?participant rh:coefficient ?coefficient } "
+            "} LIMIT 200"
+        )
+        cache = self.get_json(
+            "/sparql",
+            {"query": query, "format": "application/sparql-results+json"},
+        )
+        result = []
+        for binding in cache.data.get("results", {}).get("bindings", []):
+            values = {key: value.get("value") for key, value in binding.items()}
+            side_uri = values.get("side") or ""
+            compound_uri = values.get("compound") or ""
+            raw_coefficient = values.get("coefficient")
+            coefficient = 1.0
+            if raw_coefficient:
+                try:
+                    coefficient = float(raw_coefficient)
+                except ValueError:
+                    coefficient = None
+            result.append(
+                {
+                    "rhea_id": compound_uri.rsplit("/", 1)[-1],
+                    "accession": values.get("accession"),
+                    "name": values.get("name"),
+                    "formula": values.get("formula"),
+                    "charge": int(values["charge"])
+                    if values.get("charge")
+                    else None,
+                    "coefficient": coefficient,
+                    "role": "substrate" if side_uri.endswith("_L") else "product",
+                    "source": "Rhea SPARQL",
+                    "url": f"https://www.rhea-db.org/rhea/{master}",
+                    "_retrieved_at": cache.retrieved_at,
+                    "_stale": cache.stale,
+                }
+            )
+        return result
+
     def direction(self, rhea_id: str) -> EquationDirection:
         """Equation direction annotation only -- not physiological flux.
 
@@ -212,63 +279,111 @@ class RheaAdapter(SourceAdapter):
                 return {"LR": row[1], "RL": row[2], "BI": row[3]}
         return {}
 
+    @staticmethod
+    def _normalise_name(name: str) -> str:
+        return re.sub(r"\s+", " ", name.strip().lower())
+
+    def _chebi_index(self) -> tuple[Dict[str, Any], Any]:
+        """Build once and store the derived ChEBI/Rhea lookup index in SQLite."""
+
+        def compute() -> Dict[str, Any]:
+            from rdkit import Chem, RDLogger
+
+            smiles_map: Dict[str, str] = {}
+            name_map: Dict[str, str] = {}
+            by_name: Dict[str, List[str]] = {}
+            by_inchikey: Dict[str, List[Dict[str, str]]] = {}
+            formula_map: Dict[str, str] = {}
+
+            RDLogger.DisableLog("rdApp.*")
+            try:
+                for row in self._tsv("rhea-chebi-smiles.tsv", header=False):
+                    if len(row) < 2 or not row[0] or not row[1]:
+                        continue
+                    smiles_map[row[0]] = row[1]
+                    mol = Chem.MolFromSmiles(row[1])
+                    if mol is None:
+                        continue
+                    from rdkit.Chem import rdMolDescriptors
+
+                    formula_map[row[0]] = rdMolDescriptors.CalcMolFormula(mol)
+                    key = Chem.MolToInchiKey(mol)
+                    if not key:
+                        continue
+                    hits = by_inchikey.setdefault(key, [])
+                    if all(item["chebi_id"] != row[0] for item in hits):
+                        hits.append({"chebi_id": row[0], "smiles": row[1]})
+                for row in self._tsv("chebiId_name.tsv", header=False):
+                    if len(row) < 2 or not row[0]:
+                        continue
+                    identifier = row[0]
+                    name = row[1].strip()
+                    name_map[identifier] = name
+                    key = self._normalise_name(name)
+                    if not key:
+                        continue
+                    ids = by_name.setdefault(key, [])
+                    if identifier not in ids:
+                        ids.append(identifier)
+            finally:
+                RDLogger.EnableLog("rdApp.*")
+
+            return {
+                "index_version": _CHEBI_INDEX_KEY,
+                "source_files": ["rhea-chebi-smiles.tsv", "chebiId_name.tsv"],
+                "smiles": smiles_map,
+                "names": name_map,
+                "by_name": by_name,
+                "by_inchikey": by_inchikey,
+                "formula": formula_map,
+            }
+
+        cache = self.cached(_CHEBI_INDEX_KEY, compute, _CHEBI_INDEX_TTL)
+        return cache.data, cache
+
     def chebi_smiles(self, chebi_id: str) -> Optional[str]:
         wanted = chebi_id if chebi_id.startswith("CHEBI:") else "CHEBI:" + chebi_id
-        for row in self._tsv("rhea-chebi-smiles.tsv", header=False):
-            if len(row) >= 2 and row[0] == wanted:
-                return row[1]
-        return None
+        index, _ = self._chebi_index()
+        return index["smiles"].get(wanted)
 
     def chebi_name(self, chebi_id: str) -> Optional[str]:
         wanted = chebi_id if chebi_id.startswith("CHEBI:") else "CHEBI:" + chebi_id
-        for row in self._tsv("chebiId_name.tsv", header=False):
-            if len(row) >= 2 and row[0] == wanted:
-                return row[1].strip()
-        return None
+        index, _ = self._chebi_index()
+        return index["names"].get(wanted)
+
+    def chebi_formula(self, chebi_id: str) -> Optional[str]:
+        """RDKit formula computed from the curated Rhea-ChEBI SMILES mapping."""
+
+        wanted = chebi_id if chebi_id.startswith("CHEBI:") else "CHEBI:" + chebi_id
+        index, _ = self._chebi_index()
+        return index["formula"].get(wanted)
 
     def find_chebi_by_name(self, name: str) -> List[Dict[str, str]]:
-        needle = name.strip().lower()
-        hits = []
-        for row in self._tsv("chebiId_name.tsv", header=False):
-            if len(row) >= 2 and needle and needle in row[1].strip().lower():
-                hits.append({"chebi_id": row[0], "name": row[1].strip()})
-        # Prefer the exact entity name over derivatives that merely contain it.
+        needle = self._normalise_name(name)
+        if not needle:
+            return []
+        index, _ = self._chebi_index()
+        hits: List[Dict[str, str]] = []
+        for normalised, identifiers in index["by_name"].items():
+            if needle not in normalised:
+                continue
+            for identifier in identifiers:
+                hits.append({"chebi_id": identifier, "name": index["names"][identifier]})
+        # Prefer exact entity names over derivatives that merely contain it.
         from ..structures import name_rank
 
         hits.sort(key=lambda hit: name_rank(hit["name"], name))
         return hits[:10]
 
     def match_chebi_by_inchikey(self, inchikey: str) -> List[Dict[str, str]]:
-        """Find ChEBI IDs whose curated SMILES has an equal InChIKey.
+        """Fast lookup in the persistent InChIKey index (no per-request RDKit)."""
 
-        Equality identifies the same *structure*; it says nothing about any
-        biochemical claim involving that structure.
-        """
-
-        from rdkit import Chem
-
-        def compute() -> List[Dict[str, str]]:
-            from rdkit import RDLogger
-
-            RDLogger.DisableLog("rdApp.*")
-            hits = []
-            try:
-                for row in self._tsv("rhea-chebi-smiles.tsv", header=False):
-                    if len(row) < 2:
-                        continue
-                    mol = Chem.MolFromSmiles(row[1])
-                    if mol is None:
-                        continue
-                    if Chem.MolToInchiKey(mol) == inchikey:
-                        hits.append({"chebi_id": row[0], "smiles": row[1]})
-                    if len(hits) >= 10:
-                        break
-            finally:
-                RDLogger.EnableLog("rdApp.*")
-            return hits
-
-        cache = self.cached("inchikey:" + inchikey, compute, 30 * 86400)
+        index, cache = self._chebi_index()
         return [
-            {**hit, "_retrieved_at": cache.retrieved_at, "_stale": cache.stale}
-            for hit in cache.data
+            {
+                **hit,
+                "_retrieved_at": cache.retrieved_at,
+                "_stale": cache.stale,
+            }
+            for hit in index["by_inchikey"].get(inchikey, [])[:10]
         ]

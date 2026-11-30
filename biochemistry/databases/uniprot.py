@@ -68,11 +68,14 @@ class UniProtAdapter(SourceAdapter):
 
     @staticmethod
     def _status_for(
-        eco_codes: List[str], reviewed: bool
+        eco_codes: List[str], reviewed: bool = False
     ) -> EvidenceStatus:
+        """Evidence level of one claim; reviewed entry status is not evidence."""
+
+        del reviewed  # entry-level status is stored separately on EnzymeRecord
         if _EXPERIMENTAL_ECO.intersection(eco_codes):
             return EvidenceStatus.EXPERIMENTALLY_CONFIRMED
-        if reviewed:
+        if eco_codes:
             return EvidenceStatus.DATABASE_CURATED
         return EvidenceStatus.UNKNOWN
 
@@ -122,6 +125,15 @@ class UniProtAdapter(SourceAdapter):
                     f"EC {ec}: {equation} "
                     f"(physiological direction: {direction.value})"
                 )
+                claim_limitations = [
+                    "evidence applies to this protein/reaction claim only, "
+                    "not to a whole pathway"
+                ]
+                if not eco_codes:
+                    claim_limitations.append(
+                        "no claim-level evidence code; reviewed UniProt entry "
+                        "does not raise the evidence level of this assertion"
+                    )
                 claims.append(
                     EnzymaticClaim(
                         ec_number=ec,
@@ -137,10 +149,7 @@ class UniProtAdapter(SourceAdapter):
                                 cache,
                                 eco_codes=eco_codes,
                                 raw=equation,
-                                limitations=[
-                                    "evidence applies to this protein/reaction "
-                                    "claim only, not to a whole pathway"
-                                ],
+                                limitations=claim_limitations,
                             )
                         ],
                     )
@@ -159,6 +168,7 @@ class UniProtAdapter(SourceAdapter):
             ec_numbers=sorted({claim.ec_number for claim in claims if claim.ec_number}),
             sequence_length=entry.get("sequence", {}).get("length"),
             url=f"https://www.uniprot.org/uniprotkb/{accession}/entry",
+            reviewed=reviewed,
             catalytic_claims=claims,
             limitations=[
                 "no Biopython sequence analysis in stage 2; length only"
@@ -173,6 +183,10 @@ class UniProtAdapter(SourceAdapter):
                         "primaryAccession/organism",
                         f"{record.name} ({record.organism})",
                         cache,
+                        limitations=[
+                            "reviewed status describes the UniProt entry, not "
+                            "each catalytic claim"
+                        ],
                     )
                 ],
             },

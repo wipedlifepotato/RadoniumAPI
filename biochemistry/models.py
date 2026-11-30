@@ -137,6 +137,10 @@ class IdentifiedCompound(BaseModel):
     formula: Optional[str] = None
     molecular_weight: Optional[float] = None
     hits: List[CompoundHit] = Field(default_factory=list)
+    # Name lookup can return several different structures.  In that case no
+    # single structure is selected silently.
+    ambiguous: bool = False
+    candidates: List[Dict[str, Any]] = Field(default_factory=list)
     limitations: List[str] = Field(default_factory=list)
 
     @computed_field
@@ -174,6 +178,9 @@ class EnzymeRecord(BaseModel):
     ec_numbers: List[str] = Field(default_factory=list)
     sequence_length: Optional[int] = None
     url: str
+    # Entry-level status.  It is deliberately separate from the evidence level
+    # of each catalytic claim.
+    reviewed: bool = False
     catalytic_claims: List[EnzymaticClaim] = Field(default_factory=list)
     limitations: List[str] = Field(default_factory=list)
 
@@ -184,9 +191,17 @@ class BiochemicalReaction(BaseModel):
     name: str
     equation: str
     definition: Optional[str] = None
+    # Diagnostic state of the original equation.  Unknown coefficients are
+    # never silently converted to 1.0.
+    equation_complete: bool = True
+    equation_warnings: List[str] = Field(default_factory=list)
+    equation_errors: List[str] = Field(default_factory=list)
+    unknown_coefficients: List[str] = Field(default_factory=list)
     substrates: List[StoichiometricItem] = Field(default_factory=list)
     products: List[StoichiometricItem] = Field(default_factory=list)
     cofactors: List[str] = Field(default_factory=list)
+    rhea_reactions: List[Dict[str, Any]] = Field(default_factory=list)
+    comparisons: List[Dict[str, Any]] = Field(default_factory=list)
     ec_numbers: List[str] = Field(default_factory=list)
     # Rhea / KEGG arrow notation.  Explicitly NOT metabolic flux direction.
     equation_direction: EquationDirection = EquationDirection.UNKNOWN
@@ -206,6 +221,9 @@ class PathwayRecord(BaseModel):
     description: Optional[str] = None
     scope: str = "reference"  # KEGG map modules are organism-independent
     reactions: List[BiochemicalReaction] = Field(default_factory=list)
+    # TOPOLOGICAL | CYCLIC | AMBIGUOUS | UNRESOLVED
+    reaction_order_status: str = "TOPOLOGICAL"
+    cycle_nodes: List[str] = Field(default_factory=list)
     intermediates: List[str] = Field(default_factory=list)
     target_role: CompoundRole = CompoundRole.UNKNOWN
     direction: PathwayDirection = PathwayDirection.UNKNOWN

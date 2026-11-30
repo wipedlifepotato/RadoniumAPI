@@ -18,9 +18,11 @@ from .models import (
     IdentifiedCompound,
     PathwayDirection,
     PathwayRecord,
+    PhysiologicalDirection,
     Provenance,
     SourceName,
 )
+from .models import EquationDirection
 from .reactions import enrich_with_rhea, enrich_with_uniprot, reaction_from_kegg, target_role
 from .structures import name_rank
 
@@ -50,24 +52,73 @@ def _module_direction(module_name: str, target_names: List[str]) -> Tuple[Pathwa
     return PathwayDirection.UNKNOWN, module_name
 
 
-def _order_reactions(reactions: List[Any]) -> List[Any]:
+def _order_reactions(reactions: List[Any]) -> Tuple[List[Any], str, List[str]]:
+    """Order by metabolite index, never by pairwise reaction comparison.
+
+    Only unambiguous equation arrows create directed edges.  Reversible
+    reactions are retained in an undirected graph for cycle reporting, but
+    are never silently assigned a biological direction.
+    """
+
     graph = nx.DiGraph()
+    undirected = nx.Graph()
+    producers: Dict[str, List[str]] = {}
+    consumers: Dict[str, List[str]] = {}
     for reaction in reactions:
         graph.add_node(reaction.id)
-    for first in reactions:
-        for second in reactions:
-            if first is second:
-                continue
-            outputs = {item.compound_id for item in first.products}
-            inputs = {item.compound_id for item in second.substrates}
-            if outputs & inputs:
-                graph.add_edge(first.id, second.id)
+        undirected.add_node(reaction.id)
+        for item in reaction.products:
+            producers.setdefault(item.compound_id, []).append(reaction.id)
+        for item in reaction.substrates:
+            consumers.setdefault(item.compound_id, []).append(reaction.id)
+    for compound_id, sources in producers.items():
+        for source in sources:
+            for target in consumers.get(compound_id, []):
+                if source == target:
+                    continue
+                undirected.add_edge(source, target)
+                if (
+                    next(
+                        item
+                        for item in reactions
+                        if item.id == source
+                    ).equation_direction
+                    is EquationDirection.LEFT_TO_RIGHT
+                ) or (
+                    next(
+                        item
+                        for item in reactions
+                        if item.id == target
+                    ).equation_direction
+                    is EquationDirection.RIGHT_TO_LEFT
+                ):
+                    graph.add_edge(source, target)
+
+    status = "TOPOLOGICAL"
+    cycle_nodes: List[str] = []
     try:
         order = list(nx.topological_sort(graph))
-    except nx.NetworkXUnfeasible:
-        order = list(graph.nodes)
+    except nx.NetworkXUnfeasible as exc:
+        try:
+            cycle_nodes = list(next(nx.simple_cycles(graph)))
+        except Exception:
+            cycle_nodes = []
+        status = "CYCLIC"
+        order = [reaction.id for reaction in reactions]
+    else:
+        # Multiple possible starts mean the curated equations do not determine
+        # a single sequence.  Keep the source order but report ambiguity.
+        indegrees = [graph.in_degree(node) for node in graph.nodes]
+        if len(indegrees) > 1 and indegrees.count(0) > 1:
+            status = "AMBIGUOUS"
+    if not cycle_nodes and status == "TOPOLOGICAL":
+        basis = nx.cycle_basis(undirected)
+        if basis:
+            cycle_nodes = basis[0]
+
     position = {identifier: index for index, identifier in enumerate(order)}
-    return sorted(reactions, key=lambda reaction: position.get(reaction.id, 10**6))
+    ordered = sorted(reactions, key=lambda reaction: position.get(reaction.id, 10**6))
+    return ordered, status, cycle_nodes
 
 
 def find_pathways(
@@ -137,6 +188,14 @@ def find_pathways(
             except Exception as exc:
                 limitations.append(f"KEGG module {module_id} unavailable: {exc}")
                 continue
+            direction_evidence.append(
+                EvidenceClaim(
+                    claim=f"KEGG module {module_id} name assertion: {module['name']}",
+                    status=EvidenceStatus.DATABASE_CURATED,
+                    provenance=_as_provenance(module.get("provenance", [])),
+                    note="raw curated KEGG direction assertion; not proof of physiological flux",
+                )
+            )
             module_direction, arrow_name = _module_direction(
                 module["name"], target_names
             )
@@ -167,7 +226,7 @@ def find_pathways(
                     if uniprot := adapters.get("UniProt"):
                         enrich_with_uniprot(reaction, uniprot)
                     if rhea := adapters.get("Rhea"):
-                        enrich_with_rhea(reaction, rhea)
+                        enrich_with_rhea(reaction, rhea, kegg_adapter=kegg)
                     module_reactions.append(reaction)
                     if len(module_reactions) >= max_reactions:
                         break
@@ -198,7 +257,6 @@ def find_pathways(
                     )
                 )
             if module_direction is not PathwayDirection.UNKNOWN:
-                direction = module_direction
                 if arrow_name:
                     direction_evidence.append(
                         EvidenceClaim(
@@ -216,7 +274,22 @@ def find_pathways(
 
         if not selected:
             continue
-        selected = _order_reactions(selected)[:max_reactions]
+        selected, order_status, cycle_nodes = _order_reactions(selected)
+        selected = selected[:max_reactions]
+
+        # Pathway-level direction is only assigned when curated equations all
+        # agree and none is reversible.  The original KEGG module arrow is kept
+        # as a separate provenance claim below.
+        equation_directions = {item.equation_direction for item in selected}
+        if (
+            len(equation_directions) == 1
+            and EquationDirection.BIDIRECTIONAL not in equation_directions
+        ):
+            only_direction = equation_directions.pop()
+            if only_direction is EquationDirection.LEFT_TO_RIGHT:
+                direction = PathwayDirection.DEGRADATION
+            elif only_direction is EquationDirection.RIGHT_TO_LEFT:
+                direction = PathwayDirection.BIOSYNTHESIS
         roles = {
             next(
                 (
@@ -254,6 +327,8 @@ def find_pathways(
                 description=pathway.get("description"),
                 scope="reference (organism not selected)",
                 reactions=selected,
+                reaction_order_status=order_status,
+                cycle_nodes=cycle_nodes,
                 intermediates=intermediates,
                 target_role=role,
                 direction=direction,
@@ -265,7 +340,16 @@ def find_pathways(
                     "KEGG reference modules are organism-independent",
                     "reaction presence in a reference module is curation, not "
                     "proof that the pathway operates in a particular cell",
-                ],
+                    f"reaction order status: {order_status}",
+                ]
+                + (
+                    [
+                        "topological order is not established; cycle involving "
+                        + ", ".join(cycle_nodes)
+                    ]
+                    if cycle_nodes
+                    else []
+                ),
             )
         )
 

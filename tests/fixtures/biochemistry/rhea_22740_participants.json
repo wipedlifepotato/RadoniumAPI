@@ -1,0 +1,152 @@
+{
+  "head" : {
+    "vars" : [
+      "side",
+      "compound",
+      "accession",
+      "name",
+      "formula",
+      "charge",
+      "coefficient"
+    ]
+  },
+  "results" : {
+    "bindings" : [
+      {
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/22740_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_5198"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:4194"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "a D-hexose"
+        },
+        "formula" : {
+          "type" : "literal",
+          "value" : "C6H12O6"
+        },
+        "charge" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#int",
+          "type" : "literal",
+          "value" : "0"
+        }
+      },
+      {
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/22740_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_6372"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:30616"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "ATP"
+        },
+        "formula" : {
+          "type" : "literal",
+          "value" : "C10H12N5O13P3"
+        },
+        "charge" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#int",
+          "type" : "literal",
+          "value" : "-4"
+        }
+      },
+      {
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/22740_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_19117"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:229467"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "a D-hexose 6-phosphate"
+        },
+        "formula" : {
+          "type" : "literal",
+          "value" : "C6H11O9P"
+        },
+        "charge" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#int",
+          "type" : "literal",
+          "value" : "-2"
+        }
+      },
+      {
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/22740_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_2710"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:456216"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "ADP"
+        },
+        "formula" : {
+          "type" : "literal",
+          "value" : "C10H12N5O10P2"
+        },
+        "charge" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#int",
+          "type" : "literal",
+          "value" : "-3"
+        }
+      },
+      {
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/22740_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_3249"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:15378"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "H(+)"
+        },
+        "formula" : {
+          "type" : "literal",
+          "value" : "H"
+        },
+        "charge" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#int",
+          "type" : "literal",
+          "value" : "1"
+        }
+      }
+    ]
+  }
+}

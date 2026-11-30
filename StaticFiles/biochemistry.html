@@ -110,7 +110,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { query: "", pathways: [], labels: {}, lang: "en" };
+  const state = { query: "", pathways: [], labels: {}, lang: "en", analysisId: null };
 
   function apiBase() {
     if (typeof window.BIOCHEM_API_BASE === "string" && window.BIOCHEM_API_BASE) return window.BIOCHEM_API_BASE.replace(/\/$/, "");
@@ -262,6 +262,7 @@
       renderStatus(payload.sources);
       renderNotice(payload);
       renderIdentification(payload.compound);
+      state.analysisId = payload.analysis_id || null;
       renderPathways(payload.pathways);
     } catch (error) {
       const notice = $("biochemNotice");
@@ -333,7 +334,10 @@
   async function openDetails(kind, id) {
     const endpoint = kind === "reaction" ? "reaction" : "compound";
     try {
-      const payload = await getJson("/" + endpoint + "?q=" + encodeURIComponent(state.query) + "&id=" + encodeURIComponent(id));
+      const url = state.analysisId
+        ? "/analysis/" + encodeURIComponent(state.analysisId) + "?kind=" + endpoint + "&id=" + encodeURIComponent(id)
+        : "/" + endpoint + "?q=" + encodeURIComponent(state.query) + "&id=" + encodeURIComponent(id);
+      const payload = await getJson(url);
       renderDetail(payload);
     } catch (error) {
       const body = $("biochemDetailBody");

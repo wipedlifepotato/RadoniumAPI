@@ -1,0 +1,71 @@
+{
+  "head" : {
+    "vars" : [
+      "side",
+      "compound",
+      "accession",
+      "name",
+      "formula",
+      "charge",
+      "coefficient"
+    ]
+  },
+  "results" : {
+    "bindings" : [
+      {
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/28546_L"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_2796"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:17925"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "alpha-D-glucose"
+        },
+        "formula" : {
+          "type" : "literal",
+          "value" : "C6H12O6"
+        },
+        "charge" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#int",
+          "type" : "literal",
+          "value" : "0"
+        }
+      },
+      {
+        "side" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/28546_R"
+        },
+        "compound" : {
+          "type" : "uri",
+          "value" : "http://rdf.rhea-db.org/Compound_17829"
+        },
+        "accession" : {
+          "type" : "literal",
+          "value" : "CHEBI:37720"
+        },
+        "name" : {
+          "type" : "literal",
+          "value" : "alpha-D-fructose"
+        },
+        "formula" : {
+          "type" : "literal",
+          "value" : "C6H12O6"
+        },
+        "charge" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#int",
+          "type" : "literal",
+          "value" : "0"
+        }
+      }
+    ]
+  }
+}
