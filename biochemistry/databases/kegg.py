@@ -290,3 +290,186 @@ class KEGGAdapter(SourceAdapter):
             },
             cache,
         )
+
+    # ---- Stage 3.3 organism helpers (additive, offline-fixture friendly) ----
+
+    def list_organisms(self) -> List[Dict[str, Any]]:
+        """Parse KEGG /list/organism table.
+
+        Format: T-number <tab> org_code <tab> scientific_name <tab> lineage
+        """
+        cache = self.get_text("/list/organism")
+        rows: List[Dict[str, Any]] = []
+        for line in cache.data.splitlines():
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) < 3:
+                continue
+            t_number, org_code, name = parts[0].strip(), parts[1].strip(), parts[2].strip()
+            lineage = parts[3].strip() if len(parts) > 3 else ""
+            rows.append(
+                self._meta(
+                    {
+                        "kegg_t_number": t_number,
+                        "kegg_organism_code": org_code,
+                        "scientific_name": name,
+                        "lineage": lineage,
+                        "url": f"https://www.kegg.jp/entry/gn:{t_number}",
+                        "provenance": [
+                            self._provenance(
+                                t_number,
+                                "list/organism",
+                                f"KEGG organism {org_code}: {name}",
+                                cache,
+                                raw=line,
+                                limitations=[
+                                    "KEGG organism listing is a curated index; it does not prove reaction-level presence"
+                                ],
+                            )
+                        ],
+                    },
+                    cache,
+                )
+            )
+        return rows
+
+    def find_organism(self, query: str) -> List[Dict[str, Any]]:
+        needle = query.strip().lower()
+        if not needle:
+            return []
+        # Prefer exact code match, then substring on name/code.
+        matches = []
+        for item in self.list_organisms():
+            code = str(item.get("kegg_organism_code", "")).lower()
+            name = str(item.get("scientific_name", "")).lower()
+            tnum = str(item.get("kegg_t_number", "")).lower()
+            score = 0
+            if needle in {code, tnum, name}:
+                score = 3
+            elif needle == code or needle == tnum:
+                score = 3
+            elif needle in code or needle in name:
+                score = 2
+            elif any(needle in token for token in name.replace("(", " ").replace(")", " ").split()):
+                score = 1
+            if score:
+                matches.append((score, item))
+        matches.sort(key=lambda x: (-x[0], x[1].get("scientific_name", "")))
+        return [item for _, item in matches]
+
+    def list_pathways(self, org_code: str) -> List[Dict[str, Any]]:
+        code = org_code.strip()
+        cache = self.get_text(f"/list/pathway/{code}")
+        items = []
+        for line in cache.data.splitlines():
+            if "\t" not in line:
+                continue
+            pid, name = line.split("\t", 1)
+            pid = pid.replace("path:", "").strip()
+            items.append(
+                self._meta(
+                    {
+                        "id": pid,
+                        "name": name.strip(),
+                        "organism_code": code,
+                        "url": f"https://www.kegg.jp/entry/{pid}",
+                        "provenance": [
+                            self._provenance(
+                                pid,
+                                "list/pathway",
+                                f"Organism-specific KEGG pathway {pid}: {name.strip()}",
+                                cache,
+                                raw=line,
+                                limitations=[
+                                    "organism-specific pathway listing is not proof for every reaction in the reference map"
+                                ],
+                            )
+                        ],
+                    },
+                    cache,
+                )
+            )
+        return items
+
+    def link_pathway_genes(self, pathway_id: str) -> List[str]:
+        pid = pathway_id if ":" in pathway_id else "path:" + pathway_id
+        cache = self.get_text("/link/" + pid.split(":", 1)[0].replace("path", "") + "/" + pid.replace("path:", ""))
+        # Fallback for unusual formats; most calls should use explicit org form below.
+        genes = []
+        for line in cache.data.splitlines():
+            if "\t" not in line:
+                continue
+            _, gene = line.split("\t", 1)
+            gene = gene.strip()
+            if gene:
+                genes.append(gene)
+        return genes
+
+    def link_genes_to_pathway(self, org_code: str, pathway_id: str) -> List[str]:
+        """KEGG /link/<org>/<pathway_id> returns organism genes linked to pathway."""
+        code = org_code.strip()
+        pid = pathway_id.replace("path:", "").strip()
+        cache = self.get_text(f"/link/{code}/{pid}")
+        genes = []
+        for line in cache.data.splitlines():
+            if "\t" not in line:
+                continue
+            _, gene = line.split("\t", 1)
+            gene = gene.strip()
+            if gene:
+                genes.append(gene.replace(f"{code}:", ""))
+        return genes
+
+    def link_pathways_to_gene(self, gene_id: str) -> List[str]:
+        gid = gene_id.strip()
+        cache = self.get_text(f"/link/pathway/{gid}")
+        pathways = []
+        for line in cache.data.splitlines():
+            if "\t" not in line:
+                continue
+            _, pid = line.split("\t", 1)
+            pid = pid.replace("path:", "").strip()
+            if pid:
+                pathways.append(pid)
+        return pathways
+
+    def link_reactions_to_gene(self, gene_id: str) -> List[str]:
+        gid = gene_id.strip()
+        # KEGG supports /link/reaction/<gene>; keep parsing tolerant.
+        cache = self.get_text(f"/link/reaction/{gid}")
+        reactions = []
+        for line in cache.data.splitlines():
+            if "\t" not in line:
+                continue
+            _, rid = line.split("\t", 1)
+            rid = rid.replace("rn:", "").strip()
+            if rid:
+                reactions.append(rid)
+        return reactions
+
+    def link_enzymes_to_gene(self, gene_id: str) -> List[str]:
+        gid = gene_id.strip()
+        cache = self.get_text(f"/link/enzyme/{gid}")
+        enzymes = []
+        for line in cache.data.splitlines():
+            if "\t" not in line:
+                continue
+            _, ec = line.split("\t", 1)
+            ec = ec.replace("ec:", "").strip()
+            if ec:
+                enzymes.append(ec)
+        return enzymes
+
+    def link_ko_to_gene(self, gene_id: str) -> List[str]:
+        gid = gene_id.strip()
+        cache = self.get_text(f"/link/ko/{gid}")
+        kos = []
+        for line in cache.data.splitlines():
+            if "\t" not in line:
+                continue
+            _, ko = line.split("\t", 1)
+            ko = ko.replace("ko:", "").strip()
+            if ko:
+                kos.append(ko)
+        return kos

@@ -118,8 +118,9 @@ def test_multiple_alternative_routes_and_baseline_exclusion():
         ["R3"]
     ]
     alternatives = find_alternative_routes(network, "A", "C", max_length=3)
-    assert [item.reactions for item in alternatives.routes] == [["R1", "R2"]]
-    assert alternatives.parameters["method"] == "baseline reaction exclusion"
+    assert [item.reactions for item in alternatives.routes[1:]] == [["R1", "R2"]]
+    assert alternatives.parameters["method"] == "bounded k-shortest loopless"
+    assert alternatives.routes[0].shared_reaction_segments == [["R3"]]
 
 
 def test_absent_route_is_not_evidence_of_absence():

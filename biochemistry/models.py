@@ -74,10 +74,40 @@ class PhysiologicalDirection(str, Enum):
 
 
 class CompoundRole(str, Enum):
+    """Legacy coarse role kept for backward compatibility with Stage 2/3.2."""
+
     SUBSTRATE = "substrate"
     PRODUCT = "product"
     BOTH = "both"
     UNKNOWN = "unknown"
+
+
+class ParticipantRole(str, Enum):
+    """Confirmed participant role; UNKNOWN when evidence is insufficient."""
+
+    MAIN_SUBSTRATE = "MAIN_SUBSTRATE"
+    MAIN_PRODUCT = "MAIN_PRODUCT"
+    COFACTOR = "COFACTOR"
+    COSUBSTRATE = "COSUBSTRATE"
+    CARRIER = "CARRIER"
+    ION = "ION"
+    UNKNOWN = "UNKNOWN"
+
+
+class OrganismReactionAssociationStatus(str, Enum):
+    """Derived association status for one organism-reaction link."""
+
+    DIRECT_ORGANISM_ANNOTATION = "DIRECT_ORGANISM_ANNOTATION"
+    UNIPROT_ORGANISM_EVIDENCE = "UNIPROT_ORGANISM_EVIDENCE"
+    REFERENCE_ONLY = "REFERENCE_ONLY"
+    INFERRED_ASSOCIATION = "INFERRED_ASSOCIATION"
+    UNKNOWN = "UNKNOWN"
+
+
+class OrganismBuildStatus(str, Enum):
+    BUILDING = "BUILDING"
+    COMPLETE = "COMPLETE"
+    FAILED = "FAILED"
 
 
 class PathwayDirection(str, Enum):
@@ -158,6 +188,11 @@ class StoichiometricItem(BaseModel):
     coefficient: float = 1.0
     role: CompoundRole = CompoundRole.UNKNOWN
     source: SourceName
+    # Stage 3.3 additive fields; old records remain valid.
+    participant_role: ParticipantRole = ParticipantRole.UNKNOWN
+    role_evidence: List["EvidenceClaim"] = Field(default_factory=list)
+    role_provenance: List[Provenance] = Field(default_factory=list)
+    role_limitations: List[str] = Field(default_factory=list)
 
 
 class EnzymaticClaim(BaseModel):
@@ -240,3 +275,136 @@ class SourceStatus(BaseModel):
     detail: str
     checked_at: datetime = Field(default_factory=utcnow)
     cached_records: int = 0
+
+
+class Organism(BaseModel):
+    organism_id: str
+    scientific_name: str
+    taxonomy_id: Optional[int] = None
+    kegg_organism_code: Optional[str] = None
+    source: SourceName = SourceName.KEGG
+    url: Optional[str] = None
+    provenance: List[Provenance] = Field(default_factory=list)
+    limitations: List[str] = Field(default_factory=list)
+
+
+class OrganismEvidence(BaseModel):
+    """Single organism-reaction evidence record; statuses are not exclusive."""
+
+    organism_id: str
+    reaction_id: str
+    status: OrganismReactionAssociationStatus
+    claim: str
+    evidence_status: EvidenceStatus = EvidenceStatus.UNKNOWN
+    source: SourceName
+    record_id: str
+    url: str
+    eco_codes: List[str] = Field(default_factory=list)
+    provenance: List[Provenance] = Field(default_factory=list)
+    limitations: List[str] = Field(default_factory=list)
+
+
+class OrganismProteinLink(BaseModel):
+    organism_id: str
+    reaction_id: str
+    accession: str
+    name: str
+    ec_numbers: List[str] = Field(default_factory=list)
+    reviewed: bool = False
+    source: SourceName = SourceName.UNIPROT
+    url: str
+    claim: str
+    evidence_status: EvidenceStatus = EvidenceStatus.UNKNOWN
+    provenance: List[Provenance] = Field(default_factory=list)
+    limitations: List[str] = Field(default_factory=list)
+
+
+class OrganismReaction(BaseModel):
+    """Organism-associated reaction record with preserved provenance."""
+
+    reaction_id: str
+    source: SourceName
+    source_record_ids: Dict[str, str] = Field(default_factory=dict)
+    kegg_reaction_id: Optional[str] = None
+    rhea_reaction_id: Optional[str] = None
+    name: str
+    equation: str
+    equation_direction: EquationDirection = EquationDirection.UNKNOWN
+    reversibility: str = "UNKNOWN"
+    organism_id: str
+    organism_association_status: OrganismReactionAssociationStatus = (
+        OrganismReactionAssociationStatus.UNKNOWN
+    )
+    organism_evidence: List[OrganismEvidence] = Field(default_factory=list)
+    substrates: List[StoichiometricItem] = Field(default_factory=list)
+    products: List[StoichiometricItem] = Field(default_factory=list)
+    ec_numbers: List[str] = Field(default_factory=list)
+    proteins: List[OrganismProteinLink] = Field(default_factory=list)
+    evidence: List[EvidenceClaim] = Field(default_factory=list)
+    provenance: List[Provenance] = Field(default_factory=list)
+    limitations: List[str] = Field(default_factory=list)
+    balance: Dict[str, Any] = Field(default_factory=dict)
+
+
+class OrganismNetworkBuild(BaseModel):
+    organism_id: str
+    build_id: str
+    status: OrganismBuildStatus
+    version: int
+    started_at: datetime
+    finished_at: Optional[datetime] = None
+    source_versions: Dict[str, Any] = Field(default_factory=dict)
+    parameters: Dict[str, Any] = Field(default_factory=dict)
+    limitations: List[str] = Field(default_factory=list)
+    counts: Dict[str, int] = Field(default_factory=dict)
+
+
+class OrganismNetworkQuality(BaseModel):
+    organism_id: str
+    build_id: str
+    version: int
+    reaction_count: int = 0
+    metabolite_count: int = 0
+    association_status_counts: Dict[str, int] = Field(default_factory=dict)
+    balance_status_counts: Dict[str, int] = Field(default_factory=dict)
+    unknown_participant_roles: int = 0
+    limitations: List[str] = Field(default_factory=list)
+
+
+class CobraReadyMetabolite(BaseModel):
+    id: str
+    name: Optional[str] = None
+    compartment: Optional[str] = None
+    formula: Optional[str] = None
+    charge: Optional[int] = None
+    sources: List[str] = Field(default_factory=list)
+    limitations: List[str] = Field(default_factory=list)
+
+
+class CobraReadyReaction(BaseModel):
+    id: str
+    name: str
+    equation: str
+    metabolites: Dict[str, float] = Field(default_factory=dict)
+    lower_bound: Optional[float] = None
+    upper_bound: Optional[float] = None
+    reversibility: str = "UNKNOWN"
+    gene_reaction_rule: Optional[str] = None
+    compartments: List[str] = Field(default_factory=list)
+    sources: List[str] = Field(default_factory=list)
+    organism_id: str
+    limitations: List[str] = Field(default_factory=list)
+
+
+class CobraReadyModel(BaseModel):
+    """Internal COBRApy-ready data shape; no FBA and no invented values."""
+
+    organism_id: str
+    build_id: str
+    version: int
+    metabolites: List[CobraReadyMetabolite] = Field(default_factory=list)
+    reactions: List[CobraReadyReaction] = Field(default_factory=list)
+    compartments: List[str] = Field(default_factory=list)
+    sources: List[str] = Field(default_factory=list)
+    provenance: List[Provenance] = Field(default_factory=list)
+    limitations: List[str] = Field(default_factory=list)

@@ -1,334 +1,510 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Known biochemical pathways</title>
-<style>
-  :root { color-scheme: light; --border: #d9dee6; --muted: #5b6573; --accent: #1d6fb8; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c2430; background: #f5f7fa; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 1.2rem; }
-  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
-  h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
-  p.subtitle { margin: 0 0 1rem; color: var(--muted); }
-  .panel { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
-  .controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
-  input[type=text] { flex: 1 1 320px; min-width: 0; padding: .7rem .8rem; border: 1px solid var(--border); border-radius: 7px; font-size: 1rem; }
-  button { padding: .65rem 1rem; border: 1px solid var(--accent); border-radius: 7px; background: var(--accent); color: #fff; cursor: pointer; font-size: .95rem; }
-  button.secondary { background: #fff; color: var(--accent); }
-  button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #9ecbfa; outline-offset: 2px; }
-  .examples { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
-  .examples button { font-size: .85rem; }
-  .badges { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .badge { border: 1px solid var(--border); border-radius: 999px; padding: .3rem .7rem; font-size: .85rem; background: #f8fafc; }
-  .badge.off { color: #9a2f2f; border-color: #e6b7b7; background: #fff5f5; }
-  .notice { border-left: 4px solid #c98a00; background: #fff9e8; padding: .6rem .8rem; margin-top: .8rem; border-radius: 5px; }
-  .hit, .claim, .prov { border-top: 1px solid var(--border); padding: .55rem 0; }
-  .hit:first-child, .claim:first-child, .prov:first-child { border-top: 0; }
-  .muted { color: var(--muted); font-size: .9rem; }
-  .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .7rem; }
-  .svg-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: .5rem; }
-  .svg-scroll svg { min-width: 760px; display: block; }
-  .biochem-title { font-size: 14px; font-weight: 600; fill: #1c2430; }
-  .biochem-meta, .biochem-caption { font-size: 10px; fill: var(--muted); }
-  .biochem-edge { stroke: #5b6573; stroke-width: 1.6; }
-  .biochem-node { cursor: pointer; }
-  .biochem-node circle { fill: #e8f4ff; stroke: var(--accent); stroke-width: 2; }
-  .biochem-node rect { fill: #eef8ee; stroke: #2f8b4c; stroke-width: 2; }
-  .biochem-node:hover circle, .biochem-node:hover rect { filter: brightness(.94); }
-  .biochem-node-label { font-size: 10px; fill: #12263a; text-anchor: middle; font-weight: 600; }
-  .biochem-caption { text-anchor: middle; }
-  .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .48); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 10; }
-  .modal.hidden { display: none; }
-  .modal-card { background: #fff; border-radius: 12px; max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 1.2rem; }
-  .modal-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-  a { color: var(--accent); }
-  ul { margin: .35rem 0 0 1.1rem; padding: 0; }
-  li { margin: .2rem 0; }
-  @media (max-width: 700px) {
-    .wrap { padding: .7rem; }
-    .panel { padding: .8rem; }
-    .modal-card { padding: .9rem; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biochemical Pathways · Radonium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+  <style>
+    .page { max-width: 1500px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    .panel { background: var(--bg-surface, #fff); border: 1px solid var(--border, #dbe2ea); border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+    .muted { color: var(--text-muted, #5b6573); font-size: .92rem; }
+    .row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+    .grid { display:grid; gap:1rem; }
+    .grid-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .grid-3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    @media (max-width:1100px){ .grid-2,.grid-3{grid-template-columns:1fr;} }
+    .search { display: flex; gap: .75rem; margin-top: 1rem; }
+    .search input, textarea, select { width: 100%; padding: .8rem 1rem; border-radius: 10px; border: 1px solid var(--border, #dbe2ea); font: inherit; background: var(--bg-base,#fff); color:inherit; }
+    textarea { min-height: 110px; font-family: "IBM Plex Mono", monospace; font-size:.85rem; }
+    .btn, button { padding: .7rem 1rem; border-radius: 10px; border: 1px solid var(--border, #dbe2ea); background: var(--bg-elevated, #f5f7fa); color: inherit; cursor: pointer; font: inherit; }
+    .btn.primary, button.primary { background: var(--text-primary, #18212b); color: var(--bg-base, #fff); border-color: transparent; }
+    .btn.secondary, button.secondary { background: transparent; }
+    .btn.small { padding:.35rem .65rem; font-size:.82rem; border-radius:8px; }
+    .status { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+    .badge { font-size: .75rem; padding: .2rem .55rem; border-radius: 999px; background: #e8f5ec; color: #21633a; border:1px solid #cfe3d5; }
+    .badge.off { background: #f8ecec; color: #8a2d2d; border-color:#efd0d0; }
+    .badge.warn { background:#fff7e6; color:#7a5600; border-color:#f0deb0; }
+    .notice { margin-top: 1rem; padding: .9rem 1rem; border-radius: 10px; background: #fff7e6; border: 1px solid #f0deb0; color: #5f4300; }
+    .notice ul { margin: .5rem 0 0 1.2rem; }
+    .tabs { display:flex; gap:.5rem; flex-wrap:wrap; margin: .5rem 0 1rem; }
+    .tab-btn.active { background: var(--text-primary,#18212b); color: var(--bg-base,#fff); }
+    .section { display:none; }
+    .section.active { display:block; }
+    .subtabs { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.75rem; }
+    .subpanel { display:none; }
+    .subpanel.active { display:block; }
+    .pathways svg { width: 100%; height: auto; border: 1px solid var(--border, #dbe2ea); border-radius: 12px; background: #fbfcfe; }
+    .biochem-node { cursor: pointer; }
+    .biochem-metabolite circle { fill: #eef4ff; stroke: #4b78c8; stroke-width: 1.5; }
+    .biochem-reaction rect { fill: #fff5e8; stroke: #c47a1b; stroke-width: 1.5; }
+    .biochem-node-label { font: 12px "IBM Plex Mono", monospace; text-anchor: middle; fill: #18212b; }
+    .biochem-caption, .biochem-meta { font: 11px "IBM Plex Sans", sans-serif; text-anchor: middle; fill: #5b6573; }
+    .biochem-title { font: 600 14px "IBM Plex Sans", sans-serif; fill: #18212b; }
+    .biochem-edge { stroke: #5b6573; stroke-width: 1.5; }
+    .biochem-node:focus { outline: none; }
+    .biochem-node:focus circle, .biochem-node:focus rect { stroke: #111; stroke-width: 2.5; }
+    .modal { position: fixed; inset: 0; background: rgba(24,33,43,.45); display: grid; place-items: center; padding: 1rem; z-index: 50; }
+    .modal.hidden { display: none; }
+    .modal-card { width: min(900px, 100%); max-height: 85vh; overflow: auto; background: var(--bg-surface, #fff); border-radius: 14px; padding: 1.25rem; }
+    .modal-close { float: right; border: 0; background: transparent; font-size: 1.5rem; cursor: pointer; color: inherit; }
+    .kv { font-family: "IBM Plex Mono", monospace; font-size: .85rem; white-space: pre-wrap; word-break: break-word; }
+    table { width:100%; border-collapse: collapse; font-size:.9rem; }
+    th, td { padding:.45rem .5rem; border-bottom:1px solid var(--border,#dbe2ea); text-align:left; vertical-align:top; }
+    th { position:sticky; top:0; background:var(--bg-surface,#fff); z-index:1; }
+    .table-wrap { max-height: 360px; overflow:auto; border:1px solid var(--border,#dbe2ea); border-radius:10px; }
+    .list { list-style:none; padding:0; margin:0; }
+    .list li { padding:.45rem .5rem; border-bottom:1px solid var(--border,#dbe2ea); cursor:pointer; }
+    .list li:hover { background:rgba(0,0,0,.03); }
+    .pill { display:inline-block; padding:.1rem .45rem; border-radius:999px; font-size:.72rem; background:#eef2f7; margin-left:.35rem; }
+    .warn { color:#8a5a00; }
+    .error { color:#8a2d2d; }
+    .ok { color:#21633a; }
+    .split { display:grid; grid-template-columns: 320px 1fr; gap:1rem; }
+    @media (max-width:1000px){ .split{grid-template-columns:1fr;} }
+    .mono { font-family:"IBM Plex Mono", monospace; font-size:.83rem; }
+    .bar { height:10px; background:#e8eef5; border-radius:999px; overflow:hidden; position:relative; }
+    .bar > span { display:block; position:absolute; top:0; bottom:0; background:#4b78c8; }
+    .bar .zero { position:absolute; top:-2px; bottom:-2px; width:2px; background:#111; opacity:.4; }
+  </style>
 </head>
 <body>
-<main class="wrap">
-  <header>
-    <h1 data-i18n="biochemistry.title">Known biochemical pathways</h1>
-    <p class="subtitle" data-i18n="biochemistry.subtitle">Curated KEGG/Rhea/UniProt/ChEBI evidence; no predicted reactions</p>
-  </header>
+<div class="page">
+  <nav class="row" style="justify-content:space-between; margin-bottom:1rem;">
+    <a href="/" style="text-decoration:none; font-weight:600;">← Radonium</a>
+    <span class="muted">Biochemistry workspace / FBA-FVA core (Stage 4.0)</span>
+  </nav>
 
   <section class="panel">
-    <div class="controls">
-      <label for="biochemQuery" class="muted" data-i18n="biochemistry.placeholder" style="flex-basis:100%">SMILES or metabolite name</label>
-      <input id="biochemQuery" type="text" data-i18n-placeholder="biochemistry.placeholder" placeholder="SMILES or metabolite name (e.g. glucose)">
-      <button id="biochemAnalyze" type="button" data-i18n="biochemistry.analyze">Analyze</button>
+    <h1 data-i18n="biochemistry.title">Biochemical pathways</h1>
+    <p class="muted" data-i18n="biochemistry.subtitle">Curated pathway, reaction and metabolite context for an identified compound. Results are incomplete when sources are unavailable or evidence is limited.</p>
+    <div class="search">
+      <input id="biochemQuery" data-i18n-placeholder="biochemistry.placeholder" placeholder="Compound, InChIKey, KEGG/Rhea/ChEBI ID, or reaction ID" autocomplete="off">
+      <button id="biochemAnalyze" class="primary" data-i18n="biochemistry.analyze">Analyze</button>
     </div>
-    <div class="examples">
-      <span class="muted" data-i18n="biochemistry.examples">Examples</span>
-      <button class="secondary example" type="button" data-query="glucose">glucose</button>
-      <button class="secondary example" type="button" data-query="OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O">D-glucose SMILES</button>
-      <button class="secondary example" type="button" data-query="[NH3+]CCCC[C@H]([NH3+])C(=O)[O-]">L-lysine</button>
-      <button class="secondary example" type="button" data-query="Cn1c(=O)c2c(ncn2C)n(C)c1=O">caffeine</button>
-      <button class="secondary example" type="button" data-query="CC1(C)S[C@@H]2[C@H](NC(=O)Cc3ccccc3)C(=O)N2[C@H]1C(=O)[O-]">penicillin G</button>
-      <button class="secondary example" type="button" data-query="CC(=O)Nc1ccc(O)cc1">paracetamol</button>
+    <div class="muted" style="margin-top:.65rem"><span data-i18n="biochemistry.examples">Examples</span>:
+      <button class="example btn small secondary" data-query="glucose">glucose</button>
+      <button class="example btn small secondary" data-query="C00031">C00031</button>
+      <button class="example btn small secondary" data-query="CHEBI:17234">CHEBI:17234</button>
+      <button class="example btn small secondary" data-query="R01786">R01786</button>
     </div>
-  </section>
-
-  <section class="panel">
-    <h2 data-i18n="biochemistry.sources">Source status</h2>
-    <div id="biochemStatus" class="badges"></div>
+    <div id="biochemStatus" class="status" aria-live="polite"></div>
     <div id="biochemNotice" class="notice" hidden></div>
   </section>
 
   <section class="panel">
-    <h2 data-i18n="biochemistry.identification">Structure identification</h2>
-    <div id="biochemIdentification" class="muted">—</div>
-  </section>
-
-  <section class="panel">
-    <h2 data-i18n="biochemistry.pathways">Curated pathways</h2>
-    <div id="biochemPathwayTabs" class="tabs"></div>
-    <div id="biochemPathways" class="svg-scroll"></div>
-    <p id="biochemNoPathways" class="muted" hidden data-i18n="biochemistry.no_pathways">No curated pathway with matching reactions was found</p>
-  </section>
-</main>
-
-<div id="biochemModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="biochemDetailTitle">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h2 id="biochemDetailTitle" data-i18n="biochemistry.details">Details</h2>
-      <button id="biochemClose" class="secondary" type="button" data-i18n="biochemistry.close">Close</button>
+    <div class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="search">Search / Identification</button>
+      <button class="tab-btn" data-tab="pathways">Pathways</button>
+      <button class="tab-btn" data-tab="reactions">Reactions</button>
+      <button class="tab-btn" data-tab="metabolites">Metabolites</button>
+      <button class="tab-btn" data-tab="network">Network / Graph</button>
+      <button class="tab-btn" data-tab="organism">Organism Models</button>
+      <button class="tab-btn" data-tab="fba">FBA / FVA</button>
+      <button class="tab-btn" data-tab="sources">Sources / Evidence</button>
     </div>
+
+    <div id="tab-search" class="section active">
+      <div class="grid grid-2">
+        <div>
+          <h2 data-i18n="biochemistry.identification">Identification</h2>
+          <div id="biochemIdentification" class="muted"></div>
+        </div>
+        <div>
+          <h2>History / Filters</h2>
+          <div class="row"><input id="historyFilter" placeholder="Filter history..."><button id="clearHistory" class="btn small secondary">Clear</button></div>
+          <ul id="historyList" class="list" style="margin-top:.5rem; max-height:220px; overflow:auto; border:1px solid var(--border,#dbe2ea); border-radius:10px;"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-pathways" class="section">
+      <h2 data-i18n="biochemistry.pathways">Known pathways</h2>
+      <div class="subtabs">
+        <button class="btn small subtab active" data-subtab="pw-overview">Overview</button>
+        <button class="btn small subtab" data-subtab="pw-reactions">Reactions</button>
+        <button class="btn small subtab" data-subtab="pw-metabolites">Metabolites</button>
+        <button class="btn small subtab" data-subtab="pw-graph">Graph</button>
+        <button class="btn small subtab" data-subtab="pw-evidence">Sources / Evidence</button>
+      </div>
+      <div id="pw-overview" class="subpanel active"><div id="pathwayOverview" class="muted">No pathway selected.</div></div>
+      <div id="pw-reactions" class="subpanel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Equation</th><th>Direction</th><th>EC</th></tr></thead><tbody id="pathwayReactionsBody"></tbody></table></div></div>
+      <div id="pw-metabolites" class="subpanel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Source</th></tr></thead><tbody id="pathwayMetabolitesBody"></tbody></table></div></div>
+      <div id="pw-graph" class="subpanel">
+        <div id="biochemPathwayTabs" class="row" style="margin-bottom:.75rem"></div>
+        <div id="biochemPathways" class="pathways"></div>
+        <p id="biochemNoPathways" class="muted" data-i18n="biochemistry.no_pathways" hidden>No curated pathways found for this query.</p>
+      </div>
+      <div id="pw-evidence" class="subpanel"><div id="pathwayEvidence" class="muted"></div></div>
+    </div>
+
+    <div id="tab-reactions" class="section">
+      <h2>Reactions</h2>
+      <div class="row" style="margin-bottom:.5rem"><input id="reactionFilter" placeholder="Filter by ID/name/EC/equation"><select id="reactionDirectionFilter"><option value="">All directions</option><option>LEFT_TO_RIGHT</option><option>RIGHT_TO_LEFT</option><option>BIDIRECTIONAL</option><option>UNKNOWN</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Equation</th><th>Direction</th><th>Physio</th><th>EC</th></tr></thead><tbody id="reactionsBody"></tbody></table></div>
+    </div>
+
+    <div id="tab-metabolites" class="section">
+      <h2>Metabolites</h2>
+      <div class="row" style="margin-bottom:.5rem"><input id="metaboliteFilter" placeholder="Filter by ID/name/source"></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Source</th><th>Pathway</th></tr></thead><tbody id="metabolitesBody"></tbody></table></div>
+    </div>
+
+    <div id="tab-network" class="section">
+      <h2>Metabolic Network / Graph</h2>
+      <p class="muted">Interactive SVG graph from current analysis network. Click node to inspect; use neighbor filter for local subgraph.</p>
+      <div class="row" style="margin-bottom:.5rem">
+        <label>Max reactions <input id="netMaxReactions" type="number" value="60" min="1" max="200" style="width:90px"></label>
+        <label><input type="checkbox" id="netExcludeCurrency"> Exclude currency metabolites</label>
+        <label>Focus node <input id="netFocus" placeholder="compound/reaction ID" style="width:180px"></label>
+        <label>Neighbor depth <input id="netDepth" type="number" value="1" min="0" max="4" style="width:70px"></label>
+        <button id="netLoad" class="btn small">Load graph</button>
+      </div>
+      <div class="grid grid-2">
+        <div id="networkGraph" class="pathways" style="min-height:320px; border:1px solid var(--border,#dbe2ea); border-radius:12px; padding:.5rem; overflow:auto;"></div>
+        <div>
+          <h3>Selected node</h3>
+          <div id="networkSelection" class="muted">No selection.</div>
+          <h3>Network stats</h3>
+          <pre id="networkStats" class="kv muted"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-organism" class="section">
+      <h2>Organism-Specific Models</h2>
+      <p class="muted">Load/build organism network from existing Stage 3.3 store. Build is explicit user action. Incomplete data is reported.</p>
+      <div class="row" style="margin-bottom:.5rem">
+        <input id="orgQuery" placeholder="Search organism (hsa, human...)" style="max-width:260px">
+        <button id="orgSearch" class="btn small">Search</button>
+        <input id="orgId" placeholder="organism_id (e.g. hsa)" style="max-width:180px">
+        <button id="orgBuild" class="btn small">Build</button>
+        <button id="orgLoad" class="btn small">Load network</button>
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <h3>Organisms</h3>
+          <ul id="orgList" class="list" style="max-height:260px; overflow:auto; border:1px solid var(--border,#dbe2ea); border-radius:10px;"></ul>
+        </div>
+        <div>
+          <h3>Build / Quality</h3>
+          <pre id="orgInfo" class="kv muted"></pre>
+        </div>
+      </div>
+      <h3>Organism reactions</h3>
+      <div class="table-wrap"><table><thead><tr><th>Reaction</th><th>Equation</th><th>Direction</th><th>Association</th><th>Evidence</th></tr></thead><tbody id="orgReactionsBody"></tbody></table></div>
+    </div>
+
+    <div id="tab-fba" class="section">
+      <h2>FBA / FVA Workspace</h2>
+      <p class="muted">Mathematical CBM core. No invented biomass/exchange/bounds/compartments. UNKNOWN direction is not treated as reversible. Incomplete models return INSUFFICIENT_DATA with diagnostics.</p>
+      <div class="grid grid-2">
+        <div>
+          <h3>1-4. Model / Bounds / Objective</h3>
+          <label>Model source
+            <select id="fbaModelSource"><option value="synthetic">Synthetic / manual JSON</option><option value="organism">Organism build (active)</option></select>
+          </label>
+          <div id="fbaOrganismFields" class="row" style="margin-top:.5rem; display:none;">
+            <input id="fbaOrganismId" placeholder="organism_id (hsa)" style="max-width:160px">
+            <input id="fbaBuildId" placeholder="build_id (optional)" style="max-width:220px">
+          </div>
+          <label style="display:block; margin-top:.5rem;">Reactions JSON (synthetic model)</label>
+          <textarea id="fbaReactionsJson" spellcheck="false">[
+  {"id":"EX_A","metabolites":{"A":-1},"lower_bound":-10,"upper_bound":0},
+  {"id":"R1","metabolites":{"A":-1,"B":1},"lower_bound":0,"upper_bound":10},
+  {"id":"R2","metabolites":{"B":-1,"C":1},"lower_bound":0,"upper_bound":10},
+  {"id":"EX_C","metabolites":{"C":-1},"lower_bound":0,"upper_bound":1000}
+]</textarea>
+          <div class="grid grid-2">
+            <label>Objective direction<select id="fbaObjDir"><option value="maximize">maximize</option><option value="minimize">minimize</option></select></label>
+            <label>Objective reaction<input id="fbaObjReaction" value="EX_C"></label>
+          </div>
+          <label style="display:block; margin-top:.5rem;">User-defined bounds JSON (optional, provenance USER_DEFINED)</label>
+          <textarea id="fbaBoundsJson" spellcheck="false">{}</textarea>
+          <div class="row" style="margin-top:.5rem">
+            <label>Fraction of optimum <input id="fvaFraction" type="number" step="0.01" min="0" max="1" value="1" style="width:90px"></label>
+            <label>Tolerance <input id="fbaTolerance" type="number" step="any" value="1e-9" style="width:120px"></label>
+            <label>Max FVA reactions <input id="fvaMax" type="number" value="200" min="1" max="1000" style="width:90px"></label>
+          </div>
+        </div>
+        <div>
+          <h3>5-7. Validate / Run / Inspect</h3>
+          <div class="row" style="margin-bottom:.5rem">
+            <button id="fbaBuildModel" class="btn small">Build model</button>
+            <button id="fbaMatrix" class="btn small">Matrix</button>
+            <button id="fbaValidate" class="btn small">Validate</button>
+            <button id="fbaRun" class="btn small primary">Run FBA</button>
+            <button id="fbaRunFva" class="btn small">Run FVA</button>
+          </div>
+          <div id="fbaStatusBadge" class="muted"></div>
+          <pre id="fbaSummary" class="kv muted" style="max-height:220px; overflow:auto;"></pre>
+          <h4>Diagnostics / Limitations</h4>
+          <pre id="fbaDiagnostics" class="kv muted" style="max-height:180px; overflow:auto;"></pre>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:1rem;">
+        <div>
+          <h3>FBA Fluxes</h3>
+          <div class="row" style="margin-bottom:.5rem"><input id="fluxFilter" placeholder="Filter reaction..."><label><input type="checkbox" id="fluxNonZero"> non-zero only</label></div>
+          <div class="table-wrap"><table><thead><tr><th>Reaction</th><th>Flux</th><th>LB</th><th>UB</th><th>At bound</th></tr></thead><tbody id="fbaFluxBody"></tbody></table></div>
+        </div>
+        <div>
+          <h3>FVA Intervals</h3>
+          <div class="table-wrap"><table><thead><tr><th>Reaction</th><th>Min</th><th>Max</th><th>Range</th><th>Flags</th></tr></thead><tbody id="fvaBody"></tbody></table></div>
+          <div id="fvaBars" style="margin-top:.5rem;"></div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;">
+        <h3>Model matrix / stored result</h3>
+        <pre id="fbaMatrixOut" class="kv muted" style="max-height:220px; overflow:auto;"></pre>
+      </div>
+    </div>
+
+    <div id="tab-sources" class="section">
+      <h2>Sources / Evidence</h2>
+      <div id="sourcesPanel" class="muted">Run an analysis to see source and provenance details.</div>
+    </div>
+  </section>
+</div>
+
+<div id="biochemModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button id="biochemClose" class="modal-close" aria-label="Close">×</button>
+    <h2 id="biochemDetailTitle" data-i18n="biochemistry.details">Details</h2>
     <div id="biochemDetailBody"></div>
   </div>
 </div>
 
 <script>
 (function () {
-  "use strict";
-  const $ = (id) => document.getElementById(id);
-  const state = { query: "", pathways: [], labels: {}, lang: "en", analysisId: null };
+  const state = {
+    lang: "en",
+    labels: {},
+    query: "",
+    analysisId: null,
+    payload: null,
+    pathways: [],
+    selectedPathway: 0,
+    reactions: [],
+    metabolites: [],
+    history: JSON.parse(localStorage.getItem("biochem_history") || "[]"),
+    network: null,
+    organism: null,
+    fbaResult: null,
+    fvaResult: null,
+  };
 
-  function apiBase() {
-    if (typeof window.BIOCHEM_API_BASE === "string" && window.BIOCHEM_API_BASE) return window.BIOCHEM_API_BASE.replace(/\/$/, "");
-    if (typeof isLocal !== "undefined" && typeof nginx_path !== "undefined" && !isLocal) {
-      return nginx_path.replace(/\/$/, "") + "/api/biochemistry";
-    }
-    return "/api/biochemistry";
-  }
+  function $(id) { return document.getElementById(id); }
+  function apiBase() { return "/api/biochemistry"; }
+  function el(tag, text, cls) { const n=document.createElement(tag); if(text!=null) n.textContent=String(text); if(cls) n.className=cls; return n; }
+  function safeUrl(value) { try { const u=new URL(value, window.location.origin); return ["http:","https:"].includes(u.protocol)?u.href:null; } catch(_) { return null; } }
 
-  function el(tag, text, className) {
-    const node = document.createElement(tag);
-    if (text !== undefined && text !== null) node.textContent = String(text);
-    if (className) node.className = className;
-    return node;
-  }
-
-  function safeUrl(value) {
-    if (typeof value !== "string" || !value) return null;
-    try {
-      const parsed = new URL(value, window.location.origin);
-      return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : null;
-    } catch (_) { return null; }
-  }
-
-  function label(key, fallback) {
-    return state.labels[key] || fallback || key;
-  }
-
+  function label(key, fallback) { return state.labels[key] || fallback || key; }
   function applyLabels(labels) {
     state.labels = labels || {};
-    document.querySelectorAll("[data-i18n]").forEach((node) => {
-      const value = state.labels[node.getAttribute("data-i18n")];
-      if (value) node.textContent = value;
-    });
-    document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
-      const value = state.labels[node.getAttribute("data-i18n-placeholder")];
-      if (value) node.placeholder = value;
-    });
+    document.querySelectorAll("[data-i18n]").forEach((node) => { const v = state.labels[node.getAttribute("data-i18n")]; if (v) node.textContent = v; });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => { const v = state.labels[node.getAttribute("data-i18n-placeholder")]; if (v) node.placeholder = v; });
   }
-
   async function loadLabels() {
     const params = new URLSearchParams(window.location.search);
     state.lang = params.get("lang") || "en";
-    try {
-      const response = await fetch(apiBase() + "/labels?lang=" + encodeURIComponent(state.lang));
-      if (response.ok) applyLabels(await response.json());
-    } catch (_) { /* static English fallback stays visible */ }
+    try { const r = await fetch(apiBase()+"/labels?lang="+encodeURIComponent(state.lang)); if (r.ok) applyLabels(await r.json()); } catch(_) {}
   }
-
   async function getJson(path) {
-    const response = await fetch(apiBase() + path);
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || ("HTTP " + response.status));
+    const r = await fetch(apiBase()+path);
+    const data = await r.json().catch(()=>({detail:r.statusText}));
+    if (!r.ok) throw new Error(data.detail || ("HTTP "+r.status));
+    return data;
+  }
+  async function postJson(path, body) {
+    const r = await fetch(apiBase()+path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    const data = await r.json().catch(()=>({detail:r.statusText}));
+    if (!r.ok) throw new Error(data.detail || ("HTTP "+r.status));
     return data;
   }
 
+  function setNotice(payloadOrError, isError) {
+    const notice = $("biochemNotice");
+    notice.replaceChildren();
+    if (isError) { notice.hidden=false; notice.appendChild(el("strong", String(payloadOrError))); return; }
+    const payload = payloadOrError || {};
+    const lims = payload.limitations || [];
+    if (!payload.incomplete && !lims.length) { notice.hidden = true; return; }
+    notice.hidden = false;
+    notice.appendChild(el("strong", label("biochemistry.incomplete", "Results are incomplete")));
+    const ul = el("ul"); lims.forEach(x => ul.appendChild(el("li", typeof x==="string"?x:JSON.stringify(x)))); notice.appendChild(ul);
+  }
+
   function renderStatus(sources) {
-    const container = $("biochemStatus");
-    container.replaceChildren();
-    (sources || []).forEach((source) => {
-      const available = source.enabled && source.available;
-      const badge = el("span", source.source + ": " + (available ? "OK" : label("biochemistry.source_unavailable", "source unavailable")), "badge" + (available ? "" : " off"));
-      badge.title = source.detail || "";
-      container.appendChild(badge);
+    const c = $("biochemStatus"); c.replaceChildren();
+    (sources||[]).forEach(s => {
+      const ok = s.enabled && s.available;
+      const b = el("span", s.source + ": " + (ok ? "OK" : label("biochemistry.source_unavailable","source unavailable")), "badge"+(ok?"":" off"));
+      b.title = s.detail || ""; c.appendChild(b);
     });
   }
 
-  function renderNotice(payload) {
-    const notice = $("biochemNotice");
-    notice.replaceChildren();
-    if (!payload.incomplete) { notice.hidden = true; return; }
-    notice.hidden = false;
-    notice.appendChild(el("strong", label("biochemistry.incomplete", "Results are incomplete")));
-    const list = el("ul");
-    (payload.limitations || []).forEach((item) => list.appendChild(el("li", item)));
-    notice.appendChild(list);
+  function pushHistory(q) {
+    if (!q) return;
+    state.history = [q, ...state.history.filter(x=>x!==q)].slice(0,20);
+    localStorage.setItem("biochem_history", JSON.stringify(state.history));
+    renderHistory();
+  }
+  function renderHistory() {
+    const f = ($("historyFilter").value||"").toLowerCase();
+    const ul = $("historyList"); ul.replaceChildren();
+    state.history.filter(x=>x.toLowerCase().includes(f)).forEach(q => {
+      const li = el("li", q); li.onclick=()=>{ $("biochemQuery").value=q; analyze(q); }; ul.appendChild(li);
+    });
   }
 
   function renderIdentification(compound) {
-    const container = $("biochemIdentification");
-    container.replaceChildren();
-    if (!compound) return;
-    container.appendChild(el("div", compound.query_kind + ": " + compound.query));
-    if (compound.canonical_smiles) container.appendChild(el("div", "Canonical SMILES: " + compound.canonical_smiles));
-    if (compound.inchikey) container.appendChild(el("div", "InChIKey: " + compound.inchikey));
-    (compound.hits || []).forEach((hit) => {
-      const row = el("div", null, "hit");
-      const heading = el("strong", hit.source + " " + hit.record_id + " — " + hit.name);
-      row.appendChild(heading);
-      row.appendChild(el("div", hit.match_method + " · " + hit.identification_status, "muted"));
-      if (hit.identification_status === "IDENTIFIED") {
-        row.appendChild(el("div", label("biochemistry.structure_identity_only", "Structure identity only"), "muted"));
-      }
-      const link = el("a", hit.url, "muted");
-      const href = safeUrl(hit.url);
-      if (href) { link.href = href; link.target = "_blank"; link.rel = "noopener noreferrer"; }
-      row.appendChild(link);
-      container.appendChild(row);
+    const c = $("biochemIdentification"); c.replaceChildren();
+    if (!compound) { c.textContent = "No identification loaded."; return; }
+    c.appendChild(el("div", "Query: " + compound.query_kind + " — " + compound.query));
+    if (compound.canonical_smiles) c.appendChild(el("div", "Canonical SMILES: " + compound.canonical_smiles));
+    if (compound.inchikey) c.appendChild(el("div", "InChIKey: " + compound.inchikey));
+    c.appendChild(el("div", "Identified: " + (compound.identified ? "yes" : "no"), "muted"));
+    (compound.hits||[]).forEach(hit => {
+      const box = el("div", null, "panel"); box.style.padding=".75rem"; box.style.marginTop=".5rem";
+      box.appendChild(el("strong", hit.source+" "+hit.record_id+" — "+hit.name));
+      box.appendChild(el("div", hit.match_method+" · "+hit.identification_status, "muted"));
+      if (hit.identification_status==="IDENTIFIED") box.appendChild(el("div", label("biochemistry.structure_identity_only","Structure identity only"), "muted"));
+      const href=safeUrl(hit.url); if(href){ const a=el("a",href,"muted"); a.href=href; a.target="_blank"; a.rel="noopener noreferrer"; box.appendChild(a); }
+      c.appendChild(box);
     });
+  }
+
+  function collectFromPathways(pathways) {
+    const reactions=[]; const metabolites=[]; const seenR=new Set(); const seenM=new Set();
+    (pathways||[]).forEach(pw => {
+      (pw.reactions||[]).forEach(r => {
+        if(!seenR.has(r.id)) { seenR.add(r.id); reactions.push({...r, pathway_id: pw.id, pathway_name: pw.name}); }
+        (r.substrates||[]).concat(r.products||[]).forEach(m => {
+          const key=m.compound_id+"|"+pw.id;
+          if(!seenM.has(key)) { seenM.add(key); metabolites.push({...m, pathway_id: pw.id, pathway_name: pw.name}); }
+        });
+      });
+    });
+    state.reactions = reactions; state.metabolites = metabolites;
+  }
+
+  function renderPathways(pathways) {
+    state.pathways = pathways || [];
+    const tabs = $("biochemPathwayTabs"); const target = $("biochemPathways");
+    tabs.replaceChildren(); target.replaceChildren();
+    $("biochemNoPathways").hidden = state.pathways.length > 0;
+    state.pathways.forEach((p, i) => {
+      const b = el("button", p.id+" — "+p.name, "btn small"+(i===state.selectedPathway?"":" secondary"));
+      b.onclick = () => selectPathway(i); tabs.appendChild(b);
+    });
+    if (state.pathways.length) selectPathway(Math.min(state.selectedPathway, state.pathways.length-1));
+    else { $("pathwayOverview").textContent = "No pathway selected."; $("pathwayReactionsBody").replaceChildren(); $("pathwayMetabolitesBody").replaceChildren(); $("pathwayEvidence").replaceChildren(); }
   }
 
   function sanitizeSvg(markup) {
     const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
     if (doc.querySelector("parsererror")) return null;
-    const allowed = new Set(["svg", "defs", "marker", "path", "line", "text", "g", "circle", "rect"]);
-    doc.querySelectorAll("*").forEach((node) => {
+    const allowed = new Set(["svg","defs","marker","path","line","text","g","circle","rect","title","polygon","polyline","ellipse"]);
+    doc.querySelectorAll("*").forEach(node => {
       if (!allowed.has(node.nodeName.toLowerCase())) { node.remove(); return; }
-      Array.from(node.attributes).forEach((attr) => {
-        const name = attr.name.toLowerCase();
-        if (name.startsWith("on") || name === "style" || name === "href" || name === "xlink:href") {
-          node.removeAttribute(attr.name);
-        }
+      Array.from(node.attributes).forEach(attr => {
+        const n=attr.name.toLowerCase();
+        if (n.startsWith("on") || n==="style" || n==="href" || n==="xlink:href") node.removeAttribute(attr.name);
       });
     });
     return document.importNode(doc.documentElement, true);
   }
 
-  function renderPathways(pathways) {
-    state.pathways = pathways || [];
-    const tabs = $("biochemPathwayTabs");
-    const target = $("biochemPathways");
-    tabs.replaceChildren();
-    target.replaceChildren();
-    $("biochemNoPathways").hidden = state.pathways.length > 0;
-    state.pathways.forEach((pathway, index) => {
-      const button = el("button", pathway.id + " — " + pathway.name, index === 0 ? "" : "secondary");
-      button.type = "button";
-      button.addEventListener("click", () => selectPathway(index));
-      tabs.appendChild(button);
+  function selectPathway(index) {
+    state.selectedPathway = index;
+    const p = state.pathways[index]; if (!p) return;
+    Array.from($("biochemPathwayTabs").children).forEach((b,i)=>{ b.classList.toggle("secondary", i!==index); });
+    const target = $("biochemPathways"); target.replaceChildren();
+    const svg = sanitizeSvg(p.svg || ""); if (svg) target.appendChild(svg);
+    $("pathwayOverview").replaceChildren(
+      el("div", `${p.id} — ${p.name}`),
+      el("div", `Source: ${p.source} · Scope: ${p.scope} · Direction: ${p.direction} · Target role: ${p.target_role}`, "muted"),
+      el("div", `Order status: ${p.reaction_order_status}`, "muted")
+    );
+    const rb=$("pathwayReactionsBody"); rb.replaceChildren();
+    (p.reactions||[]).forEach(r=>{ const tr=document.createElement("tr");
+      const td1=document.createElement("td"); const b=document.createElement("button"); b.className="btn small secondary"; b.dataset.kind="reaction"; b.dataset.id=r.id; b.textContent=r.id; td1.appendChild(b);
+      [r.name||"", r.equation||"", r.equation_direction||"", (r.ec_numbers||[]).join(", ")].forEach((v,i)=>{ const td=document.createElement("td"); if(i===1) td.className="mono"; td.textContent=v; tr.appendChild(td); });
+      tr.insertBefore(td1, tr.firstChild); rb.appendChild(tr); });
+    const mb=$("pathwayMetabolitesBody"); mb.replaceChildren();
+    const seen=new Set();
+    (p.reactions||[]).forEach(r=> (r.substrates||[]).concat(r.products||[]).forEach(m=>{ const k=m.compound_id; if(seen.has(k)) return; seen.add(k); const tr=document.createElement("tr");
+      const td1=document.createElement("td"); const b=document.createElement("button"); b.className="btn small secondary"; b.dataset.kind="metabolite"; b.dataset.id=m.compound_id; b.textContent=m.compound_id; td1.appendChild(b);
+      [m.name||"", m.role||"", m.source||""].forEach(v=>{ const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
+      tr.insertBefore(td1, tr.firstChild); mb.appendChild(tr); }));
+    const ev=$("pathwayEvidence"); ev.replaceChildren();
+    (p.reactions||[]).flatMap(r=>r.provenance||[]).slice(0,100).forEach(pr => {
+      const box=el("div",null,"panel"); box.style.padding=".6rem"; box.style.marginBottom=".5rem";
+      box.appendChild(el("div", `${pr.source} ${pr.record_id} · ${pr.field}`, "mono"));
+      box.appendChild(el("div", pr.claim || "", "muted"));
+      ev.appendChild(box);
     });
-    if (state.pathways.length) selectPathway(0);
+    if (!ev.children.length) ev.textContent = "No provenance loaded.";
   }
 
-  function selectPathway(index) {
-    const pathway = state.pathways[index];
-    if (!pathway) return;
-    const target = $("biochemPathways");
-    target.replaceChildren();
-    const safe = sanitizeSvg(pathway.svg || "");
-    if (safe) target.appendChild(safe);
+  function renderReactions() {
+    const f=($("reactionFilter").value||"").toLowerCase(); const dir=$("reactionDirectionFilter").value;
+    const body=$("reactionsBody"); body.replaceChildren();
+    state.reactions.filter(r => (!dir || r.equation_direction===dir)).filter(r => {
+      const hay=[r.id,r.name,r.equation,(r.ec_numbers||[]).join(" ")].join(" ").toLowerCase(); return !f || hay.includes(f);
+    }).forEach(r => {
+      const tr=document.createElement("tr");
+      const td1=document.createElement("td"); const b=document.createElement("button"); b.className="btn small secondary"; b.dataset.kind="reaction"; b.dataset.id=r.id; b.textContent=r.id; td1.appendChild(b);
+      const td2=document.createElement("td"); td2.textContent=r.name||"";
+      const td3=document.createElement("td"); td3.className="mono"; td3.textContent=r.equation||"";
+      const td4=document.createElement("td"); td4.textContent=r.equation_direction||"";
+      const td5=document.createElement("td"); td5.textContent=r.physiological_direction||"";
+      const td6=document.createElement("td"); td6.textContent=(r.ec_numbers||[]).join(", ");
+      tr.append(td1,td2,td3,td4,td5,td6); body.appendChild(tr);
+    });
+  }
+  function renderMetabolites() {
+    const f=($("metaboliteFilter").value||"").toLowerCase();
+    const body=$("metabolitesBody"); body.replaceChildren();
+    state.metabolites.filter(m => [m.compound_id,m.name,m.source,m.pathway_id].join(" ").toLowerCase().includes(f)).forEach(m => {
+      const tr=document.createElement("tr");
+      const td1=document.createElement("td"); const b=document.createElement("button"); b.className="btn small secondary"; b.dataset.kind="metabolite"; b.dataset.id=m.compound_id; b.textContent=m.compound_id; td1.appendChild(b);
+      const td2=document.createElement("td"); td2.textContent=m.name||"";
+      const td3=document.createElement("td"); td3.textContent=m.role||"";
+      const td4=document.createElement("td"); td4.textContent=m.source||"";
+      const td5=document.createElement("td"); td5.textContent=m.pathway_id||"";
+      tr.append(td1,td2,td3,td4,td5); body.appendChild(tr);
+    });
+  }
+
+  function renderSourcesPanel(payload) {
+    const p = $("sourcesPanel"); p.replaceChildren();
+    const src = el("div"); src.appendChild(el("h3","Source status"));
+    (payload.sources||[]).forEach(s => src.appendChild(el("div", `${s.source}: ${s.enabled?"enabled":"disabled"} / ${s.available?"available":"unavailable"} ${s.detail?("- "+s.detail):""}`, s.available?"ok":"warn")));
+    p.appendChild(src);
+    const lim = el("div"); lim.style.marginTop=".75rem"; lim.appendChild(el("h3","Limitations"));
+    const ul=el("ul"); (payload.limitations||[]).forEach(x=>ul.appendChild(el("li",x))); lim.appendChild(ul); p.appendChild(lim);
   }
 
   async function analyze(query) {
-    state.query = query.trim();
+    state.query = (query||"").trim();
     if (!state.query) return;
-    $("biochemNotice").hidden = true;
     try {
-      const payload = await getJson("/pathways?q=" + encodeURIComponent(state.query));
-      renderStatus(payload.sources);
-      renderNotice(payload);
-      renderIdentification(payload.compound);
+      const payload = await getJson("/pathways?q="+encodeURIComponent(state.query));
+      state.payload = payload;
       state.analysisId = payload.analysis_id || null;
-      renderPathways(payload.pathways);
-    } catch (error) {
-      const notice = $("biochemNotice");
-      notice.hidden = false;
-      notice.replaceChildren(el("strong", error.message));
-    }
-  }
-
-  function addList(container, title, items) {
-    if (!items || !items.length) return;
-    container.appendChild(el("strong", title));
-    const list = el("ul");
-    items.forEach((item) => list.appendChild(el("li", typeof item === "string" ? item : JSON.stringify(item))));
-    container.appendChild(list);
-  }
-
-  function addLink(container, url, text) {
-    const href = safeUrl(url);
-    if (!href) return;
-    const link = el("a", text || href);
-    link.href = href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    container.appendChild(link);
-    container.appendChild(el("br"));
-  }
-
-  function renderDetail(payload) {
-    const body = $("biochemDetailBody");
-    body.replaceChildren();
-    const detail = payload.compound || payload.reaction;
-    if (!detail) return;
-    if (payload.compound) {
-      $("biochemDetailTitle").textContent = label("biochemistry.metabolite_details", "Metabolite details") + ": " + detail.compound_id;
-      body.appendChild(el("p", detail.name || detail.compound_id));
-      body.appendChild(el("div", "Role: " + detail.role + " · Source: " + detail.source));
-      body.appendChild(el("div", detail.pathway_name || ""));
-      body.appendChild(el("p", detail.note || "", "muted"));
-    } else {
-      $("biochemDetailTitle").textContent = label("biochemistry.reaction_details", "Reaction details") + ": " + detail.id;
-      body.appendChild(el("p", detail.equation || ""));
-      body.appendChild(el("div", label("biochemistry.equation_direction", "Equation direction") + ": " + detail.equation_direction));
-      body.appendChild(el("div", label("biochemistry.physiological_direction", "Physiological direction") + ": " + detail.physiological_direction));
-      addList(body, "EC", detail.ec_numbers);
-      (detail.enzymes || []).forEach((enzyme) => {
-        const box = el("div", null, "claim");
-        box.appendChild(el("strong", enzyme.accession + " — " + enzyme.name + " (" + enzyme.organism + ")"));
-        (enzyme.claims || []).forEach((claim) => {
-          box.appendChild(el("div", claim.ec_number + ": " + claim.physiological_direction + " · " + claim.status + " · " + (claim.eco_codes || []).join(", "), "muted"));
-          addLink(box, claim.url, claim.url);
-        });
-        body.appendChild(box);
-      });
-      body.appendChild(el("strong", label("biochemistry.provenance", "Provenance")));
-      (detail.provenance || []).forEach((prov) => {
-        const box = el("div", null, "prov");
-        box.appendChild(el("div", prov.source + " " + prov.record_id + " · " + prov.field));
-        box.appendChild(el("div", prov.claim));
-        if ((prov.eco_codes || []).length) box.appendChild(el("div", (prov.eco_codes || []).join(", "), "muted"));
-        addLink(box, prov.url, prov.url);
-        addList(box, label("biochemistry.limitations", "Limitations"), prov.limitations);
-        body.appendChild(box);
-      });
-    }
-    addList(body, label("biochemistry.limitations", "Limitations"), payload.limitations);
-    $("biochemModal").classList.remove("hidden");
+      renderStatus(payload.sources);
+      setNotice(payload, false);
+      renderIdentification(payload.compound);
+      collectFromPathways(payload.pathways || []);
+      renderPathways(payload.pathways || []);
+      renderReactions(); renderMetabolites(); renderSourcesPanel(payload);
+      pushHistory(state.query);
+    } catch (e) { setNotice(e.message, true); }
   }
 
   async function openDetails(kind, id) {
@@ -340,34 +516,265 @@
       const payload = await getJson(url);
       renderDetail(payload);
     } catch (error) {
-      const body = $("biochemDetailBody");
-      body.replaceChildren(el("p", error.message));
+      $("biochemDetailTitle").textContent = "Details";
+      $("biochemDetailBody").replaceChildren(el("p", error.message));
       $("biochemModal").classList.remove("hidden");
     }
   }
 
-  function nodeFromEvent(event) {
-    const target = event.target;
-    if (target && target.closest) return target.closest("[data-kind]");
-    return null;
+  function addList(container, title, items) {
+    if (!items || !items.length) return;
+    container.appendChild(el("strong", title));
+    const list = el("ul"); items.forEach(item => list.appendChild(el("li", typeof item==="string"?item:JSON.stringify(item))));
+    container.appendChild(list);
+  }
+  function addLink(container, url, text) {
+    const href = safeUrl(url); if (!href) return;
+    const a = el("a", text || href); a.href = href; a.target="_blank"; a.rel="noopener noreferrer"; container.appendChild(a); container.appendChild(el("br"));
   }
 
+  function renderDetail(payload) {
+    const body = $("biochemDetailBody"); body.replaceChildren();
+    const detail = payload.compound || payload.reaction; if (!detail) return;
+    if (payload.compound) {
+      $("biochemDetailTitle").textContent = label("biochemistry.metabolite_details", "Metabolite details") + ": " + detail.compound_id;
+      body.appendChild(el("p", detail.name || detail.compound_id));
+      body.appendChild(el("div", "Role: "+detail.role+" · Source: "+detail.source));
+      body.appendChild(el("div", detail.pathway_name || ""));
+      body.appendChild(el("p", detail.note || "", "muted"));
+    } else {
+      $("biochemDetailTitle").textContent = label("biochemistry.reaction_details", "Reaction details") + ": " + detail.id;
+      body.appendChild(el("p", detail.equation || ""));
+      body.appendChild(el("div", label("biochemistry.equation_direction","Equation direction")+": "+detail.equation_direction));
+      body.appendChild(el("div", label("biochemistry.physiological_direction","Physiological direction")+": "+detail.physiological_direction));
+      addList(body, "EC", detail.ec_numbers);
+      (detail.enzymes||[]).forEach(enzyme => {
+        const box = el("div", null, "notice"); box.style.marginTop=".5rem";
+        box.appendChild(el("strong", enzyme.accession+" — "+enzyme.name+" ("+enzyme.organism+")"));
+        (enzyme.claims||[]).forEach(claim => {
+          box.appendChild(el("div", claim.ec_number+": "+claim.physiological_direction+" · "+claim.status+" · "+(claim.eco_codes||[]).join(", "), "muted"));
+          addLink(box, claim.url, claim.url);
+        });
+        body.appendChild(box);
+      });
+      body.appendChild(el("strong", label("biochemistry.provenance","Provenance")));
+      (detail.provenance||[]).forEach(prov => {
+        const box = el("div", null, "notice"); box.style.marginTop=".5rem";
+        box.appendChild(el("div", prov.source+" "+prov.record_id+" · "+prov.field, "mono"));
+        box.appendChild(el("div", prov.claim));
+        addLink(box, prov.url, prov.url);
+        addList(box, label("biochemistry.limitations","Limitations"), prov.limitations);
+        body.appendChild(box);
+      });
+    }
+    addList(body, label("biochemistry.limitations","Limitations"), payload.limitations);
+    $("biochemModal").classList.remove("hidden");
+  }
+
+  function nodeFromEvent(event) { const t=event.target; return t && t.closest ? t.closest("[data-kind]") : null; }
+
+  // Network graph
+  async function loadNetwork() {
+    if (!state.query) { $("networkStats").textContent = "Run analysis first."; return; }
+    const maxR = Number($("netMaxReactions").value||60);
+    const excludeCurrency = $("netExcludeCurrency").checked;
+    const path = `/network/stats?q=${encodeURIComponent(state.query)}&max_reactions=${maxR}&exclude_currency_metabolites=${excludeCurrency}` + (state.analysisId?`&analysis_id=${encodeURIComponent(state.analysisId)}`:"");
+    try {
+      const stats = await getJson(path);
+      $("networkStats").textContent = JSON.stringify(stats.stats || stats, null, 2);
+      // Build local SVG from current reactions as a lightweight interactive view (no backend dependency on new endpoint)
+      renderLocalNetworkGraph();
+    } catch(e) { $("networkStats").textContent = e.message; }
+  }
+
+  function renderLocalNetworkGraph() {
+    const focus = ($("netFocus").value||"").trim();
+    const depth = Math.max(0, Number($("netDepth").value||1));
+    const excludeCurrency = $("netExcludeCurrency").checked;
+    const currency = new Set(["C00001","C00002","C00003","C00004","C00005","C00006","C00008","C00009","C00010","C00011","C00080","H2O","ATP","ADP","NAD+","NADH","NADP+","NADPH","Pi","CoA","CO2","H+"]);
+    let rxns = state.reactions.slice(0, Number($("netMaxReactions").value||60));
+    if (focus) {
+      const adj = new Map();
+      const add=(a,b)=>{ if(!adj.has(a)) adj.set(a,new Set()); adj.get(a).add(b); };
+      rxns.forEach(r=>{ (r.substrates||[]).concat(r.products||[]).forEach(m=>{ add(r.id,m.compound_id); add(m.compound_id,r.id); }); });
+      const keep = new Set([focus]); let frontier=[focus];
+      for(let d=0; d<depth; d++){ const next=[]; frontier.forEach(n=>{ (adj.get(n)||[]).forEach(nb=>{ if(!keep.has(nb)){ keep.add(nb); next.push(nb); } }); }); frontier=next; }
+      rxns = rxns.filter(r => keep.has(r.id) || (r.substrates||[]).concat(r.products||[]).some(m=>keep.has(m.compound_id)));
+    }
+    const nodes = new Map(); const edges=[];
+    rxns.forEach(r => {
+      nodes.set("r:"+r.id, {id:r.id, kind:"reaction", label:r.id, direction:r.equation_direction, name:r.name||r.id});
+      (r.substrates||[]).forEach(m=>{ if(excludeCurrency && currency.has(m.compound_id)) return; nodes.set("c:"+m.compound_id,{id:m.compound_id,kind:"metabolite",label:m.compound_id,name:m.name||m.compound_id}); edges.push({from:"c:"+m.compound_id,to:"r:"+r.id,direction:r.equation_direction,rxn:r.id}); });
+      (r.products||[]).forEach(m=>{ if(excludeCurrency && currency.has(m.compound_id)) return; nodes.set("c:"+m.compound_id,{id:m.compound_id,kind:"metabolite",label:m.compound_id,name:m.name||m.compound_id}); edges.push({from:"r:"+r.id,to:"c:"+m.compound_id,direction:r.equation_direction,rxn:r.id}); });
+    });
+    const arr=[...nodes.values()];
+    const w = Math.max(700, arr.length*28); const h=420;
+    const pos=new Map();
+    arr.forEach((n,i)=>{ const col=i%Math.ceil(Math.sqrt(arr.length||1)); const row=Math.floor(i/Math.ceil(Math.sqrt(arr.length||1))); pos.set((n.kind==="reaction"?"r:":"c:")+n.id, {x:80+col*120, y:60+row*80}); });
+    const ns="http://www.w3.org/2000/svg"; const svg=document.createElementNS(ns,"svg"); svg.setAttribute("viewBox",`0 0 ${w} ${h}`); svg.setAttribute("width","100%"); svg.setAttribute("height","420");
+    const defs=document.createElementNS(ns,"defs");
+    const marker=document.createElementNS(ns,"marker"); marker.setAttribute("id","arrow"); marker.setAttribute("viewBox","0 0 10 10"); marker.setAttribute("refX","9"); marker.setAttribute("refY","5"); marker.setAttribute("markerWidth","6"); marker.setAttribute("markerHeight","6"); marker.setAttribute("orient","auto-start-reverse");
+    const p=document.createElementNS(ns,"path"); p.setAttribute("d","M 0 0 L 10 5 L 0 10 z"); p.setAttribute("fill","#5b6573"); marker.appendChild(p); defs.appendChild(marker); svg.appendChild(defs);
+    edges.forEach(e=>{ const a=pos.get(e.from), b=pos.get(e.to); if(!a||!b) return; const l=document.createElementNS(ns,"line"); l.setAttribute("x1",a.x); l.setAttribute("y1",a.y); l.setAttribute("x2",b.x); l.setAttribute("y2",b.y); l.setAttribute("stroke","#8a98a8"); l.setAttribute("stroke-width","1.2");
+      if(e.direction==="BIDIRECTIONAL"){ l.setAttribute("marker-start","url(#arrow)"); l.setAttribute("marker-end","url(#arrow)"); }
+      else if(e.direction==="RIGHT_TO_LEFT"){ l.setAttribute("marker-start","url(#arrow)"); }
+      else if(e.direction!=="UNKNOWN"){ l.setAttribute("marker-end","url(#arrow)"); }
+      l.dataset.rxn=e.rxn; svg.appendChild(l); });
+    arr.forEach(n=>{ const k=(n.kind==="reaction"?"r:":"c:")+n.id; const p=pos.get(k); if(!p) return; const g=document.createElementNS(ns,"g"); g.style.cursor="pointer";
+      if(n.kind==="reaction"){ const r=document.createElementNS(ns,"rect"); r.setAttribute("x",p.x-34); r.setAttribute("y",p.y-14); r.setAttribute("width",68); r.setAttribute("height",28); r.setAttribute("rx",6); r.setAttribute("fill","#fff5e8"); r.setAttribute("stroke","#c47a1b"); g.appendChild(r); }
+      else { const c=document.createElementNS(ns,"circle"); c.setAttribute("cx",p.x); c.setAttribute("cy",p.y); c.setAttribute("r",18); c.setAttribute("fill","#eef4ff"); c.setAttribute("stroke","#4b78c8"); g.appendChild(c); }
+      const t=document.createElementNS(ns,"text"); t.setAttribute("x",p.x); t.setAttribute("y",p.y+4); t.setAttribute("text-anchor","middle"); t.setAttribute("font-size","10"); t.setAttribute("font-family","IBM Plex Mono, monospace"); t.textContent=n.label.length>10?n.label.slice(0,9)+"…":n.label; g.appendChild(t);
+      g.addEventListener("click", ()=>selectNetworkNode(n));
+      svg.appendChild(g);
+    });
+    $("networkGraph").replaceChildren(svg);
+  }
+
+  function selectNetworkNode(n) {
+    $("networkSelection").replaceChildren(el("div", `${n.kind}: ${n.id}`), el("div", n.name||"", "muted"), el("div", n.direction?`Direction: ${n.direction}`:"", "muted"));
+    if (n.kind==="reaction" || n.kind==="metabolite") openDetails(n.kind, n.id);
+  }
+
+  // Organism
+  async function searchOrganisms() {
+    const q = $("orgQuery").value.trim();
+    const data = await getJson("/organisms" + (q?`?q=${encodeURIComponent(q)}`:""));
+    const ul=$("orgList"); ul.replaceChildren();
+    (data.organisms||[]).forEach(o=>{ const li=el("li", `${o.organism_id} — ${o.name||""}`); li.onclick=()=>{ $("orgId").value=o.organism_id; $("fbaOrganismId").value=o.organism_id; loadOrganism(); }; ul.appendChild(li); });
+    $("orgInfo").textContent = JSON.stringify({count:(data.organisms||[]).length, limitations:data.limitations||[]}, null, 2);
+  }
+  async function buildOrganism() {
+    const id=$("orgId").value.trim(); if(!id) return;
+    $("orgInfo").textContent = "Building...";
+    try { const r=await postJson(`/organisms/${encodeURIComponent(id)}/build`, {max_pathways:2,max_reactions:80,include_uniprot:true}); $("orgInfo").textContent = JSON.stringify(r,null,2); await loadOrganism(); }
+    catch(e){ $("orgInfo").textContent = e.message; }
+  }
+  async function loadOrganism() {
+    const id=$("orgId").value.trim(); if(!id) return;
+    try {
+      const [org, quality, net] = await Promise.all([
+        getJson(`/organisms/${encodeURIComponent(id)}`),
+        getJson(`/organisms/${encodeURIComponent(id)}/quality`).catch(e=>({error:e.message})),
+        getJson(`/organisms/${encodeURIComponent(id)}/reactions?limit=200`).catch(e=>({error:e.message,reactions:[]}))
+      ]);
+      $("orgInfo").textContent = JSON.stringify({organism:org.organism, active_build:org.active_build, quality}, null, 2);
+      const body=$("orgReactionsBody"); body.replaceChildren();
+      (net.reactions||[]).forEach(r=>{ const tr=document.createElement("tr"); [r.reaction_id,r.equation||"",r.equation_direction||"",r.association_status||"",String(r.evidence_count??0)].forEach((v,i)=>{ const td=document.createElement("td"); if(i<2) td.className="mono"; td.textContent=String(v); tr.appendChild(td); }); body.appendChild(tr); });
+    } catch(e){ $("orgInfo").textContent = e.message; }
+  }
+
+  // FBA
+  function parseJsonArea(id) { const txt=$(id).value.trim(); if(!txt) return undefined; return JSON.parse(txt); }
+  function buildFbaRequest() {
+    const source = $("fbaModelSource").value;
+    const obj = {direction: $("fbaObjDir").value, terms:[{reaction_id:$("fbaObjReaction").value.trim(), coefficient:1.0}]};
+    const req = {objective: obj, fraction_of_optimum:Number($("fvaFraction").value||1), tolerance:Number($("fbaTolerance").value||1e-9), max_fva_reactions:Number($("fvaMax").value||200)};
+    if (source === "organism") {
+      req.organism_id = $("fbaOrganismId").value.trim();
+      const bid = $("fbaBuildId").value.trim(); if (bid) req.build_id = bid;
+    } else {
+      req.reactions = parseJsonArea("fbaReactionsJson") || [];
+    }
+    const bounds = parseJsonArea("fbaBoundsJson");
+    if (bounds && typeof bounds==="object") req.bounds = bounds;
+    return req;
+  }
+  function setFbaSummary(obj) { $("fbaSummary").textContent = typeof obj==="string"?obj:JSON.stringify(obj,null,2); }
+  function setFbaDiag(obj) { $("fbaDiagnostics").textContent = typeof obj==="string"?obj:JSON.stringify(obj,null,2); }
+
+  async function fbaBuildModel() {
+    try { const req=buildFbaRequest(); const r=await postJson("/fba/model", req); setFbaSummary({result_id:r.result_id, model_id:r.model?.model_id, reactions:r.model?.reactions?.length, metabolites:r.model?.metabolites?.length, limitations:r.model?.limitations}); setFbaDiag(r.model?.limitations||[]); }
+    catch(e){ setFbaSummary(e.message); }
+  }
+  async function fbaMatrix() {
+    try { const req=buildFbaRequest(); const r=await postJson("/fba/matrix", req); $("fbaMatrixOut").textContent = JSON.stringify(r.matrix, null, 2); setFbaSummary({result_id:r.result_id, shape:r.matrix?.shape, nnz:r.matrix?.nnz}); setFbaDiag(r.matrix?.limitations||[]); }
+    catch(e){ setFbaSummary(e.message); }
+  }
+  async function fbaValidate() {
+    try { const req=buildFbaRequest(); const r=await postJson("/fba/validate", req); setFbaSummary(r.validation); setFbaDiag([...(r.validation?.issues||[]), ...(r.validation?.limitations||[])]); $("fbaStatusBadge").replaceChildren(); $("fbaStatusBadge").appendChild(el("span", r.validation?.can_run_fba?"Can run FBA":"Cannot run FBA", "badge"+(r.validation?.can_run_fba?"":" warn"))); }
+    catch(e){ setFbaSummary(e.message); }
+  }
+  function renderFluxes(result) {
+    const f = ($("fluxFilter").value||"").toLowerCase(); const nonZero=$("fluxNonZero").checked;
+    const body=$("fbaFluxBody"); body.replaceChildren();
+    (result.fluxes||[]).filter(x => !f || x.reaction_id.toLowerCase().includes(f)).filter(x => !nonZero || Math.abs(x.flux)>1e-9).forEach(x => {
+      const at = [x.at_lower_bound?"LB":"", x.at_upper_bound?"UB":""].filter(Boolean).join(",");
+      const tr=document.createElement("tr");
+      const vals=[x.reaction_id, Number(x.flux).toFixed(6), x.lower_bound==null?"":String(x.lower_bound), x.upper_bound==null?"":String(x.upper_bound), at];
+      vals.forEach((v,i)=>{ const td=document.createElement("td"); if(i===0) td.className="mono"; td.textContent=v; tr.appendChild(td); });
+      body.appendChild(tr);
+    });
+  }
+  async function fbaRun() {
+    try {
+      const req=buildFbaRequest(); const r=await postJson("/fba/run", req); state.fbaResult=r.result;
+      $("fbaStatusBadge").replaceChildren(); const sb=el("span", r.result.status, "badge"+(r.result.status==="OPTIMAL"?"":" warn")); const sm=el("span", " objective="+String(r.result.objective_value), "muted"); $("fbaStatusBadge").append(sb,sm);
+      setFbaSummary({status:r.result.status, objective_value:r.result.objective_value, n_variables:r.result.n_variables, n_constraints:r.result.n_constraints, solve_time_seconds:r.result.solve_time_seconds, result_id:r.result_id});
+      setFbaDiag([...(r.result.limitations||[]), ...(r.result.excluded_reactions||[]).map(x=>`excluded ${x.reaction_id}: ${x.reason}`)]);
+      renderFluxes(r.result);
+    } catch(e){ setFbaSummary(e.message); }
+  }
+  function renderFva(result) {
+    const body=$("fvaBody"); body.replaceChildren(); const bars=$("fvaBars"); bars.replaceChildren();
+    (result.intervals||[]).forEach(iv => {
+      const range = (iv.minimum==null||iv.maximum==null) ? "" : (iv.maximum-iv.minimum).toFixed(6);
+      const flags = [iv.fixed?"fixed":"", iv.variable?"variable":"", iv.zero?"zero":"", iv.unbounded?"unbounded":""].filter(Boolean).join(", ");
+      const tr=document.createElement("tr");
+      [iv.reaction_id, iv.minimum==null?"":Number(iv.minimum).toFixed(6), iv.maximum==null?"":Number(iv.maximum).toFixed(6), range, flags].forEach((v,i)=>{ const td=document.createElement("td"); if(i===0) td.className="mono"; td.textContent=String(v); tr.appendChild(td); });
+      body.appendChild(tr);
+      if (iv.minimum!=null && iv.maximum!=null) {
+        const min=Number(iv.minimum), max=Number(iv.maximum); const lo=Math.min(min,0,-1), hi=Math.max(max,0,1); const span=hi-lo || 1;
+        const left=((min-lo)/span)*100; const width=Math.max(1,((max-min)/span)*100); const zero=((0-lo)/span)*100;
+        const row=el("div"); row.style.marginBottom=".3rem";
+        const lbl=el("div", `${iv.reaction_id} [${min.toFixed(3)}, ${max.toFixed(3)}]`, "mono"); lbl.style.fontSize=".75rem";
+        const bar=el("div", null, "bar"); const span=document.createElement("span"); span.style.left=left+"%"; span.style.width=width+"%"; const z=document.createElement("div"); z.className="zero"; z.style.left=zero+"%"; bar.append(span,z); row.append(lbl,bar); bars.appendChild(row);
+      }
+    });
+  }
+  async function fbaRunFva() {
+    try { const req=buildFbaRequest(); const r=await postJson("/fba/fva", req); state.fvaResult=r.result; setFbaSummary({status:r.status||r.result?.status, result_id:r.result_id, objective_value:r.result?.objective_value, intervals:(r.result?.intervals||[]).length}); setFbaDiag(r.result?.limitations||[]); renderFva(r.result); $("fbaStatusBadge").replaceChildren(); $("fbaStatusBadge").appendChild(el("span","FVA "+r.result.status,"badge"+(r.result.status==="OPTIMAL"?"":" warn"))); }
+    catch(e){ setFbaSummary(e.message); }
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active"); $("tab-"+btn.dataset.tab).classList.add("active");
+  }));
+  document.querySelectorAll(".subtab").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".subtab").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".subpanel").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active"); $(btn.dataset.subtab).classList.add("active");
+  }));
+
+  // Events
   $("biochemAnalyze").addEventListener("click", () => analyze($("biochemQuery").value));
-  $("biochemQuery").addEventListener("keydown", (event) => { if (event.key === "Enter") analyze($("biochemQuery").value); });
-  document.querySelectorAll(".example").forEach((button) => {
-    button.addEventListener("click", () => { $("biochemQuery").value = button.dataset.query; analyze(button.dataset.query); });
-  });
+  $("biochemQuery").addEventListener("keydown", (e)=>{ if(e.key==="Enter") analyze($("biochemQuery").value); });
+  document.querySelectorAll(".example").forEach(b => b.addEventListener("click", ()=>{ $("biochemQuery").value=b.dataset.query; analyze(b.dataset.query); }));
   $("biochemClose").addEventListener("click", () => $("biochemModal").classList.add("hidden"));
-  $("biochemModal").addEventListener("click", (event) => { if (event.target === $("biochemModal")) $("biochemModal").classList.add("hidden"); });
-  $("biochemPathways").addEventListener("click", (event) => {
-    const node = nodeFromEvent(event);
-    if (node && node.dataset.kind && node.dataset.id) openDetails(node.dataset.kind, node.dataset.id);
-  });
-  $("biochemPathways").addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    const node = nodeFromEvent(event);
-    if (node && node.dataset.kind && node.dataset.id) { event.preventDefault(); openDetails(node.dataset.kind, node.dataset.id); }
-  });
+  $("biochemModal").addEventListener("click", (e)=>{ if(e.target === $("biochemModal")) $("biochemModal").classList.add("hidden"); });
+  document.addEventListener("click", (e)=>{ const n=nodeFromEvent(e); if(n && n.dataset.kind && n.dataset.id) openDetails(n.dataset.kind, n.dataset.id); });
+  document.addEventListener("keydown", (e)=>{ if(e.key!=="Enter"&&e.key!==" ") return; const n=nodeFromEvent(e); if(n && n.dataset.kind && n.dataset.id){ e.preventDefault(); openDetails(n.dataset.kind,n.dataset.id);} });
+  $("historyFilter").addEventListener("input", renderHistory);
+  $("clearHistory").addEventListener("click", ()=>{ state.history=[]; localStorage.removeItem("biochem_history"); renderHistory(); });
+  $("reactionFilter").addEventListener("input", renderReactions);
+  $("reactionDirectionFilter").addEventListener("change", renderReactions);
+  $("metaboliteFilter").addEventListener("input", renderMetabolites);
+  $("netLoad").addEventListener("click", loadNetwork);
+  $("orgSearch").addEventListener("click", ()=>searchOrganisms().catch(e=>$("orgInfo").textContent=e.message));
+  $("orgBuild").addEventListener("click", buildOrganism);
+  $("orgLoad").addEventListener("click", loadOrganism);
+  $("fbaModelSource").addEventListener("change", ()=>{ $("fbaOrganismFields").style.display = $("fbaModelSource").value==="organism"?"flex":"none"; });
+  $("fbaBuildModel").addEventListener("click", fbaBuildModel);
+  $("fbaMatrix").addEventListener("click", fbaMatrix);
+  $("fbaValidate").addEventListener("click", fbaValidate);
+  $("fbaRun").addEventListener("click", fbaRun);
+  $("fbaRunFva").addEventListener("click", fbaRunFva);
+  $("fluxFilter").addEventListener("input", ()=>state.fbaResult && renderFluxes(state.fbaResult));
+  $("fluxNonZero").addEventListener("change", ()=>state.fbaResult && renderFluxes(state.fbaResult));
+
+  renderHistory();
   loadLabels();
 })();
 </script>

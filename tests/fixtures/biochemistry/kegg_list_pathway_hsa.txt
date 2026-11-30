@@ -1,0 +1,2 @@
+path:hsa00010	Glycolysis / Gluconeogenesis - Homo sapiens (human)
+path:hsa00020	Citrate cycle (TCA cycle) - Homo sapiens (human)

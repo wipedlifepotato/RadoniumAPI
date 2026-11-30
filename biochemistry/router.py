@@ -36,6 +36,9 @@ from .network import (
     network_stats,
     network_visualization_data,
 )
+from .fba import FBARequest, FBAService
+from .organism_network import OrganismNetworkService
+from .organism_store import OrganismStore
 from .pathways import find_pathways
 from .structures import identify
 from .visualization import render_network_svg, render_pathways
@@ -53,6 +56,9 @@ _network_cache: Dict[str, Any] = {}
 _MAX_NETWORK_CACHE = 8
 _source_cache: Dict[str, tuple[list[PathwayRecord], list[str], list[Dict[str, Any]], str]] = {}
 _MAX_SOURCE_CACHE = 8
+_organism_store = OrganismStore()
+_organism_service = OrganismNetworkService(_organism_store)
+_fba_service = FBAService(organism_store=_organism_store)
 
 _LABEL_KEYS = (
     "biochemistry.title",
@@ -762,3 +768,186 @@ def reaction_details(
         raise HTTPException(
             status_code=404, detail=f"reaction {id} not found in curated results"
         )
+
+
+# ---- Stage 3.3 organism-specific network endpoints (additive) ----
+
+
+@router.get("/organisms")
+def list_organisms(q: Optional[str] = Query(None, description="Search organism name/code")):
+    with _source_adapters() as adapters:
+        items = _organism_service.list_organisms(adapters, query=q)
+        return {
+            "organisms": items,
+            "sources": _status_payload(_statuses(adapters)),
+            "limitations": [] if items else ["organism listing unavailable"],
+        }
+
+
+@router.get("/organisms/{organism_id}")
+def get_organism(organism_id: str):
+    with _source_adapters() as adapters:
+        org = _organism_service.get_organism(organism_id, adapters)
+        if org is None:
+            raise HTTPException(status_code=404, detail="organism not found")
+        build = _organism_store.get_active_build(organism_id)
+        return {
+            "organism": org,
+            "active_build": build,
+            "sources": _status_payload(_statuses(adapters)),
+        }
+
+
+@router.post("/organisms/{organism_id}/build")
+def build_organism_network(
+    organism_id: str,
+    max_pathways: int = Query(30, ge=1, le=200),
+    max_genes_per_pathway: int = Query(200, ge=1, le=1000),
+    max_reactions: int = Query(1000, ge=1, le=5000),
+):
+    with _source_adapters() as adapters:
+        try:
+            build = _organism_service.build(
+                organism_id,
+                adapters,
+                max_pathways=max_pathways,
+                max_genes_per_pathway=max_genes_per_pathway,
+                max_reactions=max_reactions,
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail=f"organism build failed: {exc}") from exc
+        return {"organism_id": organism_id, "build": build, "sources": _status_payload(_statuses(adapters))}
+
+
+@router.get("/organisms/{organism_id}/network")
+def organism_network(
+    organism_id: str,
+    evidence_level: Optional[str] = Query(None),
+    source: Optional[str] = Query(None),
+    direction: Optional[str] = Query(None),
+    balance_status: Optional[str] = Query(None),
+    enzyme_annotation: Optional[str] = Query(None),
+    limit: int = Query(500, ge=1, le=5000),
+):
+    with _source_adapters() as adapters:
+        payload = _organism_service.get_network(
+            organism_id,
+            adapters,
+            evidence_status=evidence_level,
+            source=source,
+            direction=direction,
+            balance_status=balance_status,
+            enzyme=enzyme_annotation,
+            limit=limit,
+        )
+        payload["sources"] = _status_payload(_statuses(adapters))
+        payload["incomplete"] = bool(payload.get("limitations"))
+        return payload
+
+
+@router.get("/organisms/{organism_id}/reactions")
+def organism_reactions(
+    organism_id: str,
+    evidence_level: Optional[str] = Query(None),
+    source: Optional[str] = Query(None),
+    direction: Optional[str] = Query(None),
+    balance_status: Optional[str] = Query(None),
+    enzyme_annotation: Optional[str] = Query(None),
+    limit: int = Query(500, ge=1, le=5000),
+):
+    return organism_network(
+        organism_id,
+        evidence_level=evidence_level,
+        source=source,
+        direction=direction,
+        balance_status=balance_status,
+        enzyme_annotation=enzyme_annotation,
+        limit=limit,
+    )
+
+
+@router.get("/organisms/{organism_id}/quality")
+def organism_quality(organism_id: str):
+    payload = _organism_service.quality(organism_id)
+    with _source_adapters() as adapters:
+        payload["sources"] = _status_payload(_statuses(adapters))
+    payload["incomplete"] = bool(payload.get("limitations"))
+    return payload
+
+
+@router.get("/organisms/{organism_id}/export")
+def organism_export(organism_id: str):
+    payload = _organism_service.export(organism_id)
+    with _source_adapters() as adapters:
+        payload["sources"] = _status_payload(_statuses(adapters))
+    payload["incomplete"] = bool(payload.get("limitations"))
+    return payload
+
+
+# ---- Stage 4.0 FBA endpoints (additive, explicit user action only) ----
+
+
+@router.post("/fba/model")
+def fba_model(request: Dict[str, Any]):
+    try:
+        req = FBARequest.model_validate(request)
+        model = _fba_service.build_model(req)
+        payload = {"model": model.model_dump(mode="json"), "incomplete": bool(model.limitations)}
+        payload["result_id"] = _fba_service._store_result("model", req, payload)
+        return payload
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/fba/matrix")
+def fba_matrix(request: Dict[str, Any]):
+    try:
+        req = FBARequest.model_validate(request)
+        payload = _fba_service.matrix(req)
+        payload["incomplete"] = bool(payload.get("model", {}).get("limitations"))
+        return payload
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/fba/validate")
+def fba_validate(request: Dict[str, Any]):
+    try:
+        req = FBARequest.model_validate(request)
+        result = _fba_service.validate(req)
+        result_id = next((l.split(":",1)[1] for l in result.limitations if l.startswith("result_id:")), None)
+        return {"validation": result.model_dump(mode="json"), "result_id": result_id, "incomplete": bool(result.limitations)}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/fba/run")
+def fba_run(request: Dict[str, Any]):
+    try:
+        req = FBARequest.model_validate(request)
+        result = _fba_service.run(req)
+        result_id = next((l.split(":",1)[1] for l in result.limitations if l.startswith("result_id:")), None)
+        return {"result": result.model_dump(mode="json"), "result_id": result_id, "incomplete": result.status.value != "OPTIMAL" or bool(result.limitations)}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/fba/fva")
+def fba_fva(request: Dict[str, Any]):
+    try:
+        req = FBARequest.model_validate(request)
+        result = _fba_service.fva(req)
+        result_id = next((l.split(":",1)[1] for l in result.limitations if l.startswith("result_id:")), None)
+        return {"result": result.model_dump(mode="json"), "result_id": result_id, "incomplete": result.status.value != "OPTIMAL" or bool(result.limitations)}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/fba/results/{result_id}")
+def fba_result_get(result_id: str):
+    payload = _fba_service.get_result(result_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="FBA result not found")
+    return payload

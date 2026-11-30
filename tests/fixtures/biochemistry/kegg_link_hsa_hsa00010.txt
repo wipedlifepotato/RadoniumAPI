@@ -1,0 +1,2 @@
+path:hsa00010	hsa:3098
+path:hsa00010	hsa:2645

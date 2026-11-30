@@ -1,0 +1,3 @@
+T00001	hsa	Homo sapiens (human)	Eukaryotes;Animals;Vertebrates;Mammals
+T00005	sce	Saccharomyces cerevisiae (budding yeast)	Eukaryotes;Fungi;Ascomycetes;Saccharomycetes
+T00007	eco	Escherichia coli K-12 MG1655	Prokaryotes;Bacteria;Gammaproteobacteria;Enterobacterales

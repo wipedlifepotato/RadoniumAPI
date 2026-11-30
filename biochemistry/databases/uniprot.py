@@ -193,32 +193,53 @@ class UniProtAdapter(SourceAdapter):
             cache,
         )
 
-    def search_by_ec(self, ec_number: str, limit: int = 3) -> List[Dict[str, Any]]:
+    def search_by_ec(
+        self,
+        ec_number: str,
+        limit: int = 3,
+        *,
+        taxonomy_id: Optional[int] = None,
+        organism_id: Optional[str] = None,
+        reviewed_only: bool = True,
+    ) -> List[Dict[str, Any]]:
+        query_parts = [f"ec:{ec_number}"]
+        if reviewed_only:
+            query_parts.append("reviewed:true")
+        if taxonomy_id is not None:
+            query_parts.append(f"organism_id:{int(taxonomy_id)}")
+        elif organism_id:
+            # organism_id can be passed as taxon id string in Stage 3.3.
+            query_parts.append(f"organism_id:{organism_id}")
         cache = self.get_json(
             "/uniprotkb/search",
             {
-                "query": f"ec:{ec_number} AND reviewed:true",
-                "fields": "accession,id,protein_name,organism_name",
+                "query": " AND ".join(query_parts),
+                "fields": "accession,id,protein_name,organism_name,organism_id,reviewed,ec",
                 "format": "json",
-                "size": min(max(limit, 1), 10),
+                "size": min(max(limit, 1), 25),
             },
         )
         hits = []
         for entry in cache.data.get("results", []):
             accession = entry.get("primaryAccession", "")
+            organism = entry.get("organism", {}) or {}
             hits.append(
                 self._meta(
                     {
                         "accession": accession,
                         "name": entry.get("uniProtkbId", accession),
-                        "organism": entry.get("organism", {}).get("scientificName", ""),
+                        "organism": organism.get("scientificName", ""),
+                        "taxonomy_id": organism.get("taxonId"),
+                        "reviewed": "reviewed" in str(entry.get("entryType", "")).lower(),
                         "url": f"https://www.uniprot.org/uniprotkb/{accession}/entry",
                         "provenance": self._provenance(
                             accession,
                             "search:ec",
-                            f"EC {ec_number} -> {accession}",
+                            f"EC {ec_number} -> {accession} ({organism.get('scientificName', '')})",
                             cache,
-                            limitations=["EC search hit, not pathway evidence"],
+                            limitations=[
+                                "EC search hit is protein evidence; reaction identity and organism presence require explicit mapping"
+                            ],
                         ),
                     },
                     cache,

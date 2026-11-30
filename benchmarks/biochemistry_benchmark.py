@@ -43,6 +43,8 @@ from biochemistry.models import (
     SourceName,
 )
 from biochemistry.network import DirectionMode
+from biochemistry.organism_network import OrganismNetworkService
+from biochemistry.organism_store import OrganismStore
 from biochemistry.router import _store_analysis, analysis_snapshot
 from biochemistry.structures import identify
 
@@ -349,6 +351,37 @@ def main() -> None:
                 80,
                 True,
             ),
+        )
+
+        # Stage 3.3 organism build/export benchmark (offline fixtures)
+        organism_store = OrganismStore()
+        organism_store.ensure_schema()
+        organism_service = OrganismNetworkService(organism_store)
+        organism_service.store.upsert_organism({
+            "organism_id": "hsa",
+            "scientific_name": "Homo sapiens (human)",
+            "taxonomy_id": 9606,
+            "kegg_organism_code": "hsa",
+            "source": "KEGG",
+            "url": "https://www.kegg.jp/entry/gn:T01001",
+            "provenance": [],
+            "limitations": [],
+        })
+        measured(
+            "organism build hsa (fixtures)",
+            lambda: organism_service.build("hsa", adapters, max_pathways=2, max_genes_per_pathway=10, max_reactions=20),
+        )
+        measured(
+            "organism rebuild hsa no-dup (fixtures)",
+            lambda: organism_service.build("hsa", adapters, max_pathways=2, max_genes_per_pathway=10, max_reactions=20),
+        )
+        measured(
+            "organism network filtered query",
+            lambda: organism_store.get_reactions("hsa", evidence_status="DIRECT_ORGANISM_ANNOTATION", limit=200),
+        )
+        measured(
+            "organism export cobra-ready",
+            lambda: organism_service.export("hsa"),
         )
         router_module.set_adapters(None)
 

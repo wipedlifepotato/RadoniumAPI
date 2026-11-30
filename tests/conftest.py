@@ -66,6 +66,13 @@ def biochem_offline_sources(monkeypatch):
         "/get/rn:R09085": "kegg_reaction_R09085.txt",
         "/get/rn:R00307": "kegg_reaction_R00307.txt",
         "/get/cpd:C22502": "kegg_compound_C22502.txt",
+        "/list/organism": "kegg_list_organism.txt",
+        "/list/pathway/hsa": "kegg_list_pathway_hsa.txt",
+        "/link/hsa/hsa00010": "kegg_link_hsa_hsa00010.txt",
+        "/link/reaction/hsa:3098": "kegg_link_reaction_hsa3098.txt",
+        "/link/enzyme/hsa:3098": "kegg_link_enzyme_hsa3098.txt",
+        "/link/reaction/hsa:2645": "kegg_link_reaction_hsa2645.txt",
+        "/link/enzyme/hsa:2645": "kegg_link_enzyme_hsa2645.txt",
     }
     for path, filename in kegg_files.items():
         responses[("KEGG", path)] = text(filename)

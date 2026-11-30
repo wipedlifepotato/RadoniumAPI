@@ -113,6 +113,9 @@ class Route(BaseModel):
     coefficient_delta: Dict[str, str] = Field(default_factory=dict)
     provenance: List[Provenance] = Field(default_factory=list)
     limitations: List[str] = Field(default_factory=list)
+    # Stage 3.3 additive: segments relative to baseline alternative-route search.
+    shared_reaction_segments: List[List[str]] = Field(default_factory=list)
+    unique_reaction_segments: List[List[str]] = Field(default_factory=list)
 
 
 class RouteSearchResult(BaseModel):
@@ -122,6 +125,7 @@ class RouteSearchResult(BaseModel):
     limitations: List[str] = Field(default_factory=list)
     parameters: Dict[str, Any] = Field(default_factory=dict)
     truncated: bool = False
+    baseline_reactions: List[str] = Field(default_factory=list)
 
 
 class NetworkComponent(BaseModel):
@@ -728,6 +732,7 @@ def _search_routes(
             "no bounded route found under the selected direction mode; "
             "this is not proof that no biochemical path exists"
         )
+    parameters = {**parameters, "expansions": expansions}
     return RouteSearchResult(
         routes=routes,
         node_ids=node_ids,
@@ -787,6 +792,26 @@ def find_shortest_routes(
     )
 
 
+def _reaction_segments(reactions: Sequence[str], baseline: Sequence[str]) -> Tuple[List[List[str]], List[List[str]]]:
+    baseline_set = set(baseline)
+    shared: List[List[str]] = []
+    unique: List[List[str]] = []
+    current: List[str] = []
+    current_shared: Optional[bool] = None
+    for rxn in reactions:
+        is_shared = rxn in baseline_set
+        if current_shared is None or is_shared != current_shared:
+            if current:
+                (shared if current_shared else unique).append(current)
+            current = [rxn]
+            current_shared = is_shared
+        else:
+            current.append(rxn)
+    if current:
+        (shared if current_shared else unique).append(current)
+    return shared, unique
+
+
 def find_alternative_routes(
     network: MetabolicNetwork,
     source: str,
@@ -797,34 +822,187 @@ def find_alternative_routes(
     baseline_reactions: Optional[Iterable[str]] = None,
     max_expansions: Optional[int] = None,
 ) -> RouteSearchResult:
-    """Routes excluding the baseline reaction set (shortest route by default)."""
+    """Bounded k-shortest loopless-style alternative routes.
 
+    Alternatives may share reactions with the baseline, but a reaction cannot
+    repeat within one route. Results are deduplicated by reaction sequence and
+    annotated with shared/unique reaction segments relative to baseline.
+    """
+
+    expansion_limit = _MAX_EXPANSIONS if max_expansions is None else max(1, max_expansions)
     if baseline_reactions is None:
-        baseline = find_shortest_routes(
+        baseline_result = find_shortest_routes(
             network,
             source,
             target,
             max_length=max_length,
             max_routes=1,
             exclude_currency=exclude_currency,
-            max_expansions=max_expansions,
+            max_expansions=expansion_limit,
         )
-        excluded = set(baseline.routes[0].reactions) if baseline.routes else set()
+        baseline_routes = baseline_result.routes
+        baseline = list(baseline_routes[0].reactions) if baseline_routes else []
+        truncated = baseline_result.truncated
     else:
-        excluded = set(baseline_reactions)
-    result = find_routes(
-        network,
-        source,
-        target,
-        max_length=max_length,
-        max_routes=max_routes,
-        exclude_currency=exclude_currency,
-        excluded_reactions=excluded,
-        max_expansions=max_expansions,
+        baseline = list(baseline_reactions)
+        baseline_routes = []
+        truncated = False
+
+    params = {
+        "source": source,
+        "target": target,
+        "max_length": max_length,
+        "max_routes": max_routes,
+        "exclude_currency": exclude_currency,
+        "direction_mode": network.mode.value,
+        "baseline_reactions": list(baseline),
+        "max_expansions": expansion_limit,
+        "method": "bounded k-shortest loopless",
+        "excluded_reactions": [],  # compatibility: alternatives may share baseline reactions
+    }
+    if not baseline:
+        result = RouteSearchResult(
+            routes=[],
+            node_ids=[],
+            provenance=[],
+            limitations=[
+                "no baseline route available for alternative search",
+                *network.limitations,
+            ],
+            parameters=params,
+            truncated=truncated,
+            baseline_reactions=[],
+        )
+        return result
+
+    accepted: List[Route] = []
+    accepted_keys: Set[Tuple[str, ...]] = set()
+
+    def add_route(route: Route) -> bool:
+        key = tuple(route.reactions)
+        if not key or key in accepted_keys:
+            return False
+        shared, unique = _reaction_segments(route.reactions, baseline)
+        route.shared_reaction_segments = shared
+        route.unique_reaction_segments = unique
+        accepted.append(route)
+        accepted_keys.add(key)
+        return True
+
+    # include baseline as first route for context/dedup; final result can include
+    # alternatives sharing reactions. Keep baseline first when present.
+    if baseline_routes:
+        add_route(baseline_routes[0])
+
+    candidates: List[Tuple[Tuple[int, int, Tuple[str, ...]], Route]] = []
+    candidate_keys: Set[Tuple[str, ...]] = set()
+    expansions_used = 0
+
+    def search_with_exclusions(excluded: Set[str]) -> RouteSearchResult:
+        nonlocal expansions_used
+        remaining = max(1, expansion_limit - expansions_used)
+        res = find_routes(
+            network,
+            source,
+            target,
+            max_length=max_length,
+            max_routes=max(1, max_routes),
+            exclude_currency=exclude_currency,
+            excluded_reactions=excluded,
+            max_expansions=remaining,
+        )
+        used = int(res.parameters.get("expansions", remaining))
+        expansions_used += min(used, remaining)
+        return res
+
+    # Seed candidates by deviating from baseline.
+    for spur_idx in range(len(baseline)):
+        excluded = {baseline[spur_idx]}
+        res = search_with_exclusions(excluded)
+        truncated = truncated or res.truncated
+        for route in res.routes:
+            key = tuple(route.reactions)
+            if key in accepted_keys or key in candidate_keys:
+                continue
+            candidates.append(((len(route.reactions), len(candidates), key), route))
+            candidate_keys.add(key)
+        if expansions_used >= expansion_limit:
+            truncated = True
+            break
+
+    # Yen-like expansion: pop shortest candidate, accept, generate deviations from it.
+    candidates.sort(key=lambda item: item[0])
+    while candidates and len(accepted) < max_routes and expansions_used < expansion_limit:
+        _, route = candidates.pop(0)
+        if tuple(route.reactions) in accepted_keys:
+            continue
+        add_route(route)
+        if len(accepted) >= max_routes:
+            break
+        # Spur from accepted route
+        for spur_idx in range(len(route.reactions)):
+            root_reactions = set(route.reactions[:spur_idx])
+            excluded = set(root_reactions)
+            # remove edges that would recreate same root prefix among accepted paths
+            for acc in accepted:
+                if tuple(acc.reactions[:spur_idx]) == tuple(route.reactions[:spur_idx]) and spur_idx < len(acc.reactions):
+                    excluded.add(acc.reactions[spur_idx])
+            if spur_idx < len(route.reactions):
+                excluded.add(route.reactions[spur_idx])
+            res = search_with_exclusions(excluded)
+            truncated = truncated or res.truncated
+            for cand in res.routes:
+                key = tuple(cand.reactions)
+                if key in accepted_keys or key in candidate_keys:
+                    continue
+                # ensure candidate shares root prefix in reaction sequence where possible
+                candidates.append(((len(cand.reactions), len(candidates), key), cand))
+                candidate_keys.add(key)
+            if expansions_used >= expansion_limit:
+                truncated = True
+                break
+        candidates.sort(key=lambda item: item[0])
+
+    # If we still have room and only baseline exists, try a broad search and annotate.
+    if len(accepted) < max_routes and expansions_used < expansion_limit:
+        res = search_with_exclusions(set())
+        truncated = truncated or res.truncated
+        for cand in sorted(res.routes, key=lambda r: (len(r.reactions), r.reactions)):
+            if len(accepted) >= max_routes:
+                break
+            add_route(cand)
+
+    # do not force baseline inclusion if caller passed explicit baseline reactions and it's absent
+    final_routes = accepted[:max_routes]
+    node_ids: List[str] = []
+    provenance: List[Provenance] = []
+    for r in final_routes:
+        for m in r.metabolites:
+            nid = f"m:{m}"
+            if nid not in node_ids:
+                node_ids.append(nid)
+        for rxn in r.reactions:
+            nid = f"r:{rxn}"
+            if nid not in node_ids:
+                node_ids.append(nid)
+        for p in r.provenance:
+            if p not in provenance:
+                provenance.append(p)
+    limitations = list(network.limitations)
+    if truncated or expansions_used >= expansion_limit:
+        truncated = True
+        limitations.append(
+            f"alternative route search stopped after {expansion_limit} expansions; results are incomplete"
+        )
+    return RouteSearchResult(
+        routes=final_routes,
+        node_ids=node_ids,
+        provenance=provenance,
+        limitations=list(dict.fromkeys(limitations)),
+        parameters=params,
+        truncated=truncated,
+        baseline_reactions=baseline,
     )
-    result.parameters["method"] = "baseline reaction exclusion"
-    result.parameters["excluded_reactions"] = sorted(excluded)
-    return result
 
 
 def connected_components(
