@@ -74,7 +74,7 @@
 <div class="page">
   <nav class="row" style="justify-content:space-between; margin-bottom:1rem;">
     <a href="/" style="text-decoration:none; font-weight:600;">← Radonium</a>
-    <span class="muted">Biochemistry workspace / FBA-FVA core (Stage 4.0)</span>
+
   </nav>
 
   <section class="panel">
@@ -724,10 +724,11 @@
       body.appendChild(tr);
       if (iv.minimum!=null && iv.maximum!=null) {
         const min=Number(iv.minimum), max=Number(iv.maximum); const lo=Math.min(min,0,-1), hi=Math.max(max,0,1); const span=hi-lo || 1;
-        const left=((min-lo)/span)*100; const width=Math.max(1,((max-min)/span)*100); const zero=((0-lo)/span)*100;
+        const rangeSpan = hi - lo || 1;
+        const left=((min-lo)/rangeSpan)*100; const widthPct=Math.max(1,((max-min)/rangeSpan)*100); const zeroPos=((0-lo)/rangeSpan)*100;
         const row=el("div"); row.style.marginBottom=".3rem";
         const lbl=el("div", `${iv.reaction_id} [${min.toFixed(3)}, ${max.toFixed(3)}]`, "mono"); lbl.style.fontSize=".75rem";
-        const bar=el("div", null, "bar"); const span=document.createElement("span"); span.style.left=left+"%"; span.style.width=width+"%"; const z=document.createElement("div"); z.className="zero"; z.style.left=zero+"%"; bar.append(span,z); row.append(lbl,bar); bars.appendChild(row);
+        const bar=el("div", null, "bar"); const fill=document.createElement("span"); fill.style.left=left+"%"; fill.style.width=widthPct+"%"; const z=document.createElement("div"); z.className="zero"; z.style.left=zeroPos+"%"; bar.append(fill,z); row.append(lbl,bar); bars.appendChild(row);
       }
     });
   }
