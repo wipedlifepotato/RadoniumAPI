@@ -12,6 +12,8 @@ import math
 import html as html_lib
 import urllib.parse
 import urllib.request
+import logging
+import re
 
 from database import get_db, CachedName
 from Molecule import Molecule
@@ -34,6 +36,7 @@ from rdkit.Chem import rdMolTransforms, rdMolAlign
 router = APIRouter(prefix="/rdkit/api", tags=["RDKit Enhanced API"])
 
 PROXY_ADDRESS = "127.0.0.1:9050"
+logger = logging.getLogger(__name__)
 
 
 def _stereo_max_isomers() -> int:
@@ -1910,23 +1913,24 @@ def mass_spectrometry(
 
         mol = m.m
         exact_mass = Descriptors.ExactMolWt(mol)
-        formula_str = rdMolDescriptors.CalcMolFormula(mol)
+        # Keep explicitly assigned isotopes.  PyOpenMS uses ``(13)C``-style
+        # isotope tokens, while RDKit emits ``[13C]`` in this mode.
+        formula_str = _pyopenms_formula(mol)
 
         import pyopenms as oms
 
-        # Создаем формулу напрямую из корректной строки RDKit
         formula = oms.EmpiricalFormula(formula_str)
-
-        # Генератор изотопных паттернов (4 пика)
-        generator = oms.CoarseIsotopePatternGenerator(4)
-        isotope_distribution = formula.getIsotopeDistribution(generator)
+        isotope_distribution = _complete_isotope_distribution(formula)
 
         # Извлекаем пики (переводим интенсивность в проценты для наглядности)
         peaks = []
         for peak in isotope_distribution.getContainer():
+            intensity_percent = round(peak.getIntensity() * 100, 4)
+            if intensity_percent <= 0:
+                continue
             peaks.append({
                 "m_z": round(peak.getMZ(), 4),
-                "intensity_percent": round(peak.getIntensity() * 100, 4)
+                "intensity_percent": intensity_percent
             })
 
         return {
@@ -1935,8 +1939,68 @@ def mass_spectrometry(
             "molecular_formula": formula_str,
             "isotope_pattern": peaks,
         }
-    except Exception as e:
+    except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except (ImportError, ModuleNotFoundError):
+        logger.exception("PyOpenMS is unavailable for MS1 request")
+        raise HTTPException(status_code=500, detail="MS1 engine is unavailable")
+    except RuntimeError as e:
+        # Unsupported formula/charge/isotope input is a client-level request
+        # error.  Do not expose PyOpenMS internals in the public response.
+        logger.info("Unsupported MS1 input: %s", e)
+        raise HTTPException(status_code=400, detail="Unsupported molecular formula or charge")
+    except Exception:
+        logger.exception("Unexpected MS1 calculation failure")
+        raise HTTPException(status_code=500, detail="MS1 calculation failed")
+
+
+_ISOTOPE_TOKEN_RE = re.compile(r"\[(\d+)([A-Z][a-z]?)\]")
+
+
+def _pyopenms_formula(mol):
+    """Return an RDKit formula in the syntax accepted by PyOpenMS.
+
+    ``separateIsotopes=True`` is essential: the default RDKit formula hides
+    isotope labels, which would make exact mass and the isotope pattern refer
+    to different molecules.
+    """
+    rdkit_formula = rdMolDescriptors.CalcMolFormula(
+        mol, separateIsotopes=True, abbreviateHIsotopes=False
+    )
+    return _ISOTOPE_TOKEN_RE.sub(r"(\1)\2", rdkit_formula)
+
+
+def _complete_isotope_distribution(formula, *, tolerance=1e-10, max_slots=512):
+    """Generate a converged natural isotope distribution with PyOpenMS.
+
+    PyOpenMS normalizes each generated distribution.  Therefore a fixed small
+    limit can hide a substantial tail (for example Br2 M+4).  Increase the
+    available isotope slots until the already visible intensities converge and
+    the newly added tail is negligible.  ``max_slots`` is only a safety guard,
+    not the scientific stopping criterion.
+    """
+    import pyopenms as oms
+
+    slots = 4
+    previous = None
+    while slots <= max_slots:
+        distribution = formula.getIsotopeDistribution(
+            oms.CoarseIsotopePatternGenerator(slots)
+        )
+        current = [peak.getIntensity() for peak in distribution.getContainer()]
+        if previous is not None:
+            common = min(len(previous), len(current))
+            max_change = max(
+                (abs(previous[i] - current[i]) for i in range(common)),
+                default=0.0,
+            )
+            new_tail = max(current[common:], default=0.0)
+            if max_change <= tolerance and new_tail <= tolerance:
+                return distribution
+        previous = current
+        slots *= 2
+
+    raise RuntimeError("isotope distribution did not converge")
 
 def _calculate_isotope_pattern(atom_counts, exact_mass):
     """Calculate the isotope distribution with pyOpenMS."""

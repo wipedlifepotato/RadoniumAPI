@@ -304,4 +304,159 @@ $ git diff --stat
 - Независимая валидация: **MISSING / BLOCKED** (нет тестов, NIST юридически закрыт, MassBank/GNPS пригодны, но требуют фильтрации лицензий и загрузки).
 - Общий статус Stage MS-REAL Phase 0: **C — AUDIT COMPLETE, IMPLEMENTATION NOT STARTED**. Текущий MS-модуль не является научно корректным MS-инструментом; он реализует только нейтральное изотопное распределение и содержит перечисленные ошибки.
 
-Phase 0 завершён. Реализация не начиналась, Phase 1 не запускалась. Останавливаюсь.
+Phase 0 завершён. Реализация не начиналась, Phase 1 не запускалась.
+
+---
+
+# Stage MS-REAL Phase 1 — MS1 Scientific Corrections
+
+Дата: 2026-12-01
+Baseline: `e68acf1` (`origin/bigpickle`), ветка `audit/ms`.
+PyOpenMS: установленная версия `3.5.0`; `reqs.txt`, `Dockerfile` и зависимости не менялись.
+
+Phase 1 ограничена исправлением MS1. Phase 2 (independent characterization benchmark), MS1 file processing и MS/MS не запускались.
+
+## 1. Повторная проверка Phase 0
+
+Исходный код подтвердил все ключевые наблюдения Phase 0:
+
+- endpoint использовал `CoarseIsotopePatternGenerator(4)`;
+- `CalcMolFormula` без `separateIsotopes=True` скрывал isotope labels;
+- `m_z` не имел adduct/charge параметров;
+- отрицательные заряды приводили к `RuntimeError`;
+- общий `except Exception` возвращал все сбои как HTTP 400;
+- `_calculate_isotope_pattern*` не имели вызывающих мест.
+
+Дополнительная проверка PyOpenMS 3.5.0 установила, что он принимает изотопные формулы в синтаксисе `(13)C`, `(2)H`, `(15)N`, `(18)O`, `(37)Cl`, `(81)Br`. RDKit может выдать соответствующую информацию через `CalcMolFormula(..., separateIsotopes=True)`. Это позволило исправить потерю isotope labels без самописного расчёта масс.
+
+## 2. Исправления Phase 1
+
+В рамках лимита Phase 1 исправлены три группы наиболее критичных ошибок:
+
+### 2.1. Полная isotope envelope через PyOpenMS
+
+Основным движком остался PyOpenMS. Добавлен `_complete_isotope_distribution`, который увеличивает число слотов генератора `4 → 8 → 16 ...` и проверяет сходимость уже видимых интенсивностей и нового хвоста. Фиксированный лимит 4 больше не используется как конечный результат.
+
+Пики с интенсивностью, округляющейся в публичном ответе до `0.0000`, исключаются. Это сохраняет существующее поле и формат ответа, но не выдаёт нулевые позиции как реальные сигналы.
+
+Проверенные результаты:
+
+| Соединение | Проверенный результат |
+|---|---|
+| `Br2` | M 25.6948%, M+2 49.9905%, M+4 24.3148% |
+| `CHBr3` | присутствуют M+4 = 253.7763 и M+6 = 255.7830 |
+| `CCl4` | присутствуют M+4 = 155.8888 и M+6 = 157.8955 |
+
+### 2.2. Сохранение isotope labels
+
+Формула строится через:
+
+```python
+rdMolDescriptors.CalcMolFormula(
+    mol, separateIsotopes=True, abbreviateHIsotopes=False
+)
+```
+
+Затем RDKit-токены `[13C]`, `[2H]` и другие преобразуются в синтаксис PyOpenMS `(13)C`, `(2)H`. Поэтому `exact_mass` и isotope pattern относятся к одному isotopologue:
+
+| Вход | Formula перед PyOpenMS | Первый пик |
+|---|---|---:|
+| `[13CH4]` | `(13)CH4` | 17.0347 |
+| `[2H]O[2H]` | `(2)H2O` | 20.0231 |
+| `[15NH3]` | `H3(15)N` | 18.0236 |
+
+Естественное распределение остаётся естественным для незаданных атомов. Явно заданная метка не заменяется природной смесью.
+
+### 2.3. Предсказуемые ошибки
+
+Общий механизм обработки ошибок приложения не менялся. В endpoint добавлена локальная классификация:
+
+- `ValueError` от невалидного пользовательского входа → HTTP 400 с существующим сообщением invalid SMILES;
+- `RuntimeError` PyOpenMS для неподдерживаемой формулы/заряда → HTTP 400 с безопасным сообщением `Unsupported molecular formula or charge`;
+- отсутствие PyOpenMS → HTTP 500 `MS1 engine is unavailable`;
+- неожиданный внутренний сбой → логирование через модульный logger и HTTP 500 `MS1 calculation failed`.
+
+Сырые тексты внутренних исключений не возвращаются клиенту. Поведение проверено для невалидного SMILES и отрицательно заряженного ацетата.
+
+## 3. Что намеренно не изменено
+
+Изменение этих функций потребовало бы согласованного изменения публичного контракта, поэтому они зафиксированы как нерешённые:
+
+- `m_z` не переименован и не получил новую семантику молекулярного иона;
+- endpoint не получил параметры `adduct`, `charge`, `ionization_mode`;
+- neutral mass, ionic mass и m/z для `[M+H]+`, `[M-H]-`, `[M+Na]+`, `[M+K]+`, `[M+NH4]+`, multiply charged ions не разделены в JSON;
+- соли и многокомпонентные структуры не получили химически обоснованную политику выбора иона;
+- старый мёртвый fallback не удалён в этой фазе.
+
+Фактически PyOpenMS всё ещё получает заряд из строки формулы, когда он поддерживается, но публичный `exact_mass` и поле `m_z` не были молча переопределены. Это оставляет adduct/ionic m/z блокером следующего согласования.
+
+## 4. Regression tests
+
+Добавлен файл `tests/API/ms/test_ms_api.py` с пятью offline-тестами:
+
+1. Br₂, CHBr₃, CCl₄ — отсутствие усечения halogen envelope;
+2. `[13C]`, `[2H]`, `[15N]` — сохранение isotope labels;
+3. отсутствие нулевых пиков;
+4. invalid SMILES → HTTP 400;
+5. unsupported negative charge → безопасный HTTP 400.
+
+Эти тесты воспроизводят конкретные ошибки baseline Phase 0. Численные значения сверены с PyOpenMS 3.5.0 и официальной документацией OpenMS API: <https://www.openms.de/doxygen/release/3.5.0/html/> (дата обращения 2026-12-01). Они являются regression/characterization tests текущего движка; независимым экспериментальным benchmark не являются. Такой benchmark отложен в Phase 2 и в этой задаче не выполнялся.
+
+## 5. Результаты тестирования
+
+MS regression tests:
+
+```text
+5 passed, 2 warnings
+```
+
+NMR и stereochemistry regression suites:
+
+```text
+64 passed, 2 warnings
+```
+
+Полный pytest:
+
+```text
+357 passed, 10 skipped, 2 warnings in 15.22s
+```
+
+Warnings — существующие deprecation warnings `anyio` и SQLAlchemy; MS-коду не относятся.
+
+## 6. Изменённые файлы и diff
+
+Изменены/добавлены только два файла Phase 1:
+
+- `rdkit_router.py` — исправленная генерация PyOpenMS envelope, isotope formula conversion, безопасная обработка ошибок;
+- `tests/API/ms/test_ms_api.py` — regression tests.
+
+Отчёт дополнен этим разделом в `tests/API/ms/MS_PREDICTOR_RESEARCH.md`.
+
+Текущий `git diff --stat` и статус:
+
+```text
+$ git status --short
+ M cache.db
+ M rdkit_router.py
+?? tests/API/ms/
+?? tests/API/nmr/NMR_PREDICTOR_RESEARCH.md
+
+$ git diff --stat
+ cache.db        | Bin 14610432 -> 14610432 bytes
+ rdkit_router.py | ...
+```
+
+`cache.db` и незакоммиченный NMR-отчёт существовали до Phase 1 и не изменялись в этой фазе. Коммитов и push не выполнялось.
+
+## 7. Статус Phase 1
+
+- Повторная проверка baseline: **VERIFIED**.
+- Halogen envelope и удаление нулевых пиков: **VERIFIED** regression-тестами на PyOpenMS 3.5.0; независимый benchmark не выполнен.
+- Isotope labels: **VERIFIED** для проверенных RDKit/PyOpenMS форматов `[13C]`, `[2H]`, `[15N]`.
+- Error classification: **PARTIALLY VERIFIED** для проверенных invalid SMILES и unsupported negative charge; инфраструктурные сбои полностью не моделировались.
+- Neutral/ionic mass, adducts, m/z и соли: **BLOCKED** до согласования публичного контракта.
+- Независимая научная валидация: **BLOCKED** в Phase 1; планируется отдельной Phase 2.
+- Общий статус Phase 1: **PARTIALLY VERIFIED**.
+
+Phase 1 завершена в разрешённых границах. Phase 2 и последующие фазы не начинались. Реализация не коммитилась и не отправлялась в remote.
