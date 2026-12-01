@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
+from rdkit import Chem
 
+import rdkit_router
 from app import app
 from rdkit_router import enumerate_stereoisomers
 
@@ -90,6 +92,7 @@ def test_spec_formula_marks_two_power_n_as_upper_bound(client):
     assert body["max_theoretical_stereoisomers"] == 4
     assert "upper bound" in body["formula"]
     assert "3 unique" in body["formula"]
+    assert "cap reached" not in body["formula"]
 
 
 def test_spec_lactic_assigned_input_formula_reports_single_enumerated_isomer(client):
@@ -140,3 +143,99 @@ def test_spec_docstring_does_not_claim_two_power_n_is_the_count():
     assert "known compound" in doc.lower()
     assert "CC(O)C(=O)O" in doc  # reproducible example
     assert "The number of stereoisomers is 2^N" not in doc
+
+
+# ---------------------------------------------------------------------------
+# Spec: cyclic sugars and oligosaccharides, cross-checked against PubChem.
+# Structures retrieved 2026-12-01 via PubChem PUG REST / ChEBI fixture.
+# ---------------------------------------------------------------------------
+
+SUGARS = [
+    # name, SMILES, stereocentres, published InChIKey
+    (
+        "alpha_D_glucopyranose",
+        "OC[C@H]1O[C@H](O)[C@H](O)[C@@H](O)[C@@H]1O",
+        5,
+        "WQZGKKKJIJFFOK-DVKNGEFBSA-N",
+    ),
+    (
+        "beta_D_glucopyranose",
+        "OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O",
+        5,
+        "WQZGKKKJIJFFOK-VFUOTHLCSA-N",
+    ),
+    (
+        "sucrose",
+        "C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O",
+        9,
+        "CZMRCDWAGMRECN-UGDNZRGBSA-N",
+    ),
+    (
+        "maltose",
+        "C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@@H]2[C@H](O[C@H]([C@@H]([C@H]2O)O)O)CO)O)O)O)O",
+        10,
+        "GUBGYTABKSRVRQ-QUYVBRFLSA-N",
+    ),
+    (
+        "lactose",
+        "C([C@@H]1[C@@H]([C@@H]([C@H]([C@@H](O1)O[C@@H]2[C@H](O[C@H]([C@@H]([C@H]2O)O)O)CO)O)O)O)O",
+        10,
+        "GUBGYTABKSRVRQ-DCSYEGIMSA-N",
+    ),
+    (
+        "raffinose",
+        "C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)OC[C@@H]2[C@H]([C@@H]([C@H]([C@H](O2)O[C@]3([C@H]([C@@H]([C@H](O3)CO)O)O)CO)O)O)O)O)O)O)O",
+        14,
+        "MUPFEKGTMRGPLJ-ZQSKZDJDSA-N",
+    ),
+]
+
+
+@pytest.mark.parametrize(("name", "smiles", "centers", "inchikey"), SUGARS)
+def test_spec_real_sugar_matches_pubchem(client, name, smiles, centers, inchikey):
+    body = client.get("/rdkit/api/stereoisomers", params={"smiles": smiles}).json()
+    assert body["chiral_centers_count"] == centers
+    assert body["count"] == 1  # fully specified structure is not perturbed
+    converted = client.get("/api/convert", params={"smiles": smiles}).json()
+    assert converted["inchikey"] == inchikey
+
+
+def test_spec_anomers_differ_only_in_inchikey_second_block(client):
+    alpha = client.get(
+        "/api/convert", params={"smiles": SUGARS[0][1]}
+    ).json()["inchikey"]
+    beta = client.get(
+        "/api/convert", params={"smiles": SUGARS[1][1]}
+    ).json()["inchikey"]
+    assert alpha.split("-")[0] == beta.split("-")[0]
+    assert alpha.split("-")[1] != beta.split("-")[1]
+
+
+@pytest.mark.parametrize(
+    ("smiles", "expected_count"),
+    [
+        ("OCC1OC(O)C(O)C(O)C1O", 32),  # cyclic: 4 + anomeric C1
+        ("OCC(O)C(O)C(O)C(O)C=O", 16),  # open chain: 4 centres
+    ],
+)
+def test_spec_unassigned_glucose_configuration_space(client, smiles, expected_count):
+    body = client.get("/rdkit/api/stereoisomers", params={"smiles": smiles}).json()
+    assert body["chiral_centers_count"] == (5 if expected_count == 32 else 4)
+    assert body["count"] == expected_count
+    assert "cap reached" not in body["formula"]
+
+
+def test_spec_cap_reached_is_disclosed(client, monkeypatch):
+    """Programmatic contract: hitting RDKit's cap must be visible in `formula`."""
+
+    def fake_enumerate(mol, options):
+        assert options.maxIsomers == 1024
+        return [Chem.MolFromSmiles("C") for _ in range(1024)]
+
+    monkeypatch.setattr(rdkit_router, "EnumerateStereoisomers", fake_enumerate)
+    body = client.get(
+        "/rdkit/api/stereoisomers", params={"smiles": "C[C@H](O)C(=O)O"}
+    ).json()
+    assert body["count"] == 1024
+    assert "cap reached" in body["formula"]
+    assert "may be a subset" in body["formula"]

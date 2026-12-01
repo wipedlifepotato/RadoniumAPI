@@ -40,12 +40,32 @@
 - Документация RDKit: *"NOTE that this is computationally expensive and is just a heuristic that could result in stereoisomers being lost."* https://www.rdkit.org/docs/source/rdkit.Chem.EnumerateStereoisomers.html
 - В наших зондах потери не наблюдались. Не выдавать гипотезу за подтверждённый баг; оставить ограничением.
 
-## F-06. `maxIsomers=1024` может усечь перечисление без признака в ответе
+## F-06. `maxIsomers=1024` усекает перечисление без признака в ответе
 
-- **Уровень:** P + C. **Статус:** PARTIALLY VERIFIED (риск подтверждён документально, в проекте не воспроизведён).
+- **Уровень:** P + C. **Статус:** BUG CONFIRMED IN PROJECT (после проверки на олигосахариде).
 - Документация RDKit: *"the maximum number of isomers to yield, if the number of possible isomers is greater than maxIsomers, a random subset will be yielded. If 0, all isomers are yielded."* Default `maxIsomers=1024`.
-- Проверка на 24-атомной цепи: уникальных изомеров ровно 1024, два запроса дали идентичные списки → усечки нет. Не заявлять недетерминизм как факт.
-- Новое поле `truncated` в ответ добавлять запрещено; вынести предложением в раздел «Остаточные ограничения».
+- **Воспроизведение:** раффиноза без заданной стереохимии (PubChem CID 439242, SMILES с удалёнными `@`) → 14 стереоэлементов, `max_theoretical_stereoisomers: 16384`, `count: 1024`, `formula: "2^14 = 16384 (upper bound; 1024 unique enumerated)"`, время ~128 с. Признака усечки нет; ответ не говорит, что это подмножество.
+- Контроль: у 24-атомной цепи уникальных изомеров ровно 1024 и два запроса дали идентичные списки — там усечки нет, недетерминизм не зафиксирован.
+- **Минимальное исправление:** при `count == 1024` добавить в уже существующую строку `formula` пометку «cap reached, result may be a subset». Новое поле `truncated` не добавлять. `maxIsomers=0` не включать: полное перечисление 16384 изомеров с `tryEmbedding` непрактично.
+
+## F-09. Циклические сахара и олигосахариды: сверка с реальными структурами
+
+- **Уровень:** C + S. **Статус:** VERIFIED (счётчики совпадают с внешними эталонами).
+- Источник структур: PubChem PUG REST, получено 2026-12-01; источник InChI-семантики: InChI Trust Technical FAQ §8.1/§13.1 (*"Tetrahedral stereochemistry is encoded in the /t sublayer"*, *"this block encodes stereochemistry and isotopic substitution information"*).
+
+| Структура | Источник | Реальное число стереоцентров | API `chiral_centers_count` | InChIKey совпал |
+|---|---|---|---|---|
+| α-D-глюкопираноза | ChEBI:17925 fixture / PubChem | 5 | 5 | да (WQZGKKKJIJFFOK-DVKNGEFBSA-N) |
+| β-D-глюкопираноза | PubChem | 5 | 5 | да (WQZGKKKJIJFFOK-VFUOTHLCSA-N) |
+| сахароза, CID 5988 | PubChem `DefinedAtomStereoCount` = 9 | 9 | 9 | да (CZMRCDWAGMRECN-UGDNZRGBSA-N) |
+| мальтоза, CID 6255 | PubChem = 10 | 10 | 10 | да (GUBGYTABKSRVRQ-QUYVBRFLSA-N) |
+| лактоза, CID 6134 | PubChem = 10 | 10 | 10 | да (GUBGYTABKSRVRQ-DCSYEGIMSA-N) |
+| раффиноза, CID 439242 | PubChem = 14 | 14 | 14 | да (MUPFEKGTMRGPLJ-ZQSKZDJDSA-N) |
+
+- Циклизация даёт новый C1-стереоцентр: IUPAC Blue Book P-102.3.4.2.1 — *"In the cyclic form, the configuration of the newly created chirality center 'C-1' must be expressed ... The two stereoisomers are called 'anomers' ... 'α' and 'β'"*. И BAC: *"The hemiacetal carbon atom (C-1) becomes a new stereogenic center"* (organicchemistrydata.org/reusch/virtualtext/carbohydrates/).
+- Открытая глюкоза без стереохимии: 4 центра → 16 изомеров (RPI/Wayback: *"The six-carbon aldoses have 4 asymmetric centers, and thus 16 stereoisomers (8 D-sugars and 8 L-sugars)"*); циклическая — 5 центров → 32 конфигурации. API дало 16 и 32 соответственно.
+- Незаданная сахароза → 512, мальтоза/лактоза → 1024 уникальных изомеров (2^9, 2^10), все уникальны, потерь от `tryEmbedding` не зафиксировано.
+- Важное разграничение (Chem Rev 2024, PMC11046441): *"In present living organisms, 3 of the 16 possible aldohexoses are physiologically relevant"*; RDKit docs: *"Because the molecule is constrained, not all of those isomers can actually exist."* Перечисление — конфигурационное пространство, не каталог известных сахаров.
 
 ## F-07. `@`/`@@` не тождественны R/S — подтверждено, но в коде не исправляется
 

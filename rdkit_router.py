@@ -33,6 +33,8 @@ from rdkit.Chem import rdMolTransforms, rdMolAlign
 router = APIRouter(prefix="/rdkit/api", tags=["RDKit Enhanced API"])
 
 PROXY_ADDRESS = "127.0.0.1:9050"
+# Явно задаём лимит RDKit по умолчанию, чтобы пометка в ответе не расходилась с ним.
+STEREO_MAX_ISOMERS = 1024
 
 
 @router.get("/", include_in_schema=False)
@@ -2208,13 +2210,20 @@ def enumerate_stereoisomers(
         num_stereo_units = len(list(Chem.FindPotentialStereo(m.m)))
         max_theoretical = 2 ** num_stereo_units if num_stereo_units > 0 else 1
 
-        opts = StereoEnumerationOptions(tryEmbedding=True, unique=True)
+        opts = StereoEnumerationOptions(
+            tryEmbedding=True, unique=True, maxIsomers=STEREO_MAX_ISOMERS
+        )
         isomers = list(EnumerateStereoisomers(m.m, options=opts))
 
         isomer_smiles = [
             Chem.MolToSmiles(iso, canonical=True, isomericSmiles=True) for iso in isomers
         ]
         count = len(isomer_smiles)
+        cap_note = (
+            f"; RDKit maxIsomers={STEREO_MAX_ISOMERS} cap reached, result may be a subset"
+            if count == STEREO_MAX_ISOMERS
+            else ""
+        )
 
         return {
             "smiles": smiles,
@@ -2225,7 +2234,7 @@ def enumerate_stereoisomers(
             "max_theoretical_stereoisomers": max_theoretical,
             "formula": (
                 f"2^{num_stereo_units} = {max_theoretical} "
-                f"(upper bound; {count} unique enumerated)"
+                f"(upper bound; {count} unique enumerated{cap_note})"
             ),
         }
     except Exception as e:
