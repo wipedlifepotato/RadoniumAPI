@@ -12,6 +12,8 @@ import math
 import html as html_lib
 import urllib.parse
 import urllib.request
+import logging
+import re
 
 from database import get_db, CachedName
 from Molecule import Molecule
@@ -34,6 +36,7 @@ from rdkit.Chem import rdMolTransforms, rdMolAlign
 router = APIRouter(prefix="/rdkit/api", tags=["RDKit Enhanced API"])
 
 PROXY_ADDRESS = "127.0.0.1:9050"
+logger = logging.getLogger(__name__)
 
 
 def _stereo_max_isomers() -> int:
@@ -1903,40 +1906,113 @@ def mass_spectrometry(
     lang: str = Depends(get_lang),
 ):
     """Calculate the expected mass spectrum and isotope distribution with pyOpenMS."""
+    m = Molecule(smiles)
+    if m.m is None:
+        raise HTTPException(status_code=400, detail=get_text("invalid_smiles", lang))
+
+    mol = m.m
+    # Charged species are not part of the MS1 contract yet.  PyOpenMS treats
+    # the charge token as an extra proton, so passing a cation formula through
+    # would return a plausible but incorrect pattern.  Refuse it explicitly.
+    net_charge = sum(atom.GetFormalCharge() for atom in mol.GetAtoms())
+    if net_charge != 0:
+        logger.info("Rejected MS1 request with net charge %+d", net_charge)
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported molecular formula or charge",
+        )
+
+    exact_mass = Descriptors.ExactMolWt(mol)
+    # Keep explicitly assigned isotopes.  PyOpenMS uses ``(13)C``-style
+    # isotope tokens, while RDKit emits ``[13C]`` in this mode.
     try:
-        m = Molecule(smiles)
-        if m.m is None:
-            raise ValueError(get_text("invalid_smiles", lang))
+        formula_str = _pyopenms_formula(mol)
+    except Exception:
+        logger.exception("MS1 formula conversion failed")
+        raise HTTPException(status_code=500, detail="MS1 calculation failed")
 
-        mol = m.m
-        exact_mass = Descriptors.ExactMolWt(mol)
-        formula_str = rdMolDescriptors.CalcMolFormula(mol)
-
+    try:
         import pyopenms as oms
+    except (ImportError, ModuleNotFoundError):
+        logger.exception("PyOpenMS is unavailable for MS1 request")
+        raise HTTPException(status_code=500, detail="MS1 engine is unavailable")
 
-        # Создаем формулу напрямую из корректной строки RDKit
+    try:
         formula = oms.EmpiricalFormula(formula_str)
+    except (RuntimeError, ValueError):
+        # An isotope/formula token that PyOpenMS cannot represent comes from
+        # the user's SMILES, so it is a controlled client-side error.
+        logger.info("Unsupported MS1 formula: %s", formula_str)
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported molecular formula or charge",
+        )
 
-        # Генератор изотопных паттернов (4 пика)
-        generator = oms.CoarseIsotopePatternGenerator(4)
-        isotope_distribution = formula.getIsotopeDistribution(generator)
+    try:
+        isotope_distribution = _complete_isotope_distribution(formula)
+    except Exception:
+        # Distribution generation is an internal step.  Do not turn its
+        # failures into 400s or expose the exception text.
+        logger.exception("MS1 isotope distribution failed")
+        raise HTTPException(status_code=500, detail="MS1 calculation failed")
 
-        # Извлекаем пики (переводим интенсивность в проценты для наглядности)
-        peaks = []
-        for peak in isotope_distribution.getContainer():
-            peaks.append({
-                "m_z": round(peak.getMZ(), 4),
-                "intensity_percent": round(peak.getIntensity() * 100, 4)
-            })
+    # Извлекаем пики (переводим интенсивность в проценты для наглядности)
+    peaks = []
+    for peak in isotope_distribution.getContainer():
+        intensity_percent = round(peak.getIntensity() * 100, 4)
+        if intensity_percent <= 0:
+            continue
+        peaks.append({
+            "m_z": round(peak.getMZ(), 4),
+            "intensity_percent": intensity_percent
+        })
 
-        return {
-            "smiles": smiles,
-            "exact_mass": round(exact_mass, 6),
-            "molecular_formula": formula_str,
-            "isotope_pattern": peaks,
-        }
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    return {
+        "smiles": smiles,
+        "exact_mass": round(exact_mass, 6),
+        "molecular_formula": formula_str,
+        "isotope_pattern": peaks,
+    }
+
+
+_ISOTOPE_TOKEN_RE = re.compile(r"\[(\d+)([A-Z][a-z]?)\]")
+
+
+def _pyopenms_formula(mol):
+    """Return an RDKit formula in the syntax accepted by PyOpenMS.
+
+    ``separateIsotopes=True`` is essential: the default RDKit formula hides
+    isotope labels, which would make exact mass and the isotope pattern refer
+    to different molecules.
+    """
+    rdkit_formula = rdMolDescriptors.CalcMolFormula(
+        mol, separateIsotopes=True, abbreviateHIsotopes=False
+    )
+    return _ISOTOPE_TOKEN_RE.sub(r"(\1)\2", rdkit_formula)
+
+
+_MS1_FINE_THRESHOLD = 1e-6
+
+
+def _complete_isotope_distribution(formula):
+    """Generate a natural isotope distribution with precise peak masses.
+
+    ``FineIsotopePatternGenerator`` follows the actual isotope-mass spacing of
+    every element instead of the coarse carbon-only step of 1.003355 Da.  The
+    second constructor argument must be ``False``: with the default
+    total-probability stop condition PyOpenMS 3.5.0 can return an incomplete
+    pattern (or a non-finite value) for elements whose isotope abundances sum
+    slightly below one, for example Si in TMS.
+
+    The threshold is an individual relative peak threshold.  1e-6 is below the
+    resolution of the public output (intensities are rounded to 0.0001 %), so
+    peaks that are reported by the endpoint are not cut off by the generator.
+    """
+    import pyopenms as oms
+
+    return formula.getIsotopeDistribution(
+        oms.FineIsotopePatternGenerator(_MS1_FINE_THRESHOLD, False)
+    )
 
 def _calculate_isotope_pattern(atom_counts, exact_mass):
     """Calculate the isotope distribution with pyOpenMS."""
