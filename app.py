@@ -232,7 +232,9 @@ def getChiralCenters(
         if m.m is None:
             raise ValueError(get_text("invalid_smiles", lang))
 
-        centers = Chem.FindMolChiralCenters(m.m, includeUnassigned=True)
+        centers = Chem.FindMolChiralCenters(
+            m.m, includeUnassigned=True, useLegacyImplementation=False
+        )
 
         return {"centers": centers, "centers_count": len(centers)}
     except Exception as e:
