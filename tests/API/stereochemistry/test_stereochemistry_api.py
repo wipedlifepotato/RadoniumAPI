@@ -229,8 +229,8 @@ def test_spec_cap_reached_is_disclosed(client, monkeypatch):
     """Programmatic contract: hitting RDKit's cap must be visible in `formula`."""
 
     def fake_enumerate(mol, options):
-        assert options.maxIsomers == 1024
-        return [Chem.MolFromSmiles("C") for _ in range(1024)]
+        assert options.maxIsomers == rdkit_router._stereo_max_isomers()
+        return [Chem.MolFromSmiles("C") for _ in range(options.maxIsomers)]
 
     monkeypatch.setattr(rdkit_router, "EnumerateStereoisomers", fake_enumerate)
     body = client.get(
@@ -239,3 +239,19 @@ def test_spec_cap_reached_is_disclosed(client, monkeypatch):
     assert body["count"] == 1024
     assert "cap reached" in body["formula"]
     assert "may be a subset" in body["formula"]
+
+
+@pytest.mark.parametrize("configured_cap", [2, 0])
+def test_spec_cap_is_read_from_config(client, tmp_path, monkeypatch, configured_cap):
+    (tmp_path / "config.ini").write_text(
+        f"[stereochemistry]\nmax_isomers = {configured_cap}\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    body = client.get(
+        "/rdkit/api/stereoisomers", params={"smiles": "CC(O)C(=O)O"}
+    ).json()
+    assert body["count"] == 2  # two enantiomers of lactic acid
+    if configured_cap:
+        assert f"maxIsomers={configured_cap} cap reached" in body["formula"]
+    else:
+        assert "cap reached" not in body["formula"]

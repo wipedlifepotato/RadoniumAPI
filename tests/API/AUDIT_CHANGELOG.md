@@ -51,3 +51,10 @@
 - Мутация: `test_spec_cap_reached_is_disclosed` падает в worktree на `9421fae` (1 failed, 6 passed), проходит после фикса.
 - Полный набор: 314 passed, 10 skipped (было 304/10).
 - Observation'ы: `tests/API/stereochemistry/baseline/sugars_observations.json` (включая раффинозу: 16384 upper bound contra 1024 перечисленных за ~128 с).
+
+## 2026-12-01 — этап 1c: лимит перечисления вынесен в config.ini
+
+- `config.ini`: новый раздел `[stereochemistry] max_isomers = 1024` (0 = без лимита).
+- `rdkit_router.py`: `_stereo_max_isomers()` читает значение из config.ini (fallback 1024 при отсутствии/ошибке); константа из кода удалена; пометка «cap reached» добавляется только если лимит > 0.
+- HTML (`StaticFiles/index_jsme.html`, `getStereoisomers()`) **не менялся**: множество ключей JSON и их типы сохранены, `count`, `chiral_centers_count`, `formula`, `stereoisomers` читаются как раньше. Обновлённая строка `formula` отображается как есть, поэтому пометка о лимите видна пользователю без правки UI. Галочка/query-параметр в UI не добавлялись по просьбе пользователя (управление через конфиг).
+- Тесты: 28 в направлении (2 новых на чтение конфига: лимит 2 и 0), полный набор 316 passed, 10 skipped.

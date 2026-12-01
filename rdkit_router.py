@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field
 from typing import List, Optional
+import configparser
 import json
 import math
 import html as html_lib
@@ -33,8 +34,17 @@ from rdkit.Chem import rdMolTransforms, rdMolAlign
 router = APIRouter(prefix="/rdkit/api", tags=["RDKit Enhanced API"])
 
 PROXY_ADDRESS = "127.0.0.1:9050"
-# Явно задаём лимит RDKit по умолчанию, чтобы пометка в ответе не расходилась с ним.
-STEREO_MAX_ISOMERS = 1024
+
+
+def _stereo_max_isomers() -> int:
+    """Лимит перечисления из config.ini; 0 означает отсутствие лимита."""
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read("config.ini")
+        value = parser.getint("stereochemistry", "max_isomers", fallback=1024)
+    except (OSError, ValueError, configparser.Error):
+        return 1024
+    return value if value >= 0 else 1024
 
 
 @router.get("/", include_in_schema=False)
@@ -2173,8 +2183,9 @@ def enumerate_stereoisomers(
     unique isomers, so `count` may be smaller than this bound.
 
     **Limitations:**
-    `tryEmbedding` is a heuristic that may drop valid stereoisomers; the RDKit
-    `maxIsomers=1024` default may truncate very large enumerations.
+    `tryEmbedding` is a heuristic that may drop valid stereoisomers; the
+    `max_isomers` value from config.ini (default 1024, 0 = no cap) may truncate
+    very large enumerations.
 
     **Example request:**
     ```
@@ -2210,8 +2221,9 @@ def enumerate_stereoisomers(
         num_stereo_units = len(list(Chem.FindPotentialStereo(m.m)))
         max_theoretical = 2 ** num_stereo_units if num_stereo_units > 0 else 1
 
+        max_isomers = _stereo_max_isomers()
         opts = StereoEnumerationOptions(
-            tryEmbedding=True, unique=True, maxIsomers=STEREO_MAX_ISOMERS
+            tryEmbedding=True, unique=True, maxIsomers=max_isomers
         )
         isomers = list(EnumerateStereoisomers(m.m, options=opts))
 
@@ -2220,8 +2232,8 @@ def enumerate_stereoisomers(
         ]
         count = len(isomer_smiles)
         cap_note = (
-            f"; RDKit maxIsomers={STEREO_MAX_ISOMERS} cap reached, result may be a subset"
-            if count == STEREO_MAX_ISOMERS
+            f"; RDKit maxIsomers={max_isomers} cap reached, result may be a subset"
+            if max_isomers > 0 and count == max_isomers
             else ""
         )
 
