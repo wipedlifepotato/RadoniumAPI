@@ -2147,43 +2147,48 @@ def enumerate_stereoisomers(
     lang: str = Depends(get_lang),
 ):
     """
-    Enumerate all possible stereoisomers of a molecule.
+    Enumerate unique configurational stereoisomers implied by the input SMILES.
 
-    Uses the RDKit EnumerateStereoisomers algorithm to generate every unique
-    stereoisomer with undefined stereochemistry.
+    Uses RDKit EnumerateStereoisomers. The result is the combinatorial
+    configurational space, NOT a list of known compounds or known sugars.
+    Already specified stereochemistry is not perturbed.
 
     **Parameters:**
     - `smiles` — molecule SMILES string
     - `lang` — response language (en, ru, uk, es)
 
     **Returns:**
-    - `stereoisomers` — list of all stereoisomers as SMILES
-    - `count` — number of stereoisomers found
-    - `chiral_centers_count` — number of chiral centres (N)
-    - `chiral_centers` — list of chiral centres
-    - `max_theoretical_stereoisomers` — theoretical maximum (2^N)
-    - `formula` — formula string (for example, "2^2 = 4")
+    - `stereoisomers` — unique isomeric SMILES actually enumerated
+    - `count` — number of enumerated stereoisomers
+    - `chiral_centers_count` — number of tetrahedral stereocentres
+    - `chiral_centers` — list of tetrahedral stereocentres
+    - `max_theoretical_stereoisomers` — upper bound 2^k
+    - `formula` — upper bound and the number actually enumerated
 
     **Formula check:**
-    The number of stereoisomers is 2^N, where N is the number of chiral
-    centres. For example, a molecule with 2 chiral centres has 2^2 = 4
-    stereoisomers.
+    2^k is only an upper bound, where k counts tetrahedral stereocentres and
+    stereogenic double bonds. Symmetry and meso forms reduce the number of
+    unique isomers, so `count` may be smaller than this bound.
+
+    **Limitations:**
+    `tryEmbedding` is a heuristic that may drop valid stereoisomers; the RDKit
+    `maxIsomers=1024` default may truncate very large enumerations.
 
     **Example request:**
     ```
-    GET /rdkit/api/stereoisomers?smiles=CC(O)C&lang=en
+    GET /rdkit/api/stereoisomers?smiles=CC(O)C(=O)O&lang=en
     ```
 
     **Example response:**
     ```json
     {
-        "smiles": "CC(O)C",
-        "stereoisomers": ["C[C@H](O)C", "C[C@@H](O)C"],
+        "smiles": "CC(O)C(=O)O",
+        "stereoisomers": ["C[C@H](O)C(=O)O", "C[C@@H](O)C(=O)O"],
         "count": 2,
         "chiral_centers_count": 1,
         "chiral_centers": [[1, "?"]],
         "max_theoretical_stereoisomers": 2,
-        "formula": "2^1 = 2"
+        "formula": "2^1 = 2 (upper bound; 2 unique enumerated)"
     }
     ```
     """
@@ -2192,10 +2197,16 @@ def enumerate_stereoisomers(
         if m.m is None:
             raise ValueError(get_text("invalid_smiles", lang))
 
-        # Находим хиральные центры
-        chiral_centers = Chem.FindMolChiralCenters(m.m, includeUnassigned=True)
+        # Legacy CIP-реализация недооценивает число стереоцентров.
+        chiral_centers = Chem.FindMolChiralCenters(
+            m.m, includeUnassigned=True, useLegacyImplementation=False
+        )
         num_chiral = len(chiral_centers)
-        max_theoretical = 2 ** num_chiral if num_chiral > 0 else 1
+
+        # Верхняя граница учитывает и стерео двойных связей, которые
+        # FindMolChiralCenters не возвращает.
+        num_stereo_units = len(list(Chem.FindPotentialStereo(m.m)))
+        max_theoretical = 2 ** num_stereo_units if num_stereo_units > 0 else 1
 
         opts = StereoEnumerationOptions(tryEmbedding=True, unique=True)
         isomers = list(EnumerateStereoisomers(m.m, options=opts))
@@ -2203,15 +2214,19 @@ def enumerate_stereoisomers(
         isomer_smiles = [
             Chem.MolToSmiles(iso, canonical=True, isomericSmiles=True) for iso in isomers
         ]
+        count = len(isomer_smiles)
 
         return {
             "smiles": smiles,
             "stereoisomers": isomer_smiles,
-            "count": len(isomer_smiles),
+            "count": count,
             "chiral_centers_count": num_chiral,
             "chiral_centers": chiral_centers,
             "max_theoretical_stereoisomers": max_theoretical,
-            "formula": f"2^{num_chiral} = {max_theoretical}",
+            "formula": (
+                f"2^{num_stereo_units} = {max_theoretical} "
+                f"(upper bound; {count} unique enumerated)"
+            ),
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

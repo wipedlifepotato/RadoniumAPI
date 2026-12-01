@@ -1,0 +1,1991 @@
+{
+  "retrieved_at": "2026-12-01T09:43:39.102831+00:00",
+  "commit": "fc489e8fe38f9f9f5ceb351fdb6fb039af13a789",
+  "python": "3.13.5",
+  "rdkit": "2026.03.1",
+  "endpoints": {
+    "/rdkit/api/stereoisomers|isopropanol_no_center|CC(O)C": {
+      "status": 200,
+      "body": {
+        "smiles": "CC(O)C",
+        "stereoisomers": [
+          "CC(C)O"
+        ],
+        "count": 1,
+        "chiral_centers_count": 0,
+        "chiral_centers": [],
+        "max_theoretical_stereoisomers": 1,
+        "formula": "2^0 = 1"
+      }
+    },
+    "/api/get_chiral|isopropanol_no_center|CC(O)C": {
+      "status": 200,
+      "body": {
+        "centers": [],
+        "centers_count": 0
+      }
+    },
+    "/rdkit/api/stereoisomers|lactic_R|C[C@H](O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "smiles": "C[C@H](O)C(=O)O",
+        "stereoisomers": [
+          "C[C@H](O)C(=O)O"
+        ],
+        "count": 1,
+        "chiral_centers_count": 1,
+        "chiral_centers": [
+          [
+            1,
+            "S"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 2,
+        "formula": "2^1 = 2"
+      }
+    },
+    "/api/get_chiral|lactic_R|C[C@H](O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            1,
+            "S"
+          ]
+        ],
+        "centers_count": 1
+      }
+    },
+    "/rdkit/api/stereoisomers|lactic_S|C[C@@H](O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "smiles": "C[C@@H](O)C(=O)O",
+        "stereoisomers": [
+          "C[C@@H](O)C(=O)O"
+        ],
+        "count": 1,
+        "chiral_centers_count": 1,
+        "chiral_centers": [
+          [
+            1,
+            "R"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 2,
+        "formula": "2^1 = 2"
+      }
+    },
+    "/api/get_chiral|lactic_S|C[C@@H](O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            1,
+            "R"
+          ]
+        ],
+        "centers_count": 1
+      }
+    },
+    "/rdkit/api/stereoisomers|lactic_unassigned|CC(O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "smiles": "CC(O)C(=O)O",
+        "stereoisomers": [
+          "C[C@H](O)C(=O)O",
+          "C[C@@H](O)C(=O)O"
+        ],
+        "count": 2,
+        "chiral_centers_count": 1,
+        "chiral_centers": [
+          [
+            1,
+            "?"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 2,
+        "formula": "2^1 = 2"
+      }
+    },
+    "/api/get_chiral|lactic_unassigned|CC(O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            1,
+            "?"
+          ]
+        ],
+        "centers_count": 1
+      }
+    },
+    "/rdkit/api/stereoisomers|alanine|N[C@@H](C)C(=O)O": {
+      "status": 200,
+      "body": {
+        "smiles": "N[C@@H](C)C(=O)O",
+        "stereoisomers": [
+          "C[C@H](N)C(=O)O"
+        ],
+        "count": 1,
+        "chiral_centers_count": 1,
+        "chiral_centers": [
+          [
+            1,
+            "S"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 2,
+        "formula": "2^1 = 2"
+      }
+    },
+    "/api/get_chiral|alanine|N[C@@H](C)C(=O)O": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            1,
+            "S"
+          ]
+        ],
+        "centers_count": 1
+      }
+    },
+    "/rdkit/api/stereoisomers|tartaric_meso|OC(=O)[C@H](O)[C@@H](O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "smiles": "OC(=O)[C@H](O)[C@@H](O)C(=O)O",
+        "stereoisomers": [
+          "O=C(O)[C@H](O)[C@@H](O)C(=O)O"
+        ],
+        "count": 1,
+        "chiral_centers_count": 2,
+        "chiral_centers": [
+          [
+            3,
+            "R"
+          ],
+          [
+            5,
+            "R"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 4,
+        "formula": "2^2 = 4"
+      }
+    },
+    "/api/get_chiral|tartaric_meso|OC(=O)[C@H](O)[C@@H](O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            3,
+            "R"
+          ],
+          [
+            5,
+            "R"
+          ]
+        ],
+        "centers_count": 2
+      }
+    },
+    "/rdkit/api/stereoisomers|tartaric_RR|OC(=O)[C@H](O)[C@H](O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "smiles": "OC(=O)[C@H](O)[C@H](O)C(=O)O",
+        "stereoisomers": [
+          "O=C(O)[C@@H](O)[C@@H](O)C(=O)O"
+        ],
+        "count": 1,
+        "chiral_centers_count": 2,
+        "chiral_centers": [
+          [
+            3,
+            "R"
+          ],
+          [
+            5,
+            "S"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 4,
+        "formula": "2^2 = 4"
+      }
+    },
+    "/api/get_chiral|tartaric_RR|OC(=O)[C@H](O)[C@H](O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            3,
+            "R"
+          ],
+          [
+            5,
+            "S"
+          ]
+        ],
+        "centers_count": 2
+      }
+    },
+    "/rdkit/api/stereoisomers|tartaric_unassigned|OC(=O)C(O)C(O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "smiles": "OC(=O)C(O)C(O)C(=O)O",
+        "stereoisomers": [
+          "O=C(O)[C@@H](O)[C@@H](O)C(=O)O",
+          "O=C(O)[C@@H](O)[C@H](O)C(=O)O",
+          "O=C(O)[C@H](O)[C@@H](O)C(=O)O"
+        ],
+        "count": 3,
+        "chiral_centers_count": 2,
+        "chiral_centers": [
+          [
+            3,
+            "?"
+          ],
+          [
+            5,
+            "?"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 4,
+        "formula": "2^2 = 4"
+      }
+    },
+    "/api/get_chiral|tartaric_unassigned|OC(=O)C(O)C(O)C(=O)O": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            3,
+            "?"
+          ],
+          [
+            5,
+            "?"
+          ]
+        ],
+        "centers_count": 2
+      }
+    },
+    "/rdkit/api/stereoisomers|butene_E|C/C=C/C": {
+      "status": 200,
+      "body": {
+        "smiles": "C/C=C/C",
+        "stereoisomers": [
+          "C/C=C/C"
+        ],
+        "count": 1,
+        "chiral_centers_count": 0,
+        "chiral_centers": [],
+        "max_theoretical_stereoisomers": 1,
+        "formula": "2^0 = 1"
+      }
+    },
+    "/api/get_chiral|butene_E|C/C=C/C": {
+      "status": 200,
+      "body": {
+        "centers": [],
+        "centers_count": 0
+      }
+    },
+    "/rdkit/api/stereoisomers|butene_Z|C/C=C\\C": {
+      "status": 200,
+      "body": {
+        "smiles": "C/C=C\\C",
+        "stereoisomers": [
+          "C/C=C\\C"
+        ],
+        "count": 1,
+        "chiral_centers_count": 0,
+        "chiral_centers": [],
+        "max_theoretical_stereoisomers": 1,
+        "formula": "2^0 = 1"
+      }
+    },
+    "/api/get_chiral|butene_Z|C/C=C\\C": {
+      "status": 200,
+      "body": {
+        "centers": [],
+        "centers_count": 0
+      }
+    },
+    "/rdkit/api/stereoisomers|glucose_ring|OC[C@H]1O[C@H](O)[C@@H](O)[C@H](O)[C@H]1O": {
+      "status": 200,
+      "body": {
+        "smiles": "OC[C@H]1O[C@H](O)[C@@H](O)[C@H](O)[C@H]1O",
+        "stereoisomers": [
+          "OC[C@H]1O[C@H](O)[C@@H](O)[C@H](O)[C@H]1O"
+        ],
+        "count": 1,
+        "chiral_centers_count": 5,
+        "chiral_centers": [
+          [
+            2,
+            "R"
+          ],
+          [
+            4,
+            "S"
+          ],
+          [
+            6,
+            "S"
+          ],
+          [
+            8,
+            "R"
+          ],
+          [
+            10,
+            "R"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 32,
+        "formula": "2^5 = 32"
+      }
+    },
+    "/api/get_chiral|glucose_ring|OC[C@H]1O[C@H](O)[C@@H](O)[C@H](O)[C@H]1O": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            2,
+            "R"
+          ],
+          [
+            4,
+            "S"
+          ],
+          [
+            6,
+            "S"
+          ],
+          [
+            8,
+            "R"
+          ],
+          [
+            10,
+            "R"
+          ]
+        ],
+        "centers_count": 5
+      }
+    },
+    "/rdkit/api/stereoisomers|cyclic_chiral|C[C@H]1CCCC1": {
+      "status": 200,
+      "body": {
+        "smiles": "C[C@H]1CCCC1",
+        "stereoisomers": [
+          "CC1CCCC1"
+        ],
+        "count": 1,
+        "chiral_centers_count": 0,
+        "chiral_centers": [],
+        "max_theoretical_stereoisomers": 1,
+        "formula": "2^0 = 1"
+      }
+    },
+    "/api/get_chiral|cyclic_chiral|C[C@H]1CCCC1": {
+      "status": 200,
+      "body": {
+        "centers": [],
+        "centers_count": 0
+      }
+    },
+    "/rdkit/api/stereoisomers|allene|CC=C=C(O)C": {
+      "status": 200,
+      "body": {
+        "smiles": "CC=C=C(O)C",
+        "stereoisomers": [
+          "CC=C=C(C)O"
+        ],
+        "count": 1,
+        "chiral_centers_count": 0,
+        "chiral_centers": [],
+        "max_theoretical_stereoisomers": 1,
+        "formula": "2^0 = 1"
+      }
+    },
+    "/api/get_chiral|allene|CC=C=C(O)C": {
+      "status": 200,
+      "body": {
+        "centers": [],
+        "centers_count": 0
+      }
+    },
+    "/rdkit/api/stereoisomers|many_centers_12|CC(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C": {
+      "status": 200,
+      "body": {
+        "smiles": "CC(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C",
+        "stereoisomers": [
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)C(O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)C(O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)C(O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)C(O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)C(O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)C(O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)C(O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)C(O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)C(O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)C(O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)C(O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)C(O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)C(O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)C(O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)C(O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)C(O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)C(O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)C(O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)C(O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)C(O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)C(O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)C(O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)C(O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)C(O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+          "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+          "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O"
+        ],
+        "count": 1024,
+        "chiral_centers_count": 10,
+        "chiral_centers": [
+          [
+            1,
+            "?"
+          ],
+          [
+            3,
+            "?"
+          ],
+          [
+            5,
+            "?"
+          ],
+          [
+            7,
+            "?"
+          ],
+          [
+            9,
+            "?"
+          ],
+          [
+            13,
+            "?"
+          ],
+          [
+            15,
+            "?"
+          ],
+          [
+            17,
+            "?"
+          ],
+          [
+            19,
+            "?"
+          ],
+          [
+            21,
+            "?"
+          ]
+        ],
+        "max_theoretical_stereoisomers": 1024,
+        "formula": "2^10 = 1024"
+      }
+    },
+    "/api/get_chiral|many_centers_12|CC(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C": {
+      "status": 200,
+      "body": {
+        "centers": [
+          [
+            1,
+            "?"
+          ],
+          [
+            3,
+            "?"
+          ],
+          [
+            5,
+            "?"
+          ],
+          [
+            7,
+            "?"
+          ],
+          [
+            9,
+            "?"
+          ],
+          [
+            13,
+            "?"
+          ],
+          [
+            15,
+            "?"
+          ],
+          [
+            17,
+            "?"
+          ],
+          [
+            19,
+            "?"
+          ],
+          [
+            21,
+            "?"
+          ]
+        ],
+        "centers_count": 10
+      }
+    },
+    "/rdkit/api/stereoisomers|invalid_smiles|C1CC(": {
+      "status": 400,
+      "body": {
+        "detail": "Invalid SMILES string"
+      }
+    },
+    "/api/get_chiral|invalid_smiles|C1CC(": {
+      "status": 400,
+      "body": {
+        "detail": "Invalid SMILES string"
+      }
+    },
+    "/rdkit/api/stereoisomers|empty_smiles|": {
+      "status": 400,
+      "body": {
+        "detail": "Invalid SMILES string"
+      }
+    },
+    "/api/get_chiral|empty_smiles|": {
+      "status": 400,
+      "body": {
+        "detail": "Invalid SMILES string"
+      }
+    }
+  },
+  "rdkit_direct": {
+    "isopropanol_no_center": {
+      "findMolChiralCenters_includeUnassigned": [],
+      "findMolChiralCenters_assignedOnly": [],
+      "cip_after_assign": [],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "CC(C)O"
+      ],
+      "molToSmiles_canonical": "CC(C)O",
+      "inchi": "InChI=1S/C3H8O/c1-3(2)4/h3-4H,1-2H3"
+    },
+    "lactic_R": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          1,
+          "S"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [
+        [
+          1,
+          "S"
+        ]
+      ],
+      "cip_after_assign": [
+        [
+          1,
+          "S"
+        ]
+      ],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "C[C@H](O)C(=O)O"
+      ],
+      "molToSmiles_canonical": "C[C@H](O)C(=O)O",
+      "inchi": "InChI=1S/C3H6O3/c1-2(4)3(5)6/h2,4H,1H3,(H,5,6)/t2-/m0/s1"
+    },
+    "lactic_S": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          1,
+          "R"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [
+        [
+          1,
+          "R"
+        ]
+      ],
+      "cip_after_assign": [
+        [
+          1,
+          "R"
+        ]
+      ],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "C[C@@H](O)C(=O)O"
+      ],
+      "molToSmiles_canonical": "C[C@@H](O)C(=O)O",
+      "inchi": "InChI=1S/C3H6O3/c1-2(4)3(5)6/h2,4H,1H3,(H,5,6)/t2-/m1/s1"
+    },
+    "lactic_unassigned": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          1,
+          "?"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [],
+      "cip_after_assign": [],
+      "enumerate_count": 2,
+      "enumerate_smiles": [
+        "C[C@H](O)C(=O)O",
+        "C[C@@H](O)C(=O)O"
+      ],
+      "molToSmiles_canonical": "CC(O)C(=O)O",
+      "inchi": "InChI=1S/C3H6O3/c1-2(4)3(5)6/h2,4H,1H3,(H,5,6)"
+    },
+    "alanine": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          1,
+          "S"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [
+        [
+          1,
+          "S"
+        ]
+      ],
+      "cip_after_assign": [
+        [
+          1,
+          "S"
+        ]
+      ],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "C[C@H](N)C(=O)O"
+      ],
+      "molToSmiles_canonical": "C[C@H](N)C(=O)O",
+      "inchi": "InChI=1S/C3H7NO2/c1-2(4)3(5)6/h2H,4H2,1H3,(H,5,6)/t2-/m0/s1"
+    },
+    "tartaric_meso": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          3,
+          "R"
+        ],
+        [
+          5,
+          "R"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [
+        [
+          3,
+          "R"
+        ],
+        [
+          5,
+          "R"
+        ]
+      ],
+      "cip_after_assign": [
+        [
+          3,
+          "R"
+        ],
+        [
+          5,
+          "R"
+        ]
+      ],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "O=C(O)[C@H](O)[C@@H](O)C(=O)O"
+      ],
+      "molToSmiles_canonical": "O=C(O)[C@H](O)[C@@H](O)C(=O)O",
+      "inchi": "InChI=1S/C4H6O6/c5-1(3(7)8)2(6)4(9)10/h1-2,5-6H,(H,7,8)(H,9,10)/t1-,2-/m1/s1"
+    },
+    "tartaric_RR": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          3,
+          "R"
+        ],
+        [
+          5,
+          "S"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [
+        [
+          3,
+          "R"
+        ],
+        [
+          5,
+          "S"
+        ]
+      ],
+      "cip_after_assign": [
+        [
+          3,
+          "R"
+        ],
+        [
+          5,
+          "S"
+        ]
+      ],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "O=C(O)[C@@H](O)[C@@H](O)C(=O)O"
+      ],
+      "molToSmiles_canonical": "O=C(O)[C@@H](O)[C@@H](O)C(=O)O",
+      "inchi": "InChI=1S/C4H6O6/c5-1(3(7)8)2(6)4(9)10/h1-2,5-6H,(H,7,8)(H,9,10)/t1-,2+"
+    },
+    "tartaric_unassigned": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          3,
+          "?"
+        ],
+        [
+          5,
+          "?"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [],
+      "cip_after_assign": [],
+      "enumerate_count": 3,
+      "enumerate_smiles": [
+        "O=C(O)[C@@H](O)[C@@H](O)C(=O)O",
+        "O=C(O)[C@@H](O)[C@H](O)C(=O)O",
+        "O=C(O)[C@H](O)[C@@H](O)C(=O)O"
+      ],
+      "molToSmiles_canonical": "O=C(O)C(O)C(O)C(=O)O",
+      "inchi": "InChI=1S/C4H6O6/c5-1(3(7)8)2(6)4(9)10/h1-2,5-6H,(H,7,8)(H,9,10)"
+    },
+    "butene_E": {
+      "findMolChiralCenters_includeUnassigned": [],
+      "findMolChiralCenters_assignedOnly": [],
+      "cip_after_assign": [],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "C/C=C/C"
+      ],
+      "molToSmiles_canonical": "C/C=C/C",
+      "inchi": "InChI=1S/C4H8/c1-3-4-2/h3-4H,1-2H3/b4-3+"
+    },
+    "butene_Z": {
+      "findMolChiralCenters_includeUnassigned": [],
+      "findMolChiralCenters_assignedOnly": [],
+      "cip_after_assign": [],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "C/C=C\\C"
+      ],
+      "molToSmiles_canonical": "C/C=C\\C",
+      "inchi": "InChI=1S/C4H8/c1-3-4-2/h3-4H,1-2H3/b4-3-"
+    },
+    "glucose_ring": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          2,
+          "R"
+        ],
+        [
+          4,
+          "S"
+        ],
+        [
+          6,
+          "S"
+        ],
+        [
+          8,
+          "R"
+        ],
+        [
+          10,
+          "R"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [
+        [
+          2,
+          "R"
+        ],
+        [
+          4,
+          "S"
+        ],
+        [
+          6,
+          "S"
+        ],
+        [
+          8,
+          "R"
+        ],
+        [
+          10,
+          "R"
+        ]
+      ],
+      "cip_after_assign": [
+        [
+          2,
+          "R"
+        ],
+        [
+          4,
+          "S"
+        ],
+        [
+          6,
+          "S"
+        ],
+        [
+          8,
+          "R"
+        ],
+        [
+          10,
+          "R"
+        ]
+      ],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "OC[C@H]1O[C@H](O)[C@@H](O)[C@H](O)[C@H]1O"
+      ],
+      "molToSmiles_canonical": "OC[C@H]1O[C@H](O)[C@@H](O)[C@H](O)[C@H]1O",
+      "inchi": "InChI=1S/C6H12O6/c7-1-2-3(8)4(9)5(10)6(11)12-2/h2-11H,1H2/t2-,3+,4-,5+,6+/m1/s1"
+    },
+    "cyclic_chiral": {
+      "findMolChiralCenters_includeUnassigned": [],
+      "findMolChiralCenters_assignedOnly": [],
+      "cip_after_assign": [],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "CC1CCCC1"
+      ],
+      "molToSmiles_canonical": "CC1CCCC1",
+      "inchi": "InChI=1S/C6H12/c1-6-4-2-3-5-6/h6H,2-5H2,1H3"
+    },
+    "allene": {
+      "findMolChiralCenters_includeUnassigned": [],
+      "findMolChiralCenters_assignedOnly": [],
+      "cip_after_assign": [],
+      "enumerate_count": 1,
+      "enumerate_smiles": [
+        "CC=C=C(C)O"
+      ],
+      "molToSmiles_canonical": "CC=C=C(C)O",
+      "inchi": "InChI=1S/C5H8O/c1-3-4-5(2)6/h3,6H,1-2H3"
+    },
+    "many_centers_12": {
+      "findMolChiralCenters_includeUnassigned": [
+        [
+          1,
+          "?"
+        ],
+        [
+          3,
+          "?"
+        ],
+        [
+          5,
+          "?"
+        ],
+        [
+          7,
+          "?"
+        ],
+        [
+          9,
+          "?"
+        ],
+        [
+          13,
+          "?"
+        ],
+        [
+          15,
+          "?"
+        ],
+        [
+          17,
+          "?"
+        ],
+        [
+          19,
+          "?"
+        ],
+        [
+          21,
+          "?"
+        ]
+      ],
+      "findMolChiralCenters_assignedOnly": [],
+      "cip_after_assign": [],
+      "enumerate_count": 1024,
+      "enumerate_smiles": [
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+        "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+        "C[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)C(O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](C)O",
+        "C[C@@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@H](O)[C@@H](C)O",
+        "C[C@H](O)[C@H](O)[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](O)[C@@H](C)O",
+        "C[C@@H](O)[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@@H](C)O"
+      ],
+      "molToSmiles_canonical": "CC(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(O)C(C)O",
+      "inchi": "InChI=1S/C13H28O11/c1-3(14)5(16)7(18)9(20)11(22)13(24)12(23)10(21)8(19)6(17)4(2)15/h3-24H,1-2H3"
+    },
+    "invalid_smiles": {
+      "parse": "None"
+    },
+    "empty_smiles": {
+      "parse": "None"
+    }
+  }
+}
