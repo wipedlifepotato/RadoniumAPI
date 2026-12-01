@@ -21,7 +21,9 @@ export function formatErrorDetail(detail) {
 }
 
 export function errorFromResponse(data, response) {
-    const detail = data && typeof data === 'object' ? data.detail : data;
+    const detail = data && typeof data === 'object' && !Array.isArray(data)
+        ? (data.detail ?? data.error ?? data.message ?? data)
+        : data;
     const message = formatErrorDetail(detail) || response?.statusText || `HTTP ${response?.status || 'error'}`;
     const error = new Error(message);
     error.status = response?.status;

@@ -15,6 +15,8 @@ const storedLanguage = localStorage.getItem('lang');
 let currentLanguage = validLanguage(
     languages.includes(queryLanguage) ? queryLanguage : storedLanguage,
 );
+// The legacy inline script declares `var currentLang`; keep that global in sync
+// until the remaining tool handlers are migrated in a later phase.
 window.currentLang = currentLanguage;
 
 export function getCurrentLanguage() {

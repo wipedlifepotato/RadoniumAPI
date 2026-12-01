@@ -41,14 +41,6 @@ export async function apiFetch(input, options = {}) {
     }
 }
 
-export function apiErrorResponse(response, message) {
-    return new Response(JSON.stringify({ detail: message }), {
-        status: response.status,
-        statusText: response.statusText,
-        headers: { 'Content-Type': 'application/json' },
-    });
-}
-
 export async function apiFetchResponse(input, options = {}) {
     const response = await apiFetch(input, options);
     const contentType = response.headers.get('content-type') || '';
@@ -58,9 +50,23 @@ export async function apiFetchResponse(input, options = {}) {
         ? await response.clone().json().catch(() => null)
         : null;
     const message = errorFromResponse(data, response).message;
-    return apiErrorResponse(response, message);
+    // Preserve extra error fields (for example `error`) while replacing the
+    // FastAPI `detail` array/object with a readable string.
+    const normalized = data && typeof data === 'object' && !Array.isArray(data)
+        ? { ...data, detail: message }
+        : { detail: message };
+    return new Response(JSON.stringify(normalized), {
+        status: response.status,
+        statusText: response.statusText,
+        headers: { 'Content-Type': 'application/json' },
+    });
 }
 
+/**
+ * Build a URL for a logical FastAPI path such as `api/get_name` or
+ * `rdkit/api/nmr`. The deployment prefix (`/` locally, `/rdkit/` behind nginx)
+ * is added exactly once. Do not pass an already deployment-prefixed URL.
+ */
 export function buildApiUrl(endpoint, params = {}, { includeLanguage = true, language } = {}) {
     const logicalEndpoint = String(endpoint).replace(/^\/+/, '');
     const url = new URL(`${apiBase}${logicalEndpoint}`, window.location.origin);
@@ -88,12 +94,22 @@ export async function requestJson(endpoint, options = {}) {
     if (response.status === 204) return null;
     const contentType = response.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
+        if (!response.ok) throw errorFromResponse(null, response);
         const unexpected = new Error('Unexpected response format: expected JSON');
         unexpected.name = 'ResponseFormatError';
         unexpected.status = response.status;
         throw unexpected;
     }
-    const data = await response.json();
+    let data;
+    try {
+        data = await response.json();
+    } catch (cause) {
+        const unexpected = new Error('Unexpected response format: invalid JSON');
+        unexpected.name = 'ResponseFormatError';
+        unexpected.status = response.status;
+        unexpected.cause = cause;
+        throw unexpected;
+    }
     if (!response.ok) throw errorFromResponse(data, response);
     return data;
 }

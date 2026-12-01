@@ -8,9 +8,11 @@ import {
     translate,
 } from '../core/i18n.js';
 import { switchTab as switchTabCore } from '../core/tabs.js';
+import { getNMR } from '../tools/nmr.js';
+import { getRetrosynthesis } from '../tools/retro.js';
+import { getToxicity } from '../tools/toxicity.js';
 
-// This is a compatibility bridge for the still-inline legacy tool handlers.
-// Tool extraction is deliberately deferred to the next phase.
+// This is a compatibility bridge for the remaining inline legacy tool handlers.
 window.AppCore = Object.freeze({
     apiBase,
     isLocal,
@@ -27,14 +29,29 @@ window.AppCore = Object.freeze({
     switchTab: switchTabCore,
 });
 
+// Transitional aliases for the still-inline onclick attributes. These names
+// stay global until the markup is switched to module-bound event handlers.
+window.getNMR = getNMR;
+window.getToxicity = getToxicity;
+window.getRetrosynthesis = getRetrosynthesis;
+
 // Route legacy API fetches through the common transport while preserving their
 // already constructed URL and the browser Response interface.
 const originalFetch = window.fetch.bind(window);
+function isLegacyApiRequest(value) {
+    if (typeof value !== 'string') return false;
+    let pathname;
+    try {
+        pathname = new URL(value, window.location.origin).pathname;
+    } catch {
+        return false;
+    }
+    return /^\/(?:api|rdkit\/api|inorg\/api|polarity\/api|rdkit\/(?:rdkit|inorg|polarity)\/api)\//.test(pathname);
+}
+
 window.fetch = (input, options = {}) => {
     const value = typeof input === 'string' ? input : input?.url;
-    if (typeof value === 'string' && /^\/(?:api|rdkit\/api|inorg\/api|polarity\/api|rdkit\/(?:rdkit|inorg|polarity)\/api)\//.test(value)) {
-        return apiFetchResponse(input, options);
-    }
+    if (isLegacyApiRequest(value)) return apiFetchResponse(input, options);
     return originalFetch(input, options);
 };
 

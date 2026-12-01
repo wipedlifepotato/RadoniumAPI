@@ -844,13 +844,9 @@
             window.AppCore.applyTranslations(currentLang);
             return;
         }
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            el.textContent = t(el.getAttribute('data-i18n'));
-        });
-        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-            el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
-        });
-        document.getElementById('lang_btn').textContent = currentLang.toUpperCase();
+        // Keep the served markup intact if the module entry point failed to load.
+        const langButton = document.getElementById('lang_btn');
+        if (langButton) langButton.textContent = currentLang.toUpperCase();
     }
     function toggleLang() {
         if (window.AppCore) {
@@ -956,7 +952,8 @@
                 })();
             nameDiv.innerText = data.name || "Name not found";
         } catch (e) {
-            nameDiv.innerText = e.status === 404 ? "Name not found" : "API Offline";
+            const httpError = e.status && e.name !== 'ResponseFormatError';
+            nameDiv.innerText = httpError ? "Name not found" : "API Offline";
         }
     }
 
@@ -978,7 +975,8 @@
                 })();
             chiralDiv.innerText = `Chiral centers: ${data.centers_count} ${JSON.stringify(data.centers)}`;
         } catch (e) {
-            chiralDiv.innerText = e.status ? "Chiral error" : "API Offline";
+            const httpError = e.status && e.name !== 'ResponseFormatError';
+            chiralDiv.innerText = httpError ? "Chiral error" : "API Offline";
         }
     }
 
@@ -1540,85 +1538,7 @@
 
     // --- NMR Endpoints ---
 
-    async function getNMR() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('nmr_out');
-        if (!smiles) return;
-        out.innerHTML = t('estimatingNMR');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/nmr?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>NMR Prediction</b><br>`;
-                html += `<b>1H NMR (${data.proton_nmr.shifts.length} signals):</b><br>`;
-                html += `<table style="border-collapse: collapse; width: 100%;">`;
-                html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">Group</th><th style="padding: 8px; text-align: left;">Shift (ppm)</th><th style="padding: 8px; text-align: left;">Description</th><th style="padding: 8px; text-align: left;">Mult.</th><th style="padding: 8px; text-align: left;">Int.</th></tr>`;
-                data.proton_nmr.shifts.forEach(s => {
-                    html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">${s.group}</td><td style="padding: 8px;">${s.shift_range[0]}-${s.shift_range[1]}</td><td style="padding: 8px;">${s.description}</td><td style="padding: 8px;">${s.multiplicity}</td><td style="padding: 8px;">${s.integration}</td></tr>`;
-                });
-                html += `</table>`;
-                html += `<br><b>13C NMR (${data.carbon_nmr.shifts.length} signals):</b><br>`;
-                html += `<table style="border-collapse: collapse; width: 100%;">`;
-                html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">Atom</th><th style="padding: 8px; text-align: left;">Shift (ppm)</th><th style="padding: 8px; text-align: left;">Description</th></tr>`;
-                data.carbon_nmr.shifts.forEach(s => {
-                    html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">C-${s.atom_idx}</td><td style="padding: 8px;">${s.shift_range[0]}-${s.shift_range[1]}</td><td style="padding: 8px;">${s.description}</td></tr>`;
-                });
-                html += `</table>`;
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
     // --- Toxicity Endpoints ---
-
-    async function getToxicity() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('tox_out');
-        if (!smiles) return;
-        out.innerHTML = t('assessingToxicity');
-        try {
-            const res = await fetch(`${rdkit_api_h}api/combined_toxicity?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Combined Toxicity Assessment (RDKit + PubChem GHS) (low not that 100% is not harmful!)</b><br>`;
-                html += `<b>Overall Risk:</b> <b style="color:${data.overall_risk === 'HIGH' ? 'red' : data.overall_risk === 'MEDIUM' ? 'orange' : 'green'}">${escapeHtml(data.overall_risk)}</b><br>`;
-                html += `<b>Total Alerts:</b> ${escapeHtml(data.total_alerts)}<br>`;
-                
-                // PubChem GHS Data
-                if (data.pubchem_ghs && data.pubchem_ghs.pubchem_cid) {
-                    html += `<br><b>PubChem GHS Classification:</b> CID ${escapeHtml(data.pubchem_ghs.pubchem_cid)}<br>`;
-                    if (data.pubchem_ghs.high_toxicity_risk) {
-                        html += `<b style="color:red">⚠️ HIGH TOXICITY RISK detected by PubChem</b><br>`;
-                    }
-                    if (data.pubchem_ghs.hazard_statements && data.pubchem_ghs.hazard_statements.length > 0) {
-                        html += `<table style="border-collapse: collapse; width: 100%;">`;
-                        html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">#</th><th style="padding: 8px; text-align: left;">Hazard Statement</th></tr>`;
-                        data.pubchem_ghs.hazard_statements.forEach((h, i) => {
-                            html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">${i + 1}</td><td style="padding: 8px;">${escapeHtml(h)}</td></tr>`;
-                        });
-                        html += `</table>`;
-                    } else {
-                        html += `<i>No GHS hazard statements found in PubChem.</i><br>`;
-                    }
-                } else {
-                    html += `<br><i>PubChem data not available (may be cached or API unavailable).</i><br>`;
-                }
-                
-                // RDKit Alerts
-                if (data.rdkit_alerts && data.rdkit_alerts.length > 0) {
-                    html += `<br><b>RDKit Alerts (Brenk / PAINS):</b><br>`;
-                    html += `<table style="border-collapse: collapse; width: 100%;">`;
-                    html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">#</th><th style="padding: 8px; text-align: left;">Alert</th><th style="padding: 8px; text-align: left;">Source</th></tr>`;
-                    data.rdkit_alerts.forEach((a, i) => {
-                        html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">${i + 1}</td><td style="padding: 8px;">${escapeHtml(a.name)}</td><td style="padding: 8px;">${escapeHtml(a.heading)}</td></tr>`;
-                    });
-                    html += `</table>`;
-                }
-                
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
 
     // --- Inorganic Chemistry Endpoints ---
 
@@ -1740,33 +1660,6 @@
     }
 
     // --- Retrosynthesis Endpoints ---
-
-    async function getRetrosynthesis() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('retro_out');
-        if (!smiles) return;
-        out.innerHTML = t('analyzingRetro');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/retrosynthesis?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>RECAP Rule-based Fragmentation</b><br>`;
-                html += `<b>Terminal fragments:</b> ${escapeHtml(data.fragments_count)}<br><br>`;
-                if (data.fragments_count > 0) {
-                    html += `<table style="border-collapse: collapse; width: 100%;">`;
-                    html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">Fragment</th><th style="padding: 8px; text-align: left;">Formula</th><th style="padding: 8px; text-align: left;">MW</th><th style="padding: 8px; text-align: left;">Attachment Points</th></tr>`;
-                    data.fragments.forEach(f => {
-                        html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px; font-family: monospace;">${escapeHtml(f.smiles)}</td><td style="padding: 8px;">${escapeHtml(f.formula)}</td><td style="padding: 8px;">${escapeHtml(f.molecular_weight)}</td><td style="padding: 8px;">${escapeHtml(f.attachment_points)}</td></tr>`;
-                    });
-                    html += `</table>`;
-                    html += `<p style="font-size: 0.85em; color: #777; margin-top: 4px;">${escapeHtml(data.note || '')}</p>`;
-                } else {
-                    html += `<i>No RECAP-cleavable bonds (amides, esters, ethers, ureas, etc.)</i><br>`;
-                }
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
 
     // --- Conformers Endpoints ---
 
