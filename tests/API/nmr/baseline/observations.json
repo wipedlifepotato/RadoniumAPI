@@ -1,0 +1,2523 @@
+{
+  "retrieved_at": "2026-12-01T10:24:02.103207+00:00",
+  "commit": "18e3d9b930772aa70b5bb188cd371934df3cb083",
+  "branch": "audit/nmr",
+  "python": "3.13.5",
+  "rdkit": "2026.03.1",
+  "probes": {
+    "ethane": {
+      "smiles": "CC",
+      "formula": "C2H6",
+      "inchikey": "OTMSDBZUPAUEDD-UHFFFAOYSA-N",
+      "heavy_atoms": 2,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(3H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(3H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        }
+      ],
+      "endpoint_seconds": 0.01,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CC",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "methanol": {
+      "smiles": "CO",
+      "formula": "CH4O",
+      "inchikey": "OKKJLVBELUTLKV-UHFFFAOYSA-N",
+      "heavy_atoms": 2,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "O",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CO",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "ethanol": {
+      "smiles": "CCO",
+      "formula": "C2H6O",
+      "inchikey": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N",
+      "heavy_atoms": 3,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(2H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(3H)",
+            "O",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CCO",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            }
+          ]
+        }
+      }
+    },
+    "acetic_acid": {
+      "smiles": "CC(=O)O",
+      "formula": "C2H4O2",
+      "inchikey": "QTBSBXVTEAMEQO-UHFFFAOYSA-N",
+      "heavy_atoms": 4,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(3H)",
+            "O",
+            "O"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CC(=O)O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "COOH",
+              "shift_range": [
+                10.5,
+                12.5
+              ],
+              "description": "COOH (carboxylic acid)",
+              "multiplicity": "s",
+              "integration": 1
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                2.0,
+                2.3
+              ],
+              "description": "CH3 adjacent to C=O (acetyl/acetic acid)",
+              "multiplicity": "s",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            }
+          ]
+        }
+      }
+    },
+    "formic_acid": {
+      "smiles": "OC=O",
+      "formula": "CH2O2",
+      "inchikey": "BDAGIHXWWSANSR-UHFFFAOYSA-N",
+      "heavy_atoms": 3,
+      "carbon_environments": [
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "O",
+            "O",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "OC=O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "COOH",
+              "shift_range": [
+                10.5,
+                12.5
+              ],
+              "description": "COOH (carboxylic acid)",
+              "multiplicity": "s",
+              "integration": 1
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            }
+          ]
+        }
+      }
+    },
+    "methyl_formate": {
+      "smiles": "COC=O",
+      "formula": "C2H4O2",
+      "inchikey": "TZIHFWKZFHZASV-UHFFFAOYSA-N",
+      "heavy_atoms": 4,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "O",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "O",
+            "O",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "COC=O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            }
+          ]
+        }
+      }
+    },
+    "lactic_acid": {
+      "smiles": "CC(O)C(=O)O",
+      "formula": "C3H6O3",
+      "inchikey": "JVTAAEKCZFNVCJ-UHFFFAOYSA-N",
+      "heavy_atoms": 6,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(1H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(3H)",
+            "O",
+            "C(0H)",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        },
+        {
+          "idx": 3,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(1H)",
+            "O",
+            "O"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CC(O)C(=O)O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "COOH",
+              "shift_range": [
+                10.5,
+                12.5
+              ],
+              "description": "COOH (carboxylic acid)",
+              "multiplicity": "s",
+              "integration": 1
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                25,
+                60
+              ],
+              "description": "CH (methine) or quaternary carbon"
+            },
+            {
+              "atom_idx": 3,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            }
+          ]
+        }
+      }
+    },
+    "propanoic_acid": {
+      "smiles": "CCC(=O)O",
+      "formula": "C3H6O2",
+      "inchikey": "XBDQKXXYIPTUBI-UHFFFAOYSA-N",
+      "heavy_atoms": 5,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(2H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(3H)",
+            "C(0H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(2H)",
+            "O",
+            "O"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CCC(=O)O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "COOH",
+              "shift_range": [
+                10.5,
+                12.5
+              ],
+              "description": "COOH (carboxylic acid)",
+              "multiplicity": "s",
+              "integration": 1
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            }
+          ]
+        }
+      }
+    },
+    "ethyl_acetate": {
+      "smiles": "CCOC(C)=O",
+      "formula": "C4H8O2",
+      "inchikey": "XEKOWRVHYACXOJ-UHFFFAOYSA-N",
+      "heavy_atoms": 6,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(2H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(3H)",
+            "O",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        },
+        {
+          "idx": 3,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "O",
+            "C(3H)",
+            "O"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        },
+        {
+          "idx": 4,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CCOC(C)=O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                2.0,
+                2.3
+              ],
+              "description": "CH3 adjacent to C=O (acetyl/acetic acid)",
+              "multiplicity": "s",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 3,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            },
+            {
+              "atom_idx": 4,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "acetone": {
+      "smiles": "CC(C)=O",
+      "formula": "C3H6O",
+      "inchikey": "CSCPPACGZOOCGX-UHFFFAOYSA-N",
+      "heavy_atoms": 4,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(3H)",
+            "C(3H)",
+            "O"
+          ],
+          "vicinal_h": 6,
+          "n_plus_1_label": " septet"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CC(C)=O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                2.0,
+                2.3
+              ],
+              "description": "CH3 adjacent to C=O (acetyl/acetic acid)",
+              "multiplicity": "s",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                2.0,
+                2.3
+              ],
+              "description": "CH3 adjacent to C=O (acetyl/acetic acid)",
+              "multiplicity": "s",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                190,
+                220
+              ],
+              "description": "C=O (ketone / aldehyde)"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "acetaldehyde": {
+      "smiles": "CC=O",
+      "formula": "C2H4O",
+      "inchikey": "IKHGUXGNUITLKF-UHFFFAOYSA-N",
+      "heavy_atoms": 3,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(1H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(3H)",
+            "O",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CC=O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                2.0,
+                2.3
+              ],
+              "description": "CH3 adjacent to C=O (acetyl/acetic acid)",
+              "multiplicity": "s",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                190,
+                220
+              ],
+              "description": "C=O (ketone / aldehyde)"
+            }
+          ]
+        }
+      }
+    },
+    "2_butanone": {
+      "smiles": "CCC(C)=O",
+      "formula": "C4H8O",
+      "inchikey": "ZWEHNKRNPOVVGH-UHFFFAOYSA-N",
+      "heavy_atoms": 5,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(2H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(3H)",
+            "C(0H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(2H)",
+            "C(3H)",
+            "O"
+          ],
+          "vicinal_h": 5,
+          "n_plus_1_label": " sextet"
+        },
+        {
+          "idx": 3,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CCC(C)=O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                2.0,
+                2.3
+              ],
+              "description": "CH3 adjacent to C=O (acetyl/acetic acid)",
+              "multiplicity": "s",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                190,
+                220
+              ],
+              "description": "C=O (ketone / aldehyde)"
+            },
+            {
+              "atom_idx": 3,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "isopropanol": {
+      "smiles": "CC(C)O",
+      "formula": "C3H8O",
+      "inchikey": "KFZMGEQAYNKOFK-UHFFFAOYSA-N",
+      "heavy_atoms": 4,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(1H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(3H)",
+            "C(3H)",
+            "O",
+            "H"
+          ],
+          "vicinal_h": 6,
+          "n_plus_1_label": " septet"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(1H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CC(C)O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                25,
+                60
+              ],
+              "description": "CH (methine) or quaternary carbon"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "tert_butanol": {
+      "smiles": "CC(C)(C)O",
+      "formula": "C4H10O",
+      "inchikey": "DKGAVHZHDRPRBM-UHFFFAOYSA-N",
+      "heavy_atoms": 5,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(3H)",
+            "C(3H)",
+            "C(3H)",
+            "O"
+          ],
+          "vicinal_h": 9,
+          "n_plus_1_label": "complex(9)"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 3,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CC(C)(C)O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                25,
+                60
+              ],
+              "description": "CH (methine) or quaternary carbon"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 3,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "propene": {
+      "smiles": "C=CC",
+      "formula": "C3H6",
+      "inchikey": "QQONPFPTGQHPMA-UHFFFAOYSA-N",
+      "heavy_atoms": 3,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(1H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(2H)",
+            "C(3H)",
+            "H"
+          ],
+          "vicinal_h": 5,
+          "n_plus_1_label": " sextet"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(1H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "C=CC",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                25,
+                60
+              ],
+              "description": "CH (methine) or quaternary carbon"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "1_bromopropane": {
+      "smiles": "CCCBr",
+      "formula": "C3H7Br",
+      "inchikey": "CYNYIHKIEHGYOZ-UHFFFAOYSA-N",
+      "heavy_atoms": 4,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(2H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(3H)",
+            "C(2H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 5,
+          "n_plus_1_label": " sextet"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(2H)",
+            "Br",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CCCBr",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            }
+          ]
+        }
+      }
+    },
+    "ethylamine": {
+      "smiles": "CCN",
+      "formula": "C2H7N",
+      "inchikey": "QUSNBJAOOMFDIB-UHFFFAOYSA-N",
+      "heavy_atoms": 3,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(2H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(3H)",
+            "N",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CCN",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            }
+          ]
+        }
+      }
+    },
+    "glycine": {
+      "smiles": "NCC(=O)O",
+      "formula": "C2H5NO2",
+      "inchikey": "DHMQDGOQFOQNFH-UHFFFAOYSA-N",
+      "heavy_atoms": 5,
+      "carbon_environments": [
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "N",
+            "C(0H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(2H)",
+            "O",
+            "O"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "NCC(=O)O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "COOH",
+              "shift_range": [
+                10.5,
+                12.5
+              ],
+              "description": "COOH (carboxylic acid)",
+              "multiplicity": "s",
+              "integration": 1
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            }
+          ]
+        }
+      }
+    },
+    "benzene": {
+      "smiles": "c1ccccc1",
+      "formula": "C6H6",
+      "inchikey": "UHOVQNZJYSORNB-UHFFFAOYSA-N",
+      "heavy_atoms": 6,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 3,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 4,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 5,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "c1ccccc1",
+        "proton_nmr": {
+          "shifts": []
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 3,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 4,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 5,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            }
+          ]
+        }
+      }
+    },
+    "toluene": {
+      "smiles": "Cc1ccccc1",
+      "formula": "C7H8",
+      "inchikey": "YXFVVABEGXRONW-UHFFFAOYSA-N",
+      "heavy_atoms": 7,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(3H)",
+            "C(1H)",
+            "C(1H)"
+          ],
+          "vicinal_h": 5,
+          "n_plus_1_label": " sextet"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(0H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 3,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 4,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 5,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 6,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(0H)",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "Cc1ccccc1",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 3,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 4,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 5,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 6,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            }
+          ]
+        }
+      }
+    },
+    "aspirin": {
+      "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "formula": "C9H8O4",
+      "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+      "heavy_atoms": 13,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "C(0H)",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(3H)",
+            "O",
+            "O"
+          ],
+          "vicinal_h": 3,
+          "n_plus_1_label": "q"
+        },
+        {
+          "idx": 4,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "O",
+            "C(1H)",
+            "C(0H)"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 5,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(0H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 6,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 7,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(1H)",
+            "H"
+          ],
+          "vicinal_h": 2,
+          "n_plus_1_label": "t"
+        },
+        {
+          "idx": 8,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "C(1H)",
+            "C(0H)",
+            "H"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 9,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(1H)",
+            "C(0H)",
+            "C(0H)"
+          ],
+          "vicinal_h": 1,
+          "n_plus_1_label": "d"
+        },
+        {
+          "idx": 10,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(0H)",
+            "O",
+            "O"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.004,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "COOH",
+              "shift_range": [
+                10.5,
+                12.5
+              ],
+              "description": "COOH (carboxylic acid)",
+              "multiplicity": "s",
+              "integration": 1
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                2.0,
+                2.3
+              ],
+              "description": "CH3 adjacent to C=O (acetyl/acetic acid)",
+              "multiplicity": "s",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            },
+            {
+              "atom_idx": 4,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 5,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 6,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 7,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 8,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 9,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 10,
+              "shift_range": [
+                165,
+                185
+              ],
+              "description": "C=O (carboxylic acid / ester)"
+            }
+          ]
+        }
+      }
+    },
+    "caffeine": {
+      "smiles": "Cn1cnc2c1c(=O)n(C)c(=O)n2C",
+      "formula": "C8H10N4O2",
+      "inchikey": "RYYVLZVUVIJVGH-UHFFFAOYSA-N",
+      "heavy_atoms": 14,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "N",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 1,
+          "neighbours": [
+            "N",
+            "N",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 4,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "N",
+            "C(0H)",
+            "N"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 5,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(0H)",
+            "C(0H)",
+            "N"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 6,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "C(0H)",
+            "O",
+            "N"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 9,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "N",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 10,
+          "symbol": "C",
+          "h": 0,
+          "neighbours": [
+            "N",
+            "O",
+            "N"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        },
+        {
+          "idx": 13,
+          "symbol": "C",
+          "h": 3,
+          "neighbours": [
+            "N",
+            "H",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 0,
+          "n_plus_1_label": "s"
+        }
+      ],
+      "endpoint_seconds": 0.003,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "Cn1cnc2c1c(=O)n(C)c(=O)n2C",
+        "proton_nmr": {
+          "shifts": [
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            },
+            {
+              "group": "CH3",
+              "shift_range": [
+                0.8,
+                1.2
+              ],
+              "description": "CH3 (aliphatic methyl)",
+              "multiplicity": "t",
+              "integration": 3
+            }
+          ]
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 4,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 5,
+              "shift_range": [
+                110,
+                160
+              ],
+              "description": "Aromatic C"
+            },
+            {
+              "atom_idx": 6,
+              "shift_range": [
+                190,
+                220
+              ],
+              "description": "C=O (ketone / aldehyde)"
+            },
+            {
+              "atom_idx": 9,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            },
+            {
+              "atom_idx": 10,
+              "shift_range": [
+                190,
+                220
+              ],
+              "description": "C=O (ketone / aldehyde)"
+            },
+            {
+              "atom_idx": 13,
+              "shift_range": [
+                10,
+                30
+              ],
+              "description": "CH3 (methyl)"
+            }
+          ]
+        }
+      }
+    },
+    "cyclohexane": {
+      "smiles": "C1CCCCC1",
+      "formula": "C6H12",
+      "inchikey": "XDTMQSROBMDMFD-UHFFFAOYSA-N",
+      "heavy_atoms": 6,
+      "carbon_environments": [
+        {
+          "idx": 0,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(2H)",
+            "C(2H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 4,
+          "n_plus_1_label": " quintet"
+        },
+        {
+          "idx": 1,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(2H)",
+            "C(2H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 4,
+          "n_plus_1_label": " quintet"
+        },
+        {
+          "idx": 2,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(2H)",
+            "C(2H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 4,
+          "n_plus_1_label": " quintet"
+        },
+        {
+          "idx": 3,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(2H)",
+            "C(2H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 4,
+          "n_plus_1_label": " quintet"
+        },
+        {
+          "idx": 4,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(2H)",
+            "C(2H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 4,
+          "n_plus_1_label": " quintet"
+        },
+        {
+          "idx": 5,
+          "symbol": "C",
+          "h": 2,
+          "neighbours": [
+            "C(2H)",
+            "C(2H)",
+            "H",
+            "H"
+          ],
+          "vicinal_h": 4,
+          "n_plus_1_label": " quintet"
+        }
+      ],
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 200,
+      "body": {
+        "smiles": "C1CCCCC1",
+        "proton_nmr": {
+          "shifts": []
+        },
+        "carbon_nmr": {
+          "shifts": [
+            {
+              "atom_idx": 0,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 1,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 2,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 3,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 4,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            },
+            {
+              "atom_idx": 5,
+              "shift_range": [
+                15,
+                45
+              ],
+              "description": "CH2 (methylene)"
+            }
+          ]
+        }
+      }
+    },
+    "invalid": {
+      "smiles": "C1CC(",
+      "endpoint_seconds": 0.002,
+      "endpoint_status": 400,
+      "body": {
+        "detail": "Invalid SMILES string"
+      }
+    }
+  }
+}

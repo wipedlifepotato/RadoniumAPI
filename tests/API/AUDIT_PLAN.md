@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 0 | Среда, pytest, baseline | критический | DONE — 288 passed / 10 skipped |
 | 1 | SMILES / стереохимия (`/stereoisomers`, `/api/get_chiral`, подсветка) | критический | AUDITING |
-| 2 | ЯМР | критический | NOT AUDITED |
+| 2 | ЯМР | критический | PARTIALLY VERIFIED (`audit/nmr`: 36 новых тестов, полный набор 352 passed / 10 skipped) |
 | 3 | Конформации / 3D | высокий | NOT AUDITED |
 | 4 | Дескрипторы, pKa, кольца | высокий | NOT AUDITED |
 | 5 | MS, токсичность, ретросинтез, таутомеры | высокий | NOT AUDITED |
