@@ -1932,7 +1932,7 @@ def assess_toxicity(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Ретросинтез (RDKit RECAP)
+# RECAP-фрагментация
 # ─────────────────────────────────────────────────────────────────────────────
 
 
@@ -1942,12 +1942,14 @@ def retrosynthetic_analysis(
     lang: str = Depends(get_lang),
 ):
     """
-    Retrosynthetic analysis of a molecule with the RECAP algorithm
+    Rule-based RECAP fragmentation of a molecule.
     (Retrosynthetic Combinatorial Analysis Procedure).
 
     Breaks bonds according to standard rules (amides, esters, ethers,
-    ureas, sulfonamides, etc.) and returns the terminal precursor fragments —
-    only the leaves of the hierarchical decomposition tree.
+    ureas, sulfonamides, etc.) and returns the terminal fragments —
+    only the leaves of the hierarchical decomposition tree. This is a
+    structural decomposition, not a validated synthetic route or feasibility
+    assessment.
     """
     try:
         m = Molecule(smiles)
@@ -1963,12 +1965,15 @@ def retrosynthetic_analysis(
             return {
                 "smiles": smiles,
                 "decomposable": False,
+                "method": "RECAP",
+                "result_type": "rule_based_fragmentation",
                 "fragments_count": 0,
                 "fragments": [],
+                "note": get_text("retro_note", lang),
             }
 
-        # GetLeaves() — только конечные фрагменты (листья дерева).
-        # GetAllChildren() вернул бы ВСЕ узлы, включая промежуточные.
+        # GetLeaves() returns only terminal fragments. RDKit's hierarchy node
+        # does not expose a stable public identifier for each broken bond.
         leaves = recap_tree.GetLeaves()
 
         fragments = []
@@ -1994,6 +1999,8 @@ def retrosynthetic_analysis(
         return {
             "smiles": smiles,
             "decomposable": bool(fragments),
+            "method": "RECAP",
+            "result_type": "rule_based_fragmentation",
             "fragments_count": len(fragments),
             "fragments": fragments,
             "note": get_text("retro_note", lang),

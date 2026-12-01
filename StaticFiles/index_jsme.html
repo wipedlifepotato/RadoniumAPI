@@ -510,13 +510,13 @@
         </div>
     </div>
 
-    <!-- Retrosynthesis Tools -->
+    <!-- RECAP Fragmentation Tools -->
     <div id="tab-retro" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getRetrosynthesis()" data-i18n="retroBtn">Retrosynthetic Analysis</button>
+                <button class="btn-tool" onclick="getRetrosynthesis()" data-i18n="retroBtn">RECAP Fragmentation</button>
             </div>
-            <div id="retro_out" class="output-box">Retrosynthesis suggestions will appear here...</div>
+            <div id="retro_out" class="output-box">RECAP fragments will appear here...</div>
         </div>
     </div>
 
@@ -985,7 +985,7 @@
             gettingOrbitals: 'Получение электронной конфигурации...',
             checkingSolubility: 'Проверка растворимости...',
             analyzingRedox: 'Анализ ОВР...',
-            analyzingRetro: 'Анализ ретросинтетических путей...',
+            analyzingRetro: 'Разбор фрагментации RECAP...',
             generatingConformers: 'Генерация конформеров...',
             generatingSVG: 'Генерация SVG...',
             calculatingMS: 'Расчёт масс-спектра...',
@@ -1000,7 +1000,7 @@
             tox: 'Токсичность',
             toxBtn: 'Оценка токсичности',
             retro: 'Ретро',
-            retroBtn: 'Ретросинтетический анализ',
+            retroBtn: 'Фрагментация RECAP',
             conf: 'Конформеры',
             confBtn: 'Генерация конформеров',
             export: 'Экспорт',
@@ -1218,7 +1218,7 @@
             gettingOrbitals: 'Getting electron configuration...',
             checkingSolubility: 'Checking solubility...',
             analyzingRedox: 'Analyzing redox reaction...',
-            analyzingRetro: 'Analyzing retrosynthetic pathways...',
+            analyzingRetro: 'Analyzing RECAP fragmentation...',
             generatingConformers: 'Generating conformers...',
             generatingSVG: 'Generating SVG...',
             calculatingMS: 'Calculating mass spectrum...',
@@ -1233,7 +1233,7 @@
             tox: 'Toxicity',
             toxBtn: 'Toxicity Assessment',
             retro: 'Retro',
-            retroBtn: 'Retrosynthetic Analysis',
+            retroBtn: 'RECAP Fragmentation',
             conf: 'Conformers',
             confBtn: 'Generate Conformers',
             export: 'Export',
@@ -1451,7 +1451,7 @@
             gettingOrbitals: 'Отримання електронної конфігурації...',
             checkingSolubility: 'Перевірка розчинності...',
             analyzingRedox: 'Аналіз ОВР...',
-            analyzingRetro: 'Аналіз ретросинтетичних шляхів...',
+            analyzingRetro: 'Розбір фрагментації RECAP...',
             generatingConformers: 'Генерація конформерів...',
             generatingSVG: 'Генерація SVG...',
             calculatingMS: 'Розрахунок мас-спектра...',
@@ -1466,7 +1466,7 @@
             tox: 'Токсичність',
             toxBtn: 'Оцінка токсичності',
             retro: 'Ретро',
-            retroBtn: 'Ретросинтетичний Аналіз',
+            retroBtn: 'Фрагментація RECAP',
             conf: 'Конформери',
             confBtn: 'Генерація конформерів',
             export: 'Експорт',
@@ -1684,7 +1684,7 @@
             gettingOrbitals: 'Obteniendo configuración electrónica...',
             checkingSolubility: 'Verificando solubilidad...',
             analyzingRedox: 'Analizando reacción redox...',
-            analyzingRetro: 'Analizando vías retrosintéticas...',
+            analyzingRetro: 'Analizando la fragmentación RECAP...',
             generatingConformers: 'Generando confórmeros...',
             generatingSVG: 'Generando SVG...',
             calculatingMS: 'Calculando espectro de masas...',
@@ -1699,7 +1699,7 @@
             tox: 'Toxicidad',
             toxBtn: 'Evaluación de Toxicidad',
             retro: 'Retro',
-            retroBtn: 'Análisis Retrosintético',
+            retroBtn: 'Fragmentación RECAP',
             conf: 'Confórmeros',
             confBtn: 'Generar Confórmeros',
             export: 'Exportar',
@@ -2655,8 +2655,8 @@
             const res = await fetch(`${rdkit_api_h}rdkit/api/retrosynthesis?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
             const data = await res.json();
             if (res.ok) {
-                let html = `<b>RECAP Retrosynthetic Analysis</b><br>`;
-                html += `<b>Building blocks:</b> ${escapeHtml(data.fragments_count)}<br><br>`;
+                let html = `<b>RECAP Rule-based Fragmentation</b><br>`;
+                html += `<b>Terminal fragments:</b> ${escapeHtml(data.fragments_count)}<br><br>`;
                 if (data.fragments_count > 0) {
                     html += `<table style="border-collapse: collapse; width: 100%;">`;
                     html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">Fragment</th><th style="padding: 8px; text-align: left;">Formula</th><th style="padding: 8px; text-align: left;">MW</th><th style="padding: 8px; text-align: left;">Attachment Points</th></tr>`;
