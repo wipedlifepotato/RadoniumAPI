@@ -10,6 +10,9 @@ import {
 import { switchTab as switchTabCore } from '../core/tabs.js';
 import { getNMR } from '../tools/nmr.js';
 import { getRetrosynthesis } from '../tools/retro.js';
+import { getScaffold } from '../tools/scaffold.js';
+import { getStereoisomers } from '../tools/stereoisomers.js';
+import { getTautomers } from '../tools/tautomers.js';
 import { getToxicity } from '../tools/toxicity.js';
 
 // This is a compatibility bridge for the remaining inline legacy tool handlers.
@@ -34,6 +37,9 @@ window.AppCore = Object.freeze({
 window.getNMR = getNMR;
 window.getToxicity = getToxicity;
 window.getRetrosynthesis = getRetrosynthesis;
+window.getTautomers = getTautomers;
+window.getStereoisomers = getStereoisomers;
+window.getScaffold = getScaffold;
 
 // Route legacy API fetches through the common transport while preserving their
 // already constructed URL and the browser Response interface.

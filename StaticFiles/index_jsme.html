@@ -1772,45 +1772,7 @@
 
     // --- Tautomers Endpoints ---
 
-    async function getTautomers() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('tautomers_out');
-        if (!smiles) return;
-        out.innerHTML = t('enumeratingTautomers');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/tautomers?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Tautomers (${escapeHtml(data.count)} found)</b><br>`;
-                html += `<b>Canonical:</b> ${escapeHtml(data.canonical_tautomer)}<br><br>`;
-                html += `<b>All Tautomers:</b><br>`;
-                data.tautomers.forEach((t, i) => {
-                    html += `• ${i + 1}. ${escapeHtml(t)}<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
     // --- Scaffold Endpoints ---
-
-    async function getScaffold() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('scaffold_out');
-        const svgPreview = document.getElementById('scaffold_svg');
-        if (!smiles) return;
-        out.innerHTML = t('extractingScaffold');
-        svgPreview.style.display = 'none';
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/scaffold?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `<b>Bemis-Murcko Scaffold:</b> ${escapeHtml(data.scaffold_smiles)}`;
-                svgPreview.innerHTML = `<img alt="scaffold" style="max-width:100%" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(data.scaffold_svg)}">`;
-                svgPreview.style.display = 'block';
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
 
     // --- Cluster Endpoints ---
 
@@ -1843,26 +1805,6 @@
     }
 
     // --- Stereoisomers Endpoints ---
-
-    async function getStereoisomers() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('stereo_out');
-        if (!smiles) return;
-        out.innerHTML = t('enumeratingStereo');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/stereoisomers?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Stereoisomers (${escapeHtml(data.count)} found)</b><br>`;
-                html += `<b>Chiral centers (N):</b> ${escapeHtml(data.chiral_centers_count)}<br>`;
-                html += `<b>Formula:</b> ${escapeHtml(data.formula)}<br><br>`;
-                data.stereoisomers.forEach((s, i) => {
-                    html += `• ${i + 1}. ${escapeHtml(s)}<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
 
     // --- Ring Conformation Endpoints ---
 
