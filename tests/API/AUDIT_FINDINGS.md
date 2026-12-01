@@ -86,3 +86,54 @@
 - `/api/similarity`, `/compare`, `/cluster` не используют `useChirality=True`; энантиомеры дают одинаковые отпечатки. Спецификация ожидаемого поведения отсутствует → не исправлять без доказательства.
 - `/api/convert` отдаёт `canonical_smiles` без стерео (явно помечено в коде), стерео есть в `isomeric_smiles` — это заявленное поведение, не баг.
 - Канонические SMILES нестабильны между версиями RDKit: https://www.rdkit.org/docs/BackwardsIncompatibleChanges.html — тесты не должны сравнивать конкретные строки канонических SMILES между версиями.
+
+## Этап 2 — ЯМР (`/rdkit/api/nmr`)
+
+Все источники получены **2026-12-01**, Observations: `nmr/baseline/observations.json` (24 зонда, commit `18e3d9b`).
+
+### Источники (уровень S)
+
+| Источник | Цитата | Что обосновывает |
+|---|---|---|
+| OpenStax 13.6 https://openstax.org/books/organic-chemistry/pages/13-6-spin-spin-splitting-in-1h-nmr-spectra | *"As a general rule, called the n + 1 rule, protons that have n equivalent neighboring protons show n + 1 peaks in their NMR spectrum."*; *"RULE 1 Chemically equivalent protons don't show spin–spin splitting."*; Table 13.4: 0 Singlet, 1 Doublet, 2 Triplet, 3 Quartet, 6 Septet | F-10, F-11 |
+| OpenStax 13.7 https://openstax.org/books/organic-chemistry/pages/13-7-1h-nmr-spectroscopy-and-proton-equivalence | *"the six –CH3 hydrogens on C1 and C4 are identical ... and would show an identical NMR absorption"*; *"The doublet is due to signal splitting of the six equivalent methyl protons by the single –CHBr– proton ... Integration confirms the expected 6 : 1 ratio."* | F-11 |
+| OpenStax 13.4 https://openstax.org/books/organic-chemistry/pages/13-4-chemical-shifts-in-1h-nmr-spectroscopy | Table 13.3: `Alkyl (primary) —CH3 0.7–1.3`, `Alkyl (secondary) —CH2— 1.2–1.6`, `Alcohol, ether 3.3–4.5`, `Aryl Ar—H 6.5–8.0`, `Aldehyde 9.7–10.0`, `Carboxylic acid 11.0–12.0`, `Methyl ketone 2.0–2.4`; *"The –OCH3 protons absorb around 3.5 to 4.0 δ because they are on carbon bonded to oxygen."* | F-12, F-13 |
+| OpenStax 13.11 https://openstax.org/books/organic-chemistry/pages/13-11-characteristics-of-13c-nmr-spectroscopy | *"Carbons bonded to oxygen, nitrogen, or halogen absorb downfield (to the left) of typical alkane carbons."*; *"sp3-hybridized carbons generally absorb from 0 to 90 δ, while sp2 carbons absorb from 110 to 220 δ."*; ethyl acrylate: *"The actual absorptions are at 14.1, 60.5, 128.5, 130.3, and 166.0 δ."*; *"a single sharp resonance line is observed for each different carbon atom."* | F-14, F-11 |
+
+### F-10. Мультиплетность захардкожена
+
+- **Уровень:** C + S. **Статус:** BUG CONFIRMED.
+- Код: `rdkit_router.py:1519` — `"multiplicity": "s" if is_near_carbonyl else "t"`.
+- Наблюдения: молочная кислота CH3 (1 соседний H) → `t`, должен `d`; изопропанол (1 соседний H) → `t`, должен `d`; трет-бутанол (0 соседних H) → `t`, должен `s`; метанол и метилформиат (0) → `t`, должен `s`; ацетальдегид (1) → `s`, должен `d`.
+- Контроль: этанол и пропионовая кислота дают `t` случайно (2 соседних H) — characterization сохраняется.
+- **Минимальное исправление:** считать `n` по соседним неэквивалентным H; `s/d/t/q/septet/m`.
+
+### F-11. Эквивалентные протоны и симметричные углероды дублируются
+
+- **Уровень:** C + S. **Статус:** BUG CONFIRMED.
+- Наблюдения: трет-бутанол — 3 строки CH3 по 3H вместо одной на 9H; ацетон/изопропанол — 2 строки по 3H вместо одной на 6H; бензол — 6 линий 13C вместо одной.
+- **Минимальное исправление:** группировать по каноническому рангу RDKit, суммировать `integration`, для 13C оставлять одного представителя.
+
+### F-12. Не обнаруживаются целые классы протонов
+
+- **Уровень:** C + S. **Статус:** BUG CONFIRMED.
+- Бензол и циклогексан → `proton_nmr.shifts == []`; этанол не возвращает CH2, лактозо-подобные сахара — ни одного CH/O-CH; молочная кислота не возвращает CH. При этом в `locales/*.ini` уже есть неиспользуемые ключи `nmr_methylene`, `nmr_methine`, `nmr_methoxy`, `nmr_alpha_oxygen`, `nmr_alkene`, `nmr_aromatic`, `nmr_aldehyde`, а README обещает оценку 1H-сдвигов.
+- **Минимальное исправление:** добавить обработку CH2/CH/O-CH/OCH3/Ar-H/CHO через уже существующие локализованные ключи; схема ответа не меняется.
+
+### F-13. Метокси- и O-алкильные протоны получают алифатический диапазон
+
+- **Уровень:** C + S. **Статус:** BUG CONFIRMED.
+- Метилформиат `COC=O`: OCH3 → `[0.8, 1.2]` + `t`; реально ~3.5–4.0 и синглет. OpenStax 13.4: *"The –OCH3 protons absorb around 3.5 to 4.0 δ"*.
+- **Минимальное исправление:** диапазон `3.3–4.5`, мультиплетность по n+1.
+
+### F-14. 13C при гетероатоме не смещён вниз по полю
+
+- **Уровень:** C + S. **Статус:** BUG CONFIRMED.
+- Этанол CH2 → `[15, 45]`; метанол → `[10, 30]`; OpenStax: O–C в этилакрилате `60.5 δ`, *"Carbons bonded to oxygen, nitrogen, or halogen absorb downfield"*.
+- **Минимальное исправление:** отдельный диапазон `[50, 90]` для углерода, связанного с O/N/галогеном одиночной связью; алкены → `[110, 160]`.
+
+### Не подтверждено / не исправляется
+
+- Точные J-константы: потребовали бы новое поле ответа (запрещено).
+- OH/NH за исключением COOH: обменные протоны; OpenStax 13.6 называет OH *"broad one-proton singlet"*. В этой итерации не добавляются, ограничение зафиксировано в SPEC.
+- Суб-агент по научным источникам завершился ошибкой «Free usage limit reached»; все цитаты выше получены напрямую основным агентом.

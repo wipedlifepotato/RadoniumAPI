@@ -1462,84 +1462,160 @@ def estimate_nmr(
     smiles: str = Query(..., description=get_text("param_smiles")),
     lang: str = Depends(get_lang),
 ):
-    """Heuristic estimate of NMR chemical shifts that takes the chemical environment into account."""
+    """Heuristic estimate of 1H and 13C NMR chemical shifts.
+
+    Ranges are approximate; multiplicity uses the n + 1 rule with n equal to
+    the number of non-equivalent neighbouring protons. Chemically equivalent
+    protons are reported as one signal with summed integration; equivalent
+    carbons give one 13C line. OH/NH protons (except COOH) are not predicted
+    because they exchange and usually give broad signals. This is a heuristic,
+    not a database of measured spectra.
+    """
     try:
         m = Molecule(smiles)
         if m.m is None:
             raise ValueError(get_text("invalid_smiles", lang))
 
         mol = Chem.AddHs(m.m)
+        ranks = list(Chem.CanonicalRankAtoms(mol, breakTies=False))
 
-        # 1H ЯМР: анализ по функциональным центрам и метильным/метиленовым группам
+        multiplicity_by_n = {0: "s", 1: "d", 2: "t", 3: "q", 6: "septet"}
+
+        def multiplicity(n):
+            return multiplicity_by_n.get(n, "m")
+
+        def vicinal_non_equivalent(h_indices):
+            """Count H on adjacent carbons excluding equivalent protons."""
+            own = set(h_indices)
+            seen = set()
+            total = 0
+            for h_idx in h_indices:
+                h_atom = mol.GetAtomWithIdx(h_idx)
+                heavy = h_atom.GetNeighbors()[0]
+                for neighbour in heavy.GetNeighbors():
+                    if neighbour.GetAtomicNum() != 6:
+                        continue
+                    for adjacent_h in neighbour.GetNeighbors():
+                        idx = adjacent_h.GetIdx()
+                        if (
+                            adjacent_h.GetAtomicNum() == 1
+                            and idx not in own
+                            and idx not in seen
+                        ):
+                            seen.add(idx)
+                            total += 1
+            return total
+
         proton_shifts = []
-        
-        # 1. Поиск карбоновых кислот (-COOH)
+
+        # Карбоновая кислота: протон на O даёт широкий синглет.
         acid_pattern = Chem.MolFromSmarts("[CX3](=O)[OX2H1]")
         if acid_pattern:
+            acid_h = set()
             for match in mol.GetSubstructMatches(acid_pattern):
-                h_idx = match[2] # Индекс протона у кислорода в базовом патерне или найдем через соседи
                 oxy_atom = mol.GetAtomWithIdx(match[2])
                 for n in oxy_atom.GetNeighbors():
                     if n.GetAtomicNum() == 1:
-                        proton_shifts.append({
-                            "group": "COOH",
-                            "shift_range": [10.5, 12.5],
-                            "description": get_text("nmr_cooh", lang),
-                            "multiplicity": "s",
-                            "integration": 1
-                        })
+                        acid_h.add(n.GetIdx())
+            if acid_h:
+                proton_shifts.append({
+                    "group": "COOH",
+                    "shift_range": [10.5, 12.5],
+                    "description": get_text("nmr_cooh", lang),
+                    "multiplicity": "s",
+                    "integration": len(acid_h),
+                })
 
-        # 2. Поиск метильных групп (-CH3)
-        methyl_pattern = Chem.MolFromSmarts("[CX4H3]")
-        if methyl_pattern:
-            for match in mol.GetSubstructMatches(methyl_pattern):
-                c_atom = mol.GetAtomWithIdx(match[0])
-                # Проверим, примыкает ли к карбонилу (например, ацетаты/уксусная кислота)
-                is_near_carbonyl = False
-                for n in c_atom.GetNeighbors():
-                    if n.GetAtomicNum() == 6:
-                        for nn in n.GetNeighbors():
-                            if nn.GetAtomicNum() == 8 and mol.GetBondBetweenAtoms(n.GetIdx(), nn.GetIdx()).GetBondType() == Chem.BondType.DOUBLE:
-                                is_near_carbonyl = True
-                
-                if is_near_carbonyl:
-                    shift_range = [2.0, 2.3]
-                    desc = get_text("nmr_ch3_near_carbonyl", lang)
-                else:
-                    shift_range = [0.8, 1.2]
-                    desc = get_text("nmr_ch3_aliphatic", lang)
+        def carbon_group(heavy):
+            """(group label, shift range, localization key) for C-bound H."""
+            neighbours = heavy.GetNeighbors()
+            h_count = sum(1 for n in neighbours if n.GetAtomicNum() == 1)
+            hetero = any(
+                n.GetAtomicNum() in (7, 8, 9, 17, 35, 53)
+                and mol.GetBondBetweenAtoms(heavy.GetIdx(), n.GetIdx()).GetBondType()
+                == Chem.BondType.SINGLE
+                for n in neighbours
+            )
+            carbonyl = any(
+                n.GetAtomicNum() == 6
+                and any(
+                    nn.GetAtomicNum() == 8
+                    and mol.GetBondBetweenAtoms(n.GetIdx(), nn.GetIdx()).GetBondType()
+                    == Chem.BondType.DOUBLE
+                    for nn in n.GetNeighbors()
+                )
+                for n in neighbours
+            )
+            aldehydic = any(
+                n.GetAtomicNum() == 8
+                and mol.GetBondBetweenAtoms(heavy.GetIdx(), n.GetIdx()).GetBondType()
+                == Chem.BondType.DOUBLE
+                for n in neighbours
+            )
+            if heavy.GetIsAromatic():
+                return "Ar-H", [6.5, 8.0], "nmr_aromatic"
+            if aldehydic:
+                return "CHO", [9.7, 10.0], "nmr_aldehyde"
+            if hetero:
+                if h_count == 3:
+                    return "OCH3", [3.3, 4.5], "nmr_methoxy"
+                label = "CH-O" if h_count == 1 else "CH2-O"
+                return label, [3.3, 4.5], "nmr_alpha_oxygen"
+            if carbonyl:
+                if h_count == 3:
+                    return "CH3", [2.0, 2.3], "nmr_ch3_near_carbonyl"
+                return f"CH{h_count}", [2.2, 2.8], "nmr_alpha_carbonyl"
+            if h_count == 3:
+                return "CH3", [0.8, 1.2], "nmr_ch3_aliphatic"
+            if h_count == 2:
+                return "CH2", [1.2, 1.6], "nmr_methylene"
+            return "CH", [1.4, 1.8], "nmr_methine"
 
-                # Собираем сами атомы водорода для этого метила
-                h_count = sum(1 for n in c_atom.GetNeighbors() if n.GetAtomicNum() == 1)
-                if h_count > 0:
-                    proton_shifts.append({
-                        "group": "CH3",
-                        "shift_range": shift_range,
-                        "description": desc,
-                        "multiplicity": "s" if is_near_carbonyl else "t",
-                        "integration": h_count
-                    })
-
-        # 13C ЯМР
-        carbon_shifts = []
+        # Протоны при углероде группируются по каноническому рангу:
+        # эквивалентные протоны дают одну строку с суммарной интеграцией.
+        carbon_groups = {}
         for atom in mol.GetAtoms():
-            if atom.GetAtomicNum() == 6:  # Углерод
-                c_shift = _estimate_13c_shift_improved(mol, atom, lang)
-                if c_shift:
-                    carbon_shifts.append({
-                        "atom_idx": atom.GetIdx(),
-                        "shift_range": c_shift["range"],
-                        "description": c_shift["desc"],
-                    })
+            if atom.GetAtomicNum() != 1:
+                continue
+            heavy = atom.GetNeighbors()[0]
+            if heavy.GetAtomicNum() != 6:
+                continue  # OH/NH, кроме COOH, не предсказываются
+            rank = ranks[atom.GetIdx()]
+            carbon_groups.setdefault(rank, []).append(atom.GetIdx())
+
+        for rank, h_indices in carbon_groups.items():
+            heavy = mol.GetAtomWithIdx(h_indices[0]).GetNeighbors()[0]
+            group, shift_range, key = carbon_group(heavy)
+            proton_shifts.append({
+                "group": group,
+                "shift_range": shift_range,
+                "description": get_text(key, lang),
+                "multiplicity": multiplicity(vicinal_non_equivalent(h_indices)),
+                "integration": len(h_indices),
+            })
+
+        # 13C: симметричные атомы дают одну линию.
+        carbon_shifts = []
+        seen_carbon_ranks = set()
+        for atom in mol.GetAtoms():
+            if atom.GetAtomicNum() != 6:
+                continue
+            rank = ranks[atom.GetIdx()]
+            if rank in seen_carbon_ranks:
+                continue
+            seen_carbon_ranks.add(rank)
+            c_shift = _estimate_13c_shift_improved(mol, atom, lang)
+            if c_shift:
+                carbon_shifts.append({
+                    "atom_idx": atom.GetIdx(),
+                    "shift_range": c_shift["range"],
+                    "description": c_shift["desc"],
+                })
 
         return {
             "smiles": smiles,
-            "proton_nmr": {
-                "shifts": proton_shifts,
-            },
-            "carbon_nmr": {
-                "shifts": carbon_shifts,
-            },
+            "proton_nmr": {"shifts": proton_shifts},
+            "carbon_nmr": {"shifts": carbon_shifts},
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -1564,6 +1640,20 @@ def _estimate_13c_shift_improved(mol, c_atom, lang="en"):
     # Ароматические углероды
     if c_atom.GetIsAromatic():
         return {"range": [110, 160], "desc": get_text("nmr_aromatic_c", lang)}
+
+    # sp2-углерод двойной связи C=C (не карбонильный)
+    for neighbor in c_atom.GetNeighbors():
+        if neighbor.GetAtomicNum() == 6 and mol.GetBondBetweenAtoms(
+            c_idx, neighbor.GetIdx()
+        ).GetBondType() == Chem.BondType.DOUBLE:
+            return {"range": [110, 160], "desc": get_text("nmr_c_alkene", lang)}
+
+    # Углерод при O/N/галогене смещён вниз по полю относительно алкана
+    for neighbor in c_atom.GetNeighbors():
+        if neighbor.GetAtomicNum() in (7, 8, 9, 17, 35, 53) and mol.GetBondBetweenAtoms(
+            c_idx, neighbor.GetIdx()
+        ).GetBondType() == Chem.BondType.SINGLE:
+            return {"range": [50, 90], "desc": get_text("nmr_c_heteroatom", lang)}
 
     # Алифатические углероды по количеству водородов
     num_h = sum(1 for n in c_atom.GetNeighbors() if n.GetAtomicNum() == 1)
