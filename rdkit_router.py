@@ -1906,52 +1906,73 @@ def mass_spectrometry(
     lang: str = Depends(get_lang),
 ):
     """Calculate the expected mass spectrum and isotope distribution with pyOpenMS."""
+    m = Molecule(smiles)
+    if m.m is None:
+        raise HTTPException(status_code=400, detail=get_text("invalid_smiles", lang))
+
+    mol = m.m
+    # Charged species are not part of the MS1 contract yet.  PyOpenMS treats
+    # the charge token as an extra proton, so passing a cation formula through
+    # would return a plausible but incorrect pattern.  Refuse it explicitly.
+    net_charge = sum(atom.GetFormalCharge() for atom in mol.GetAtoms())
+    if net_charge != 0:
+        logger.info("Rejected MS1 request with net charge %+d", net_charge)
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported molecular formula or charge",
+        )
+
+    exact_mass = Descriptors.ExactMolWt(mol)
+    # Keep explicitly assigned isotopes.  PyOpenMS uses ``(13)C``-style
+    # isotope tokens, while RDKit emits ``[13C]`` in this mode.
     try:
-        m = Molecule(smiles)
-        if m.m is None:
-            raise ValueError(get_text("invalid_smiles", lang))
-
-        mol = m.m
-        exact_mass = Descriptors.ExactMolWt(mol)
-        # Keep explicitly assigned isotopes.  PyOpenMS uses ``(13)C``-style
-        # isotope tokens, while RDKit emits ``[13C]`` in this mode.
         formula_str = _pyopenms_formula(mol)
+    except Exception:
+        logger.exception("MS1 formula conversion failed")
+        raise HTTPException(status_code=500, detail="MS1 calculation failed")
 
+    try:
         import pyopenms as oms
-
-        formula = oms.EmpiricalFormula(formula_str)
-        isotope_distribution = _complete_isotope_distribution(formula)
-
-        # Извлекаем пики (переводим интенсивность в проценты для наглядности)
-        peaks = []
-        for peak in isotope_distribution.getContainer():
-            intensity_percent = round(peak.getIntensity() * 100, 4)
-            if intensity_percent <= 0:
-                continue
-            peaks.append({
-                "m_z": round(peak.getMZ(), 4),
-                "intensity_percent": intensity_percent
-            })
-
-        return {
-            "smiles": smiles,
-            "exact_mass": round(exact_mass, 6),
-            "molecular_formula": formula_str,
-            "isotope_pattern": peaks,
-        }
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
     except (ImportError, ModuleNotFoundError):
         logger.exception("PyOpenMS is unavailable for MS1 request")
         raise HTTPException(status_code=500, detail="MS1 engine is unavailable")
-    except RuntimeError as e:
-        # Unsupported formula/charge/isotope input is a client-level request
-        # error.  Do not expose PyOpenMS internals in the public response.
-        logger.info("Unsupported MS1 input: %s", e)
-        raise HTTPException(status_code=400, detail="Unsupported molecular formula or charge")
+
+    try:
+        formula = oms.EmpiricalFormula(formula_str)
+    except (RuntimeError, ValueError):
+        # An isotope/formula token that PyOpenMS cannot represent comes from
+        # the user's SMILES, so it is a controlled client-side error.
+        logger.info("Unsupported MS1 formula: %s", formula_str)
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported molecular formula or charge",
+        )
+
+    try:
+        isotope_distribution = _complete_isotope_distribution(formula)
     except Exception:
-        logger.exception("Unexpected MS1 calculation failure")
+        # Distribution generation is an internal step.  Do not turn its
+        # failures into 400s or expose the exception text.
+        logger.exception("MS1 isotope distribution failed")
         raise HTTPException(status_code=500, detail="MS1 calculation failed")
+
+    # Извлекаем пики (переводим интенсивность в проценты для наглядности)
+    peaks = []
+    for peak in isotope_distribution.getContainer():
+        intensity_percent = round(peak.getIntensity() * 100, 4)
+        if intensity_percent <= 0:
+            continue
+        peaks.append({
+            "m_z": round(peak.getMZ(), 4),
+            "intensity_percent": intensity_percent
+        })
+
+    return {
+        "smiles": smiles,
+        "exact_mass": round(exact_mass, 6),
+        "molecular_formula": formula_str,
+        "isotope_pattern": peaks,
+    }
 
 
 _ISOTOPE_TOKEN_RE = re.compile(r"\[(\d+)([A-Z][a-z]?)\]")
@@ -1970,37 +1991,28 @@ def _pyopenms_formula(mol):
     return _ISOTOPE_TOKEN_RE.sub(r"(\1)\2", rdkit_formula)
 
 
-def _complete_isotope_distribution(formula, *, tolerance=1e-10, max_slots=512):
-    """Generate a converged natural isotope distribution with PyOpenMS.
+_MS1_FINE_THRESHOLD = 1e-6
 
-    PyOpenMS normalizes each generated distribution.  Therefore a fixed small
-    limit can hide a substantial tail (for example Br2 M+4).  Increase the
-    available isotope slots until the already visible intensities converge and
-    the newly added tail is negligible.  ``max_slots`` is only a safety guard,
-    not the scientific stopping criterion.
+
+def _complete_isotope_distribution(formula):
+    """Generate a natural isotope distribution with precise peak masses.
+
+    ``FineIsotopePatternGenerator`` follows the actual isotope-mass spacing of
+    every element instead of the coarse carbon-only step of 1.003355 Da.  The
+    second constructor argument must be ``False``: with the default
+    total-probability stop condition PyOpenMS 3.5.0 can return an incomplete
+    pattern (or a non-finite value) for elements whose isotope abundances sum
+    slightly below one, for example Si in TMS.
+
+    The threshold is an individual relative peak threshold.  1e-6 is below the
+    resolution of the public output (intensities are rounded to 0.0001 %), so
+    peaks that are reported by the endpoint are not cut off by the generator.
     """
     import pyopenms as oms
 
-    slots = 4
-    previous = None
-    while slots <= max_slots:
-        distribution = formula.getIsotopeDistribution(
-            oms.CoarseIsotopePatternGenerator(slots)
-        )
-        current = [peak.getIntensity() for peak in distribution.getContainer()]
-        if previous is not None:
-            common = min(len(previous), len(current))
-            max_change = max(
-                (abs(previous[i] - current[i]) for i in range(common)),
-                default=0.0,
-            )
-            new_tail = max(current[common:], default=0.0)
-            if max_change <= tolerance and new_tail <= tolerance:
-                return distribution
-        previous = current
-        slots *= 2
-
-    raise RuntimeError("isotope distribution did not converge")
+    return formula.getIsotopeDistribution(
+        oms.FineIsotopePatternGenerator(_MS1_FINE_THRESHOLD, False)
+    )
 
 def _calculate_isotope_pattern(atom_counts, exact_mass):
     """Calculate the isotope distribution with pyOpenMS."""
