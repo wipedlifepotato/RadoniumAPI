@@ -635,8 +635,8 @@ def test_api_and_ui_language_smoke(lang):
 
     html = client.get("/").text
     assert "tab-polarity" in html
-    assert "getPolarity()" in html
-    assert "polarity-table-wrap" in html
+    assert 'data-action="getPolarity"' in html
+    assert 'id="polarity_out"' in html
 
 
 def test_ui_contains_new_explanatory_labels_in_all_languages():
