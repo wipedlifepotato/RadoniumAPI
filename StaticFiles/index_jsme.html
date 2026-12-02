@@ -1808,41 +1808,6 @@
 
     // --- Ring Conformation Endpoints ---
 
-    async function getRingConformation() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('ringconf_out');
-        if (!smiles) return;
-        out.innerHTML = t('analyzingRingConf');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/ring_conformation?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Ring Conformation Analysis</b><br>`;
-                if (data.warning) {
-                    html += `<div class="warning-box">${escapeHtml(data.warning)}</div>`;
-                }
-                html += `<b>Total rings:</b> ${escapeHtml(data.total_rings)}<br><br>`;
-                data.rings.forEach((ring, i) => {
-                    html += `<b>Ring ${i + 1}</b> (size: ${escapeHtml(ring.ring_size)})<br>`;
-                    html += `<b>Most stable:</b> ${escapeHtml(ring.most_stable_conformation)} (${escapeHtml(ring.min_energy)} kcal/mol)<br>`;
-                    html += `<b>Least stable:</b> ${escapeHtml(ring.least_stable_conformation)} (${escapeHtml(ring.max_energy)} kcal/mol)<br>`;
-                    html += `<b>Conformations found:</b> ${escapeHtml(ring.total_conformations_found)}<br><br>`;
-                    ring.conformations.forEach((conf, j) => {
-                        const cp = conf.cremer_pople;
-                        const stable = conf.is_most_stable ? ' ✅ MOST STABLE' : '';
-                        const unstable = conf.is_least_stable ? ' ⚠️ LEAST STABLE' : '';
-                        html += `&nbsp;&nbsp;• <b>${escapeHtml(cp.conformation)}</b> (E=${escapeHtml(conf.energy)} kcal/mol)${stable}${unstable}<br>`;
-                        const amp = cp.Q !== undefined ? `Q=${escapeHtml(cp.Q)} Å` : (cp.q !== undefined ? `q=${escapeHtml(cp.q)} Å` : '');
-                        const th = (cp.theta !== null && cp.theta !== undefined) ? ` | θ=${escapeHtml(cp.theta)}°` : '';
-                        if (amp) html += `&nbsp;&nbsp;&nbsp;&nbsp;${amp}${th} | φ=${escapeHtml(cp.phi)}°<br>`;
-                    });
-                    html += `<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
     // --- Hückel / π-system Endpoints ---
 
     const P_ORBITAL_LABELS = {
@@ -1960,19 +1925,6 @@
 
     // --- Name to SMILES Endpoints ---
 
-    async function getNameToSmiles() {
-        const name = document.getElementById('name_input').value.trim();
-        const out = document.getElementById('nametosmiles_out');
-        if (!name) { out.innerHTML = "Please enter a molecule name."; return; }
-        out.innerHTML = t('convertingNameToSmiles');
-        try {
-            const res = await fetch(`${rdkit_api_h}api/name_to_smiles?name=${encodeURIComponent(name)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `<b>Name:</b> ${escapeHtml(data.name)}<br><b>SMILES:</b> ${escapeHtml(data.smiles)}<br><b>Source:</b> ${escapeHtml(data.source)}`;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
 </script>
 <script type="module" src="/StaticFiles/js/pages/index.js"></script>
 <center><p>For periodatic table use 'Kalzium' or <a href='#' id='periodaticTable' target='_blank'>Not recomended, but there is periodatic table</a> · <a href='#' id='biochemistryPage' target='_blank'>Known biochemical pathways</a></p></center>

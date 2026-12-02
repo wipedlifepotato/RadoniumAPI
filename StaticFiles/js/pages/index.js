@@ -8,8 +8,10 @@ import {
     translate,
 } from '../core/i18n.js';
 import { switchTab as switchTabCore } from '../core/tabs.js';
+import { getNameToSmiles } from '../tools/name_to_smiles.js';
 import { getNMR } from '../tools/nmr.js';
 import { getRetrosynthesis } from '../tools/retro.js';
+import { getRingConformation } from '../tools/ring_conformation.js';
 import { getScaffold } from '../tools/scaffold.js';
 import { getStereoisomers } from '../tools/stereoisomers.js';
 import { getTautomers } from '../tools/tautomers.js';
@@ -40,6 +42,8 @@ window.getRetrosynthesis = getRetrosynthesis;
 window.getTautomers = getTautomers;
 window.getStereoisomers = getStereoisomers;
 window.getScaffold = getScaffold;
+window.getRingConformation = getRingConformation;
+window.getNameToSmiles = getNameToSmiles;
 
 // Route legacy API fetches through the common transport while preserving their
 // already constructed URL and the browser Response interface.
