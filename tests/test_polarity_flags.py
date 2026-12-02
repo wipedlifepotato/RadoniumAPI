@@ -635,16 +635,16 @@ def test_api_and_ui_language_smoke(lang):
 
     html = client.get("/").text
     assert "tab-polarity" in html
-    assert "getPolarity()" in html
-    assert "polarity-table-wrap" in html
+    assert 'data-action="getPolarity"' in html
+    assert 'id="polarity_out"' in html
 
 
 def test_ui_contains_new_explanatory_labels_in_all_languages():
-    html = (Path(__file__).resolve().parents[1] / "StaticFiles/index_jsme.html").read_text(
-        encoding="utf-8"
-    )
+    locale_dir = Path(__file__).resolve().parents[1] / "StaticFiles/js/locales"
     for key in ("polarityUnavailableReason", "polaritySolubilityMedium", "polarityLevelBasis"):
-        assert html.count(f"{key}:") == 4
+        for lang in ("en", "ru", "uk", "es"):
+            source = (locale_dir / f"{lang}.js").read_text(encoding="utf-8")
+            assert source.count(f"{key}:") == 1, (lang, key)
 
 
 def test_invalid_smiles_is_rejected():

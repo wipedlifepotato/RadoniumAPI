@@ -1,5 +1,15 @@
 # AUDIT_CHANGELOG
 
+## 2026-12-01 — RECAP and deferred engine evaluation
+
+- RECAP endpoint/UI was clarified as rule-based fragmentation; it does not
+  claim to produce a synthetic route or prove feasibility.
+- AiZynthFinder/ASKCOS observations were preserved without code or dependency
+  changes in `tests/API/RETROSYNTHESIS_ENGINE_AUDIT.md`.
+- Full engine integration was explicitly deferred. Future evaluation targets
+  an Intel Core i5-6400 with 24 GB RAM and prioritizes a CPU-first, isolated
+  deployment.
+
 ## 2026-12-01 — этап 1: стереохимия (ветка `audit/stereochemistry`, база `fc489e8`)
 
 ### Исправления (минимальные, без изменения схемы ответа)

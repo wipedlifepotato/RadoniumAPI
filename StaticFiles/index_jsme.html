@@ -4,336 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMILES Viewer, Editor, Paint & Tools</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: #f5f6fa;
-            color: #2f3640;
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: #ffffff;
-            padding: 20px 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.1);
-        }
-        h2 { margin-top: 0; font-size: 1.2rem; color: #353b48; border-bottom: 2px solid #f5f6fa; padding-bottom: 10px; }
-        h3 { font-size: 1rem; color: #353b48; margin-top: 15px; margin-bottom: 8px; }
-
-        .input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        input[type="text"] {
-            flex-grow: 1;
-            padding: 10px;
-            font-size: 15px;
-            font-family: 'Courier New', Courier, monospace;
-            border: 1px solid #dcdde1;
-            border-radius: 4px;
-            box-sizing: border-box;
-            background-color: #fbfbfb;
-        }
-        input[type="text"]:focus { outline: none; border-color: #00a8ff; background-color: #fff; }
-
-        .btn-load { background-color: #e1b12c; color: #fff; white-space: nowrap; }
-        .btn-load:hover { background-color: #fbc531; }
-
-        .info-panel {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        #iupac_name { font-weight: bold; color: #44bd32; min-height: 1.2em; font-size: 1.1rem; }
-        #chiral_info { font-weight: 500; color: #8c7ae6; font-size: 0.95rem; }
-
-        #jsme_container {
-            width: 100%;
-            border: 1px solid #dcdde1;
-            border-radius: 4px;
-            overflow: hidden;
-            background: #fff;
-            margin-bottom: 15px;
-        }
-
-        .controls, .tools-panel {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
-            padding: 12px;
-            background: #f5f6fa;
-            border-radius: 4px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        
-        .tools-panel { flex-direction: column; align-items: flex-start; }
-        .tools-row { display: flex; gap: 10px; width: 100%; flex-wrap: wrap; }
-        
-        .radios label { margin-right: 15px; cursor: pointer; font-weight: 500; }
-
-        button {
-            padding: 9px 15px;
-            font-size: 14px;
-            font-weight: bold;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        
-        .btn-render { background-color: #00a8ff; color: white; }
-        .btn-render:hover { background-color: #0097e6; }
-        .btn-chiral { background-color: #9c88ff; color: white; }
-        .btn-chiral:hover { background-color: #8c7ae6; }
-        .btn-tool { background-color: #718093; color: white; }
-        .btn-tool:hover { background-color: #2f3640; }
-        .btn-save { background-color: #44bd32; color: white; width: 100%; margin-top: 10px; }
-        .btn-save:hover { background-color: #4cd137; }
-        .btn-adme { background-color: #e84118; color: white; }
-        .btn-adme:hover { background-color: #c23616; }
-        .btn-fg { background-color: #0097e6; color: white; }
-        .btn-fg:hover { background-color: #00a8ff; }
-        .btn-validate { background-color: #44bd32; color: white; }
-        .btn-validate:hover { background-color: #4cd137; }
-        .btn-pka { background-color: #8c7ae6; color: white; }
-        .btn-pka:hover { background-color: #9c88ff; }
-        .btn-desc { background-color: #e1b12c; color: white; }
-        .btn-desc:hover { background-color: #fbc531; }
-
-        .output-box {
-            width: 100%;
-            padding: 10px;
-            background: #fff;
-            border: 1px dashed #dcdde1;
-            border-radius: 4px;
-            margin-top: 5px;
-            font-size: 14px;
-            min-height: 20px;
-            box-sizing: border-box;
-        }
-
-        .result-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 8px;
-            font-size: 13px;
-            background: #fff;
-        }
-        .result-table th, .result-table td {
-            border: 1px solid #dcdde1;
-            padding: 5px 7px;
-            text-align: left;
-            vertical-align: top;
-        }
-        .result-table th {
-            background: #f5f6fa;
-            font-weight: 600;
-        }
-        .result-table tr:nth-child(even) td { background: #fbfbfb; }
-
-        .polarity-table-wrap {
-            width: 100%;
-            max-height: 320px;
-            overflow: auto;
-            border: 1px solid #dcdde1;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        .polarity-table-wrap .result-table { margin-top: 0; }
-        .polarity-section { margin-top: 10px; }
-        .polarity-section h4 { margin: 0 0 4px 0; font-size: 14px; }
-
-        .warning-box {
-            width: 100%;
-            background: #fff3cd;
-            border: 1px solid #ffc107;
-            color: #856404;
-            border-radius: 4px;
-            padding: 10px 12px;
-            margin: 8px 0;
-            font-size: 13px;
-            line-height: 1.45;
-            box-sizing: border-box;
-        }
-
-        .status-good { color: #44bd32; font-weight: 600; }
-        .status-bad { color: #e84118; font-weight: 600; }
-        .status-warn { color: #b8860b; font-weight: 600; }
-        .status-muted { color: #718093; }
-
-        /* Paint Toolbar */
-        .paint-toolbar {
-            display: none;
-            gap: 10px;
-            align-items: center;
-            justify-content: center;
-            background: #e1b12c15;
-            padding: 10px;
-            border-radius: 4px;
-            margin-top: 15px;
-            border: 1px solid #fbc531;
-        }
-        .paint-toolbar label { font-size: 14px; font-weight: 600; }
-        .btn-clear { background-color: #e84118; color: white; padding: 5px 10px; font-size: 13px; }
-
-        #error { color: #e84118; margin-top: 10px; font-weight: bold; }
-        
-        .result-container { 
-            position: relative; 
-            text-align: center; 
-            margin-top: 15px; 
-            display: inline-block;
-            width: 100%;
-        }
-
-        #canvas_wrapper {
-            position: relative;
-            display: inline-block;
-            margin: 0 auto;
-        }
-        #paint_canvas {
-            border: 1px solid #dcdde1;
-            border-radius: 4px;
-            background: #ffffff;
-            cursor: crosshair;
-            display: none;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.7em;
-            margin-left: 5px;
-            vertical-align: middle;
-        }
-        .badge-new { background: #e84118; color: #fff; }
-        .badge-v2 { background: #00a8ff; color: #fff; }
-
-        .tabs {
-            display: flex;
-            gap: 5px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-        .tab-btn {
-            padding: 6px 12px;
-            background: #dcdde1;
-            border: none;
-            border-radius: 4px 4px 0 0;
-            cursor: pointer;
-            font-size: 13px;
-        }
-        .tab-btn.active {
-            background: #00a8ff;
-            color: white;
-        }
-        .tab-content {
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
-        }
-
-        /* Help Modal */
-        .help-modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.5);
-            overflow-y: auto;
-        }
-        .help-modal.active {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .help-content {
-            background: #fff;
-            border-radius: 12px;
-            max-width: 800px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-        }
-        .help-header {
-            background: linear-gradient(135deg, #44bd32 0%, #4cd137 100%);
-            color: white;
-            padding: 20px 25px;
-            border-radius: 12px 12px 0 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-        }
-        .help-header h3 { margin: 0; font-size: 1.3rem; }
-        .help-close {
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: white;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .help-close:hover { background: rgba(255,255,255,0.3); }
-        .help-body { padding: 25px; }
-        .help-section { margin-bottom: 25px; }
-        .help-section h4 {
-            color: #353b48;
-            border-bottom: 2px solid #f5f6fa;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
-            font-size: 1.1rem;
-        }
-        .help-item {
-            background: #f8f9fa;
-            border-left: 4px solid #00a8ff;
-            padding: 12px 15px;
-            margin-bottom: 10px;
-            border-radius: 0 6px 6px 0;
-        }
-        .help-item strong { color: #2f3640; display: block; margin-bottom: 4px; }
-        .help-item p { margin: 0; color: #555; font-size: 0.95rem; line-height: 1.5; }
-        .help-item .formula {
-            font-family: 'Courier New', monospace;
-            background: #e9ecef;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-size: 0.9em;
-        }
-        .help-tip {
-            background: #fff3cd;
-            border: 1px solid #ffc107;
-            border-radius: 6px;
-            padding: 12px 15px;
-            margin-top: 15px;
-        }
-        .help-tip strong { color: #856404; }
-        .help-tip p { color: #856404; margin: 5px 0 0 0; }
-    </style>
+    <link rel="stylesheet" href="/StaticFiles/css/index.css">
 </head>
 <body>
 
@@ -342,14 +13,14 @@
         <h2 style="margin: 0;" data-i18n="title">SMILES Editor & Analysis Tools</h2>
         <div style="display: flex; gap: 5px; align-items: center;">
             <span class="badge badge-v2">v2.0</span>
-            <button onclick="openHelp()" style="padding: 4px 10px; font-size: 12px; background: #44bd32; color: #fff; border: none; border-radius: 4px; cursor: pointer;" data-i18n="help">Help</button>
-            <button onclick="toggleLang()" style="padding: 4px 10px; font-size: 12px; background: #30363d; color: #fff; border: none; border-radius: 4px; cursor: pointer;" id="lang_btn">EN</button>
+            <button data-action="openHelp" style="padding: 4px 10px; font-size: 12px; background: #44bd32; color: #fff; border: none; border-radius: 4px; cursor: pointer;" data-i18n="help">Help</button>
+            <button data-action="toggleLang" style="padding: 4px 10px; font-size: 12px; background: #30363d; color: #fff; border: none; border-radius: 4px; cursor: pointer;" id="lang_btn">EN</button>
         </div>
     </div>
 
     <div class="input-group">
         <input type="text" id="smiles" data-i18n-placeholder="smilesPlaceholder" placeholder="Enter SMILES (e.g. c1ccccc1)" value="c1ccccc1">
-        <button class="btn-load" onclick="loadToJSME()" data-i18n="load">Load to JSME</button>
+        <button class="btn-load" data-action="loadToJSME" data-i18n="load">Load to JSME</button>
     </div>
 
     <div class="info-panel">
@@ -361,45 +32,45 @@
     
     <!-- Tabs для новых инструментов -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab(event, 'basic')" data-i18n="basic">Basic</button>
-        <button class="tab-btn" onclick="switchTab(event, 'adme')" data-i18n="adme">ADME <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'analysis')" data-i18n="analysis">Analysis <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'polarity')" data-i18n="polarity">Polarity</button>
-        <button class="tab-btn" onclick="switchTab(event, 'huckel')" data-i18n="huckel">Hückel π <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'advanced')" data-i18n="advanced">Advanced <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, '3d')" data-i18n="viewer3d">3D Viewer <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'nmr')" data-i18n="nmr">NMR <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'tox')" data-i18n="tox">Toxicity <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'retro')" data-i18n="retro">Retro <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'conf')" data-i18n="conf">Conformers <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'export')" data-i18n="export">Export <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'tautomers')" data-i18n="tautomers">Tautomers <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'scaffold')" data-i18n="scaffold">Scaffold <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'cluster')" data-i18n="cluster">Cluster <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'stereo')" data-i18n="stereo">Stereoisomers <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'ringconf')" data-i18n="ringconf">Ring Conf <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'nametosmiles')" data-i18n="nametosmiles">Name→SMILES <span class="badge badge-new">NEW</span></button>
-        <button class="tab-btn" onclick="switchTab(event, 'inorg')" data-i18n="inorg">Inorganic <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn active" data-tab="basic" data-i18n="basic">Basic</button>
+        <button class="tab-btn" data-tab="adme" data-i18n="adme">ADME <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="analysis" data-i18n="analysis">Analysis <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="polarity" data-i18n="polarity">Polarity</button>
+        <button class="tab-btn" data-tab="huckel" data-i18n="huckel">Hückel π <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="advanced" data-i18n="advanced">Advanced <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="3d" data-i18n="viewer3d">3D Viewer <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="nmr" data-i18n="nmr">NMR <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="tox" data-i18n="tox">Toxicity <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="retro" data-i18n="retro">Retro <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="conf" data-i18n="conf">Conformers <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="export" data-i18n="export">Export <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="tautomers" data-i18n="tautomers">Tautomers <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="scaffold" data-i18n="scaffold">Scaffold <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="cluster" data-i18n="cluster">Cluster <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="stereo" data-i18n="stereo">Stereoisomers <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="ringconf" data-i18n="ringconf">Ring Conf <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="nametosmiles" data-i18n="nametosmiles">Name→SMILES <span class="badge badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="inorg" data-i18n="inorg">Inorganic <span class="badge badge-new">NEW</span></button>
     </div>
 
     <!-- Basic Tools -->
     <div id="tab-basic" class="tab-content active">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getProperties()">Properties</button>
-                <button class="btn-tool" onclick="convertSmiles()">Convert Formats</button>
-                <button class="btn-tool" onclick="downloadSDF()">Download 3D SDF</button>
+                <button class="btn-tool" data-action="getProperties">Properties</button>
+                <button class="btn-tool" data-action="convertSmiles">Convert Formats</button>
+                <button class="btn-tool" data-action="downloadSDF">Download 3D SDF</button>
             </div>
             <div id="properties_out" class="output-box">Molecular properties will appear here...</div>
 
             <div class="tools-row" style="margin-top: 10px;">
                 <input type="text" id="smarts_pattern" placeholder="SMARTS pattern (e.g. c1ccccc1)">
-                <button class="btn-tool" onclick="searchSubstructure()" data-i18n="substructure">Substructure Search</button>
+                <button class="btn-tool" data-action="searchSubstructure" data-i18n="substructure">Substructure Search</button>
             </div>
             
             <div class="tools-row">
                 <input type="text" id="smiles2" placeholder="Second SMILES for similarity">
-                <button class="btn-tool" onclick="checkSimilarity()" data-i18n="similarity">Compare Similarity</button>
+                <button class="btn-tool" data-action="checkSimilarity" data-i18n="similarity">Compare Similarity</button>
             </div>
             <div id="advanced_out" class="output-box">Search & similarity results will appear here...</div>
         </div>
@@ -409,9 +80,9 @@
     <div id="tab-adme" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-adme" onclick="getADME()" data-i18n="admeBtn">ADME / Drug-likeness</button>
-                <button class="btn-fg" onclick="getFunctionalGroups()" data-i18n="functionalGroups">Functional Groups</button>
-                <button class="btn-validate" onclick="validateSMILES()" data-i18n="validate">Validate SMILES</button>
+                <button class="btn-adme" data-action="getADME" data-i18n="admeBtn">ADME / Drug-likeness</button>
+                <button class="btn-fg" data-action="getFunctionalGroups" data-i18n="functionalGroups">Functional Groups</button>
+                <button class="btn-validate" data-action="validateSMILES" data-i18n="validate">Validate SMILES</button>
             </div>
             <div id="adme_out" class="output-box">ADME properties will appear here...</div>
         </div>
@@ -421,8 +92,8 @@
     <div id="tab-analysis" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-pka" onclick="getPKa()" data-i18n="pka">pKa Estimation</button>
-                <button class="btn-desc" onclick="getDescriptors()" data-i18n="descriptors">All Descriptors (200+)</button>
+                <button class="btn-pka" data-action="getPKa" data-i18n="pka">pKa Estimation</button>
+                <button class="btn-desc" data-action="getDescriptors" data-i18n="descriptors">All Descriptors (200+)</button>
             </div>
             <div id="analysis_out" class="output-box">Analysis results will appear here...</div>
         </div>
@@ -432,7 +103,7 @@
     <div id="tab-polarity" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getPolarity()" data-i18n="polarityBtn">Analyze polarity from SMILES</button>
+                <button class="btn-tool" data-action="getPolarity" data-i18n="polarityBtn">Analyze polarity from SMILES</button>
                 <label>
                     <span data-i18n="polaritySystemLabel">Classification system</span>
                     <select id="polarity_system"><option value="rational">—</option></select>
@@ -451,7 +122,7 @@
     <div id="tab-huckel" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getHuckelAnalysis()" data-i18n="huckelBtn">Analyze π-system / Hückel</button>
+                <button class="btn-tool" data-action="getHuckelAnalysis" data-i18n="huckelBtn">Analyze π-system / Hückel</button>
             </div>
             <div class="warning-box" data-i18n="huckelPlanarNote">Hückel rule applies to planar fully conjugated rings. This is a heuristic; RDKit aromaticity is shown separately.</div>
             <div id="huckel_out" class="output-box">Hybridization and π-system analysis will appear here...</div>
@@ -463,13 +134,13 @@
         <div class="tools-panel">
             <div class="tools-row">
                 <input type="text" id="reaction_smarts" placeholder="SMIRKS reaction (e.g. [CX3](=O)[OX2H1]>>[CX3](=O)[OX2H0][#6])" style="flex:1">
-                <button class="btn-tool" onclick="applyReaction()" data-i18n="reaction">Apply Reaction</button>
+                <button class="btn-tool" data-action="applyReaction" data-i18n="reaction">Apply Reaction</button>
             </div>
             <div id="reaction_out" class="output-box">Reaction products will appear here...</div>
             
             <div class="tools-row" style="margin-top: 10px;">
                 <input type="text" id="inchikey_input" placeholder="InChIKey (e.g. BSYNRYMUTXBXSQ-UHFFFAOYSA-N)">
-                <button class="btn-tool" onclick="getByInChIKey()" data-i18n="inchikey">Get by InChIKey</button>
+                <button class="btn-tool" data-action="getByInChIKey" data-i18n="inchikey">Get by InChIKey</button>
             </div>
             <div id="inchikey_out" class="output-box">InChIKey lookup results will appear here...</div>
         </div>
@@ -479,11 +150,11 @@
     <div id="tab-3d" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="load3D()" data-i18n="load3d">Load 3D Structure</button>
-                <button class="btn-tool" onclick="setStyle3D('ball-and-stick')" data-i18n="ballStick">Ball & Stick</button>
-                <button class="btn-tool" onclick="setStyle3D('stick')" data-i18n="stick">Stick</button>
-                <button class="btn-tool" onclick="setStyle3D('sphere')" data-i18n="sphere">Sphere</button>
-                <button class="btn-tool" onclick="toggleSpin3D()" data-i18n="spin">Spin</button>
+                <button class="btn-tool" data-action="load3D" data-i18n="load3d">Load 3D Structure</button>
+                <button class="btn-tool" data-style3d="ball-and-stick" data-i18n="ballStick">Ball & Stick</button>
+                <button class="btn-tool" data-style3d="stick" data-i18n="stick">Stick</button>
+                <button class="btn-tool" data-style3d="sphere" data-i18n="sphere">Sphere</button>
+                <button class="btn-tool" data-action="toggleSpin3D" data-i18n="spin">Spin</button>
             </div>
             <div id="viewer3d" style="width: 100%; height: 400px; position: relative; border: 1px solid #dcdde1; border-radius: 4px; background: #fff;"></div>
             <div id="3d_info" class="output-box">3D structure will appear here...</div>
@@ -494,7 +165,7 @@
     <div id="tab-nmr" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getNMR()" data-i18n="nmrBtn">Estimate NMR (1H & 13C)</button>
+                <button class="btn-tool" data-action="getNMR" data-i18n="nmrBtn">Estimate NMR (1H & 13C)</button>
             </div>
             <div id="nmr_out" class="output-box">NMR predictions will appear here...</div>
         </div>
@@ -504,19 +175,19 @@
     <div id="tab-tox" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-adme" onclick="getToxicity()" data-i18n="toxBtn">Toxicity Assessment</button>
+                <button class="btn-adme" data-action="getToxicity" data-i18n="toxBtn">Toxicity Assessment</button>
             </div>
             <div id="tox_out" class="output-box">Toxicity assessment will appear here...</div>
         </div>
     </div>
 
-    <!-- Retrosynthesis Tools -->
+    <!-- RECAP Fragmentation Tools -->
     <div id="tab-retro" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getRetrosynthesis()" data-i18n="retroBtn">Retrosynthetic Analysis</button>
+                <button class="btn-tool" data-action="getRetrosynthesis" data-i18n="retroBtn">RECAP Fragmentation</button>
             </div>
-            <div id="retro_out" class="output-box">Retrosynthesis suggestions will appear here...</div>
+            <div id="retro_out" class="output-box">RECAP fragments will appear here...</div>
         </div>
     </div>
 
@@ -524,7 +195,7 @@
     <div id="tab-conf" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getConformers()" data-i18n="confBtn">Generate Conformers</button>
+                <button class="btn-tool" data-action="getConformers" data-i18n="confBtn">Generate Conformers</button>
                 <label style="font-size: 13px;">Count: <input type="number" id="conf_count" value="10" min="1" max="50" style="width: 60px; padding: 4px;"></label>
             </div>
             <div id="conf_out" class="output-box">Conformer generation results will appear here...</div>
@@ -536,8 +207,8 @@
     <div id="tab-export" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="exportSVG()" data-i18n="svgBtn">Export SVG</button>
-                <button class="btn-tool" onclick="getMS()" data-i18n="msBtn">Mass Spectrometry</button>
+                <button class="btn-tool" data-action="exportSVG" data-i18n="svgBtn">Export SVG</button>
+                <button class="btn-tool" data-action="getMS" data-i18n="msBtn">Mass Spectrometry</button>
             </div>
             <div id="export_out" class="output-box">Export results will appear here...</div>
             <div id="svg_preview" style="margin-top: 10px; text-align: center; display: none;"></div>
@@ -548,7 +219,7 @@
     <div id="tab-tautomers" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getTautomers()" data-i18n="tautomersBtn">Enumerate Tautomers</button>
+                <button class="btn-tool" data-action="getTautomers" data-i18n="tautomersBtn">Enumerate Tautomers</button>
             </div>
             <div id="tautomers_out" class="output-box">Tautomers will appear here...</div>
         </div>
@@ -558,7 +229,7 @@
     <div id="tab-scaffold" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getScaffold()" data-i18n="scaffoldBtn">Get Bemis-Murcko Scaffold</button>
+                <button class="btn-tool" data-action="getScaffold" data-i18n="scaffoldBtn">Get Bemis-Murcko Scaffold</button>
             </div>
             <div id="scaffold_out" class="output-box">Scaffold will appear here...</div>
             <div id="scaffold_svg" style="margin-top: 10px; text-align: center; display: none;"></div>
@@ -573,7 +244,7 @@
             </div>
             <div class="tools-row">
                 <label style="font-size: 13px;">Min. Tanimoto similarity: <input type="number" id="cluster_cutoff" value="0.7" min="0.1" max="1.0" step="0.1" style="width: 60px; padding: 4px;"></label>
-                <button class="btn-tool" onclick="getClusters()" data-i18n="clusterBtn">Cluster Molecules (Butina)</button>
+                <button class="btn-tool" data-action="getClusters" data-i18n="clusterBtn">Cluster Molecules (Butina)</button>
             </div>
             <div id="cluster_out" class="output-box">Clustering results will appear here...</div>
         </div>
@@ -583,7 +254,7 @@
     <div id="tab-stereo" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getStereoisomers()" data-i18n="stereoBtn">Enumerate Stereoisomers</button>
+                <button class="btn-tool" data-action="getStereoisomers" data-i18n="stereoBtn">Enumerate Stereoisomers</button>
             </div>
             <div id="stereo_out" class="output-box">Stereoisomers will appear here...</div>
         </div>
@@ -593,7 +264,7 @@
     <div id="tab-ringconf" class="tab-content">
         <div class="tools-panel">
             <div class="tools-row">
-                <button class="btn-tool" onclick="getRingConformation()" data-i18n="ringconfBtn">Analyze Ring Conformations</button>
+                <button class="btn-tool" data-action="getRingConformation" data-i18n="ringconfBtn">Analyze Ring Conformations</button>
             </div>
             <div class="warning-box" data-i18n="ringConfWarning">⚠️ WARNING: ring conformation analysis is approximate. Values may be inaccurate.</div>
             <div id="ringconf_out" class="output-box">Ring conformation analysis will appear here...</div>
@@ -605,7 +276,7 @@
         <div class="tools-panel">
             <div class="tools-row">
                 <input type="text" id="name_input" placeholder="Enter molecule name (e.g. Aspirin)" style="flex: 1;">
-                <button class="btn-tool" onclick="getNameToSmiles()" data-i18n="nametosmilesBtn">Convert Name to SMILES</button>
+                <button class="btn-tool" data-action="getNameToSmiles" data-i18n="nametosmilesBtn">Convert Name to SMILES</button>
             </div>
             <div id="nametosmiles_out" class="output-box">Name to SMILES result will appear here...</div>
         </div>
@@ -616,29 +287,29 @@
         <div class="tools-panel">
             <div class="tools-row">
                 <input type="text" id="inorg_formula" placeholder="Formula (e.g. H2SO4, Fe2O3)" style="flex: 1;">
-                <button class="btn-tool" onclick="parseFormula()" data-i18n="parseFormula">Parse Formula</button>
-                <button class="btn-tool" onclick="getOxidationStates()" data-i18n="oxStates">Oxidation States</button>
+                <button class="btn-tool" data-action="parseFormula" data-i18n="parseFormula">Parse Formula</button>
+                <button class="btn-tool" data-action="getOxidationStates" data-i18n="oxStates">Oxidation States</button>
             </div>
             <div id="inorg_out" class="output-box">Formula parsing results will appear here...</div>
             
             <div class="tools-row" style="margin-top: 10px;">
                 <input type="text" id="inorg_elem1" placeholder="Element 1 (e.g. Na)" style="width: 80px;">
                 <input type="text" id="inorg_elem2" placeholder="Element 2 (e.g. Cl)" style="width: 80px;">
-                <button class="btn-tool" onclick="getElectronegativity()" data-i18n="electronegativity">Bond Type</button>
-                <button class="btn-tool" onclick="getOrbitals()" data-i18n="orbitals">Orbitals</button>
+                <button class="btn-tool" data-action="getElectronegativity" data-i18n="electronegativity">Bond Type</button>
+                <button class="btn-tool" data-action="getOrbitals" data-i18n="orbitals">Orbitals</button>
             </div>
             <div id="inorg_bond_out" class="output-box">Bond type and orbitals will appear here...</div>
             
             <div class="tools-row" style="margin-top: 10px;">
                 <input type="text" id="inorg_cation" placeholder="Cation (e.g. Ca)" style="width: 80px;">
                 <input type="text" id="inorg_anion" placeholder="Anion (e.g. SO4)" style="width: 80px;">
-                <button class="btn-tool" onclick="checkSolubility()" data-i18n="solubility">Solubility</button>
+                <button class="btn-tool" data-action="checkSolubility" data-i18n="solubility">Solubility</button>
             </div>
             <div id="inorg_sol_out" class="output-box">Solubility results will appear here...</div>
             
             <div class="tools-row" style="margin-top: 10px;">
                 <input type="text" id="inorg_reaction" placeholder="Reaction with -> (e.g. Fe2O3 + CO -> Fe + CO2)" style="flex: 1;">
-                <button class="btn-tool" onclick="analyzeRedox()" data-i18n="redox">Redox Analysis</button>
+                <button class="btn-tool" data-action="analyzeRedox" data-i18n="redox">Redox Analysis</button>
             </div>
             <div id="inorg_redox_out" class="output-box">Redox analysis will appear here...</div>
         </div>
@@ -652,9 +323,9 @@
             <label><input type="radio" name="type" value="charges"> Charges</label>
         </div>
         <div style="display: flex; gap: 8px;">
-            <button class="btn-chiral" onclick="getChiral()" data-i18n="chiralInfo">Chiral Info</button>
-            <button class="btn-render" onclick="render()" data-i18n="render">Render (RDKit)</button>
-            <button class="btn-render" onclick="renderChiral()" style="background-color: #e84118;" data-i18n="renderChiral">Render Chiral</button>
+            <button class="btn-chiral" data-action="getChiral" data-i18n="chiralInfo">Chiral Info</button>
+            <button class="btn-render" data-action="render" data-i18n="render">Render (RDKit)</button>
+            <button class="btn-render" data-action="renderChiral" style="background-color: #e84118;" data-i18n="renderChiral">Render Chiral</button>
         </div>
     </div>
 
@@ -667,7 +338,7 @@
         <input type="range" id="brush_size" min="1" max="15" value="3">
         
         <label><input type="checkbox" id="eraser_mode"> 🧹 Eraser</label>
-        <button class="btn-clear" onclick="clearCanvasDrawings()">Clear Drawing</button>
+        <button class="btn-clear" data-action="clearCanvasDrawings">Clear Drawing</button>
     </div>
 
     <div class="result-container">
@@ -675,7 +346,7 @@
         <div id="canvas_wrapper">
             <canvas id="paint_canvas" width="400" height="400"></canvas>
         </div>
-        <button id="save_btn" class="btn-save" style="display:none;" onclick="saveImage()">Save Image with Notes</button>
+        <button id="save_btn" class="btn-save" style="display:none;" data-action="saveImage">Save Image with Notes</button>
     </div>
 </div>
 
@@ -684,7 +355,7 @@
     <div class="help-content">
         <div class="help-header">
             <h3 data-i18n="helpTitle">Справка по дескрипторам</h3>
-            <button class="help-close" onclick="closeHelp()">&times;</button>
+            <button class="help-close" data-action="closeHelp">&times;</button>
         </div>
         <div class="help-body">
             <div class="help-section">
@@ -812,2242 +483,8 @@
 
 <script type="text/javascript" src="/StaticFiles/JSME_2024-04-29/jsme/jsme.nocache.js"></script>
 <script type="text/javascript" src="/StaticFiles/3Dmol-min.js"></script>
-<script>
-    // for nginx usage
-    //const rdkit_api_h = `/rdkit/`;
-    // for local usage
-    const nginx_path = '/rdkit/';
-    const isLocal = /(?:127\.0\.0\.1|localhost):\d+/.test(window.location.host);
-    const rdkit_api_h = (() => {
-     return isLocal ? '/' : nginx_path;
-    })();
+<script type="module" src="/StaticFiles/js/pages/index.js"></script>
+<center><p>For periodatic table use 'Kalzium' or <a href='#' id='periodaticTable' data-local-href='/periodatic_table' data-nginx-href='/rdkit/periodatic_table' target='_blank'>Not recomended, but there is periodatic table</a> · <a href='#' id='biochemistryPage' data-local-href='/biochemistry' data-nginx-href='/rdkit/biochemistry' target='_blank'>Known biochemical pathways</a></p></center>
 
-    // --- i18n ---
-    const I18N = {
-        ru: {
-            title: 'SMILES Редактор и Инструменты Анализа',
-            load: 'Загрузить в JSME',
-            basic: 'Базовый',
-            polarity: "Полярность",
-            polarityBtn: "Анализ из SMILES",
-            polaritySolventPlaceholder: "SMILES растворителя, напр. O",
-            polaritySystemLabel: "Система классификации",
-            polaritySolventLabel: "Растворитель (SMILES)",
-            polarityNote: "Числа рассчитываются из SMILES. Параметры без надёжной модели возвращают null; оценки не являются экспериментальными значениями. Механизмы — структурные эвристики, не энергии.",
-            polarityVerdict: "Вердикт",
-            polaritySelected: "Выбранная система",
-            polarityConsensus: "Консенсус",
-            polarityBasis: "Основание",
-            polarityParameters: "Параметры и происхождение",
-            polaritySystems: "Системы классификации",
-            polarityMechanisms: "Механизмы",
-            polarityApplied: "Применимые",
-            polarityExcluded: "Исключённые",
-            polaritySolubility: "Растворимость (QSPR)",
-            polarityConfidence: "Достоверность",
-            polarityNotes: "Примечания и правила",
-            polarityParam: "Параметр",
-            polarityValue: "Значение",
-            polarityEvidence: "Тип данных",
-            polarityMethod: "Метод",
-            polarityApplicability: "Применимость",
-            polarityUncertainty: "Неопределённость",
-            polaritySystem: "Система",
-            polarityGrade: "Класс",
-            polarityStrength: "Выраженность",
-            polarityMechanism: "Механизм",
-            polarityScore: "Оценка",
-            polarityDetail: "Обоснование",
-            polarityReason: "Причина исключения",
-            polarityUnavailableReason: "Причина недоступности",
-            polaritySolubilityMedium: "Среда оценки (ESOL)",
-            polarityIndex: "Индекс полярности",
-            polarityIndexGrade: "Грейд по индексу",
-            polarityClassFloor: "Минимум по классу",
-            polarityStructClass: "Структурный класс",
-            polarityLevelBasis: "Основание уровня",
-            polarityUnavailable: "недоступно",
-            polarityScoreNote: "score — структурная эвристика, не энергия и не вероятность; разные механизмы напрямую не сравниваются.",
-            polarityError: "Ошибка запроса",
-            polarityNoData: "нет данных",
-            polaritySystemLoading: "загрузка систем…",
-            adme: 'ADME',
-            analysis: 'Анализ',
-            advanced: 'Расширенный',
-            viewer3d: '3D Просмотр',
-            renderChiral: 'Рендер Хиральные',
-            render: 'Рендер (RDKit)',
-            chiralInfo: 'Хиральные центры',
-            load3d: 'Загрузить 3D Структуру',
-            ballStick: 'Шар-стержень',
-            stick: 'Стержни',
-            sphere: 'Сферы',
-            spin: 'Вращение',
-            properties: 'Свойства',
-            convert: 'Конвертировать',
-            download3d: 'Скачать 3D SDF',
-            substructure: 'Поиск Подструктур',
-            similarity: 'Сравнить Сходство',
-            validate: 'Проверить SMILES',
-            functionalGroups: 'Функциональные Группы',
-            admeBtn: 'ADME / Лепообразность',
-            pka: 'Оценка pKa',
-            descriptors: 'Все Дескрипторы (200+)',
-            reaction: 'Применить Реакцию',
-            inchikey: 'Найти по InChIKey',
-            smilesPlaceholder: 'Введите SMILES (например, c1ccccc1)',
-            smartsPlaceholder: 'SMARTS паттерн (например, c1ccccc1)',
-            secondSmiles: 'Второй SMILES для сравнения',
-            reactionPlaceholder: 'SMIRKS реакция (например, [CX3](=O)[OX2H1]>>[CX3](=O)[OX2H0][#6])',
-            inchikeyPlaceholder: 'InChIKey (например, BSYNRYMUTXBXSQ-UHFFFAOYSA-N)',
-            propertiesOut: 'Свойства молекулы появятся здесь...',
-            advancedOut: 'Результаты поиска и сходства появятся здесь...',
-            admeOut: 'ADME свойства появятся здесь...',
-            analysisOut: 'Результаты анализа появятся здесь...',
-            huckel: 'Хюккель π',
-            huckelBtn: 'Анализ π-системы / Хюккель',
-            huckelOut: 'Результаты анализа гибридизации и π-системы появятся здесь...',
-            loadingHuckel: 'Анализ гибридизации и π-электронов...',
-            huckelTitle: 'Гибридизация, π-электроны и ароматичность',
-            huckelSummary: 'Сводка',
-            huckelAtoms: 'Атомы',
-            huckelRings: 'Циклические системы',
-            huckelIndex: '№',
-            huckelElement: 'Элемент',
-            huckelHybridization: 'Гибридизация',
-            huckelCharge: 'Заряд',
-            huckelLonePairs: 'Неподелённые пары',
-            huckelPiElectrons: 'π-электроны',
-            huckelPOribital: 'p-орбиталь',
-            huckelAromatic: 'Ароматический',
-            huckelHeterocycle: 'Гетероцикл',
-            huckelSystem: 'Система',
-            huckelSize: 'Размер',
-            huckelRingAtoms: 'Атомы',
-            huckelStatus: 'Статус',
-            huckelNoRings: 'Циклы не найдены',
-            huckelTotalRingPi: 'Σ π-электронов в циклах',
-            huckelRdkitAromatic: 'Ароматичность RDKit',
-            huckelHuckelAromatic: 'Ароматичность по Хюккелю',
-            huckelAromaticStatus: 'Ароматическая (4n+2)',
-            huckelAntiaromaticStatus: 'Антиароматическая (4n)',
-            huckelNonaromaticStatus: 'Неароматическая',
-            huckelNonconjugatedStatus: 'Не сопряжена',
-            huckelYes: 'Да',
-            huckelNo: 'Нет',
-            huckelPlanarNote: 'Правило Хюккеля применимо к плоским полностью сопряжённым циклам. Оценка эвристическая; ароматичность RDKit показана отдельно.',
-            huckelPolycyclicNote: 'Для фузионных/полициклических систем простой подсчёт 4n+2 может быть неточным — ориентируйтесь также на RDKit.',
-            pOrbitalBond: 'p¹ (π-связь)',
-            pOrbitalLonePair: 'p² (неподелённая пара)',
-            pOrbitalRadical: 'p¹ (радикал)',
-            pOrbitalEmpty: 'p⁰ (пустая)',
-            pOrbitalExocyclic: 'p (экзоциклическая связь)',
-            pOrbitalNone: 'нет p-орбитали',
-            ringConfWarning: '⚠️ ВНИМАНИЕ: определение конформации кольца приблизительное. Значения Q/q, θ, φ и тип конформации могут быть неточными, особенно для гибких, фузионных и не-6-членных циклов.',
-            reactionOut: 'Продукты реакции появятся здесь...',
-            inchikeyOut: 'Результаты поиска по InChIKey появятся здесь...',
-            error: 'Ошибка',
-            apiOffline: 'API недоступен',
-            chiralCentersFound: 'Хиральные центры',
-            substructFound: 'Подструктура найдена',
-            matchesCount: 'Количество совпадений',
-            tanimoto: 'Сходство Танимото',
-            validSmiles: '✓ Действительный SMILES',
-            invalidSmiles: '✗ Недействительный SMILES',
-            errorType: 'Тип ошибки',
-            message: 'Сообщение',
-            warnings: 'Предупреждения',
-            canonical: 'Канонический',
-            threeDLoaded: '3D Структура загружена. Хиральные центры: ',
-            dragToRotate: 'Перетащите для вращения, прокрутка для масштабирования.',
-            formula: 'Формула',
-            logp: 'LogP',
-            qed: 'QED',
-            saScore: 'SA Score',
-            lipinskiViolations: 'Нарушения Липинского',
-            lipinskiPass: 'Пройден',
-            lipinskiFail: 'Не пройден',
-            stereocenters: 'Стереоцентры',
-            pinkSpheres: 'розовые сферы',
-            loading: 'Загрузка...',
-            apiConnectionError: 'Ошибка подключения к API',
-            loadingADME: 'Загрузка ADME свойств...',
-            searchingFG: 'Поиск функциональных групп...',
-            estimatingPKa: 'Оценка pKa...',
-            computingDescriptors: 'Вычисление 200+ дескрипторов...',
-            applyingReaction: 'Применение реакции...',
-            lookingUpInChIKey: 'Поиск по InChIKey...',
-            estimatingNMR: 'Оценка ЯМР сдвигов...',
-            assessingToxicity: 'Оценка токсичности (RDKit + PubChem GHS)...',
-            parsingFormula: 'Разбор формулы...',
-            determiningOxidation: 'Определение степеней окисления...',
-            calculatingBondType: 'Расчёт типа связи...',
-            gettingOrbitals: 'Получение электронной конфигурации...',
-            checkingSolubility: 'Проверка растворимости...',
-            analyzingRedox: 'Анализ ОВР...',
-            analyzingRetro: 'Анализ ретросинтетических путей...',
-            generatingConformers: 'Генерация конформеров...',
-            generatingSVG: 'Генерация SVG...',
-            calculatingMS: 'Расчёт масс-спектра...',
-            enumeratingTautomers: 'Перечисление таутомеров...',
-            extractingScaffold: 'Извлечение скаффолда...',
-            clusteringMolecules: 'Кластеризация молекул...',
-            enumeratingStereo: 'Перечисление стереоизомеров...',
-            analyzingRingConf: 'Анализ конформаций колец...',
-            convertingNameToSmiles: 'Конвертация имени в SMILES...',
-            nmr: 'ЯМР',
-            nmrBtn: 'Оценка ЯМР (1H и 13C)',
-            tox: 'Токсичность',
-            toxBtn: 'Оценка токсичности',
-            retro: 'Ретро',
-            retroBtn: 'Ретросинтетический анализ',
-            conf: 'Конформеры',
-            confBtn: 'Генерация конформеров',
-            export: 'Экспорт',
-            svgBtn: 'Экспорт SVG',
-            msBtn: 'Масс-спектрометрия',
-            tautomers: 'Тавтомеры',
-            tautomersBtn: 'Перечислить таутомеры',
-            scaffold: 'Скаффолд',
-            scaffoldBtn: 'Скаффолд Бемиса-Мерко',
-            cluster: 'Кластер',
-            clusterBtn: 'Кластеризовать (Бутина)',
-            stereo: 'Стереоизомеры',
-            stereoBtn: 'Перечислить стереоизомеры',
-            ringconf: 'Конформации',
-            ringconfBtn: 'Анализ конформаций колец',
-            nametosmiles: 'Имя→SMILES',
-            nametosmilesBtn: 'Конвертировать имя в SMILES',
-            inorg: 'Неорганика',
-            parseFormula: 'Разобрать формулу',
-            oxStates: 'Степени окисления',
-            electronegativity: 'Тип связи',
-            orbitals: 'Орбитали',
-            solubility: 'Растворимость',
-            redox: 'ОВР анализ',
-            balanced: 'Уравнено',
-            oxidizingAgent: 'Окислитель',
-            reducingAgent: 'Восстановитель',
-            help: 'Справка',
-            helpTitle: 'Справка по дескрипторам',
-            basicProps: 'Базовые свойства',
-            mwDesc: 'Масса молекулы в дальтонах (г/моль). Важна для определения дозировки и фармакокинетики. Лучше < 500 для лекарств.',
-            logpDesc: 'Показывает, насколько молекула «любит» жиры (липиды) по сравнению с водой. Высокий LogP = жирорастворимая, низкий = водорастворимая. Для лекарств оптимально 1-3.',
-            tpsaDesc: 'Площадь полярной поверхности молекулы (Å²). Влияет на проникновение через мембраны. Меньше 140 Å² лучше для пероральных лекарств.',
-            hbdDesc: 'Количество групп, которые могут отдать водород для связи (OH, NH). Влияет на растворимость и проникновение. Лучше ≤ 5.',
-            hbaDesc: 'Количество атомов, которые могут принять водород (O, N). Влияет на связывание с мишенями. Лучше ≤ 10.',
-            drugLikeness: 'Лекарственность (Drug-likeness)',
-            qedDesc: 'Оценка от 0 до 1 насколько молекула похожа на лекарство. Ближе к 1 = лучше. Учитывает множество свойств одновременно.',
-            saDesc: 'Оценка сложности синтеза от 1 (легко) до 10 (очень сложно). Ниже = проще синтезировать в лаборатории.',
-            lipinskiDesc: 'Набор правил для предсказания пероральной биодоступности: MW ≤ 500, LogP ≤ 5, HBD ≤ 5, HBA ≤ 10. Нарушение ≤ 1 правила допустимо.',
-            structuralFeatures: 'Структурные особенности',
-            rotbDesc: 'Количество одинарных связей, которые могут свободно вращаться. Влияет на гибкость молекулы. Меньше 10 лучше для пероральных лекарств.',
-            ringsDesc: 'Количество циклических структур. Ароматические циклы (бензол и др.) часто встречаются в лекарствах.',
-            stereoDesc: 'Атомы с четырьмя различными заместителями (хиральные центры). Важны для фармакологической активности — разные изомеры могут действовать по-разному.',
-            csp3Desc: 'Отношение sp³-гибридизованных атомов углерода к общему числу атомов углерода. Выше = более «3D-подобная» молекула, часто лучше для селективности.',
-            analysisTools: 'Инструменты анализа',
-            pkaDesc: 'Показывает, насколько легко молекула отдаёт протон (H⁺). Влияет на заряд молекулы при физиологическом pH и её проникновение через мембраны.',
-            tanimotoDesc: 'Мера сходства двух молекул от 0 до 1. 1 = идентичны, 0 = совершенно разные. Основана на сравнении фингерпринтов.',
-            smartsDesc: 'Язык для описания химических паттернов. Позволяет искать функциональные группы и фрагменты в молекулах. Например, c1ccccc1 — бензольное кольцо.',
-            smirksDesc: 'Язык для описания химических реакций. Показывает, какие атомы изменяются при превращении реагентов в продукты. Используется для моделирования реакций.',
-            formats: 'Форматы данных',
-            smilesDesc: 'Строковое представление молекулы. Например, CCO — этанол, c1ccccc1 — бензол. Удобно для поиска и обмена данными.',
-            inchiDesc: 'Стандартные идентификаторы химических веществ от IUPAC. InChIKey — короткая хэш-строка для быстрого поиска в базах данных.',
-            sdfDesc: 'Формат для хранения 3D-координат атомов и связей. Используется для обмена молекулярными структурами между программами.',
-            tipTitle: 'Совет',
-            tipText: 'Нажмите на кнопку «Справка» в любой момент, чтобы вернуться к этому руководству. Все термины объяснены простым языком для начинающих.'
-        },
-        en: {
-            title: 'SMILES Editor & Analysis Tools',
-            load: 'Load to JSME',
-            basic: 'Basic',
-            polarity: "Polarity",
-            polarityBtn: "Analyze from SMILES",
-            polaritySolventPlaceholder: "Solvent SMILES, e.g. O",
-            polaritySystemLabel: "Classification system",
-            polaritySolventLabel: "Solvent (SMILES)",
-            polarityNote: "Numbers are calculated from SMILES. Parameters without a reliable model return null; estimates are not experimental values. Mechanisms are structural heuristics, not energies.",
-            polarityVerdict: "Verdict",
-            polaritySelected: "Selected system",
-            polarityConsensus: "Consensus",
-            polarityBasis: "Basis",
-            polarityParameters: "Parameters and provenance",
-            polaritySystems: "Classification systems",
-            polarityMechanisms: "Mechanisms",
-            polarityApplied: "Applied",
-            polarityExcluded: "Excluded",
-            polaritySolubility: "Solubility (QSPR)",
-            polarityConfidence: "Confidence",
-            polarityNotes: "Notes and rules",
-            polarityParam: "Parameter",
-            polarityValue: "Value",
-            polarityEvidence: "Data type",
-            polarityMethod: "Method",
-            polarityApplicability: "Applicability",
-            polarityUncertainty: "Uncertainty",
-            polaritySystem: "System",
-            polarityGrade: "Grade",
-            polarityStrength: "Strength",
-            polarityMechanism: "Mechanism",
-            polarityScore: "Score",
-            polarityDetail: "Evidence",
-            polarityReason: "Exclusion reason",
-            polarityUnavailableReason: "Reason unavailable",
-            polaritySolubilityMedium: "Assessment medium (ESOL)",
-            polarityIndex: "Polarity index",
-            polarityIndexGrade: "Index grade",
-            polarityClassFloor: "Class minimum",
-            polarityStructClass: "Structural class",
-            polarityLevelBasis: "Level basis",
-            polarityUnavailable: "unavailable",
-            polarityScoreNote: "score is a structural heuristic, not energy or probability; scores of different mechanisms are not directly comparable.",
-            polarityError: "Request error",
-            polarityNoData: "no data",
-            polaritySystemLoading: "loading systems…",
-            adme: 'ADME',
-            analysis: 'Analysis',
-            advanced: 'Advanced',
-            viewer3d: '3D Viewer',
-            renderChiral: 'Render Chiral',
-            render: 'Render (RDKit)',
-            chiralInfo: 'Chiral Info',
-            load3d: 'Load 3D Structure',
-            ballStick: 'Ball & Stick',
-            stick: 'Stick',
-            sphere: 'Sphere',
-            spin: 'Spin',
-            properties: 'Properties',
-            convert: 'Convert Formats',
-            download3d: 'Download 3D SDF',
-            substructure: 'Substructure Search',
-            similarity: 'Compare Similarity',
-            validate: 'Validate SMILES',
-            functionalGroups: 'Functional Groups',
-            admeBtn: 'ADME / Drug-likeness',
-            pka: 'pKa Estimation',
-            descriptors: 'All Descriptors (200+)',
-            reaction: 'Apply Reaction',
-            inchikey: 'Get by InChIKey',
-            smilesPlaceholder: 'Enter SMILES (e.g. c1ccccc1)',
-            smartsPlaceholder: 'SMARTS pattern (e.g. c1ccccc1)',
-            secondSmiles: 'Second SMILES for similarity',
-            reactionPlaceholder: 'SMIRKS reaction (e.g. [CX3](=O)[OX2H1]>>[CX3](=O)[OX2H0][#6])',
-            inchikeyPlaceholder: 'InChIKey (e.g. BSYNRYMUTXBXSQ-UHFFFAOYSA-N)',
-            propertiesOut: 'Molecular properties will appear here...',
-            advancedOut: 'Search & similarity results will appear here...',
-            admeOut: 'ADME properties will appear here...',
-            analysisOut: 'Analysis results will appear here...',
-            huckel: 'Hückel π',
-            huckelBtn: 'Analyze π-system / Hückel',
-            huckelOut: 'Hybridization and π-system analysis will appear here...',
-            loadingHuckel: 'Analyzing hybridization and π-electrons...',
-            huckelTitle: 'Hybridization, π-electrons and aromaticity',
-            huckelSummary: 'Summary',
-            huckelAtoms: 'Atoms',
-            huckelRings: 'Ring systems',
-            huckelIndex: '#',
-            huckelElement: 'Element',
-            huckelHybridization: 'Hybridization',
-            huckelCharge: 'Charge',
-            huckelLonePairs: 'Lone pairs',
-            huckelPiElectrons: 'π-electrons',
-            huckelPOribital: 'p-orbital',
-            huckelAromatic: 'Aromatic',
-            huckelHeterocycle: 'Heterocycle',
-            huckelSystem: 'System',
-            huckelSize: 'Size',
-            huckelRingAtoms: 'Atoms',
-            huckelStatus: 'Status',
-            huckelNoRings: 'No rings found',
-            huckelTotalRingPi: 'Σ ring π-electrons',
-            huckelRdkitAromatic: 'RDKit aromatic',
-            huckelHuckelAromatic: 'Hückel aromatic',
-            huckelAromaticStatus: 'Aromatic (4n+2)',
-            huckelAntiaromaticStatus: 'Antiaromatic (4n)',
-            huckelNonaromaticStatus: 'Non-aromatic',
-            huckelNonconjugatedStatus: 'Not conjugated',
-            huckelYes: 'Yes',
-            huckelNo: 'No',
-            huckelPlanarNote: 'Hückel rule applies to planar fully conjugated rings. This is a heuristic; RDKit aromaticity is shown separately.',
-            huckelPolycyclicNote: 'For fused/polycyclic systems the simple 4n+2 count may be inaccurate — also use the RDKit result.',
-            pOrbitalBond: 'p¹ (π-bond)',
-            pOrbitalLonePair: 'p² (lone pair)',
-            pOrbitalRadical: 'p¹ (radical)',
-            pOrbitalEmpty: 'p⁰ (empty)',
-            pOrbitalExocyclic: 'p (exocyclic bond)',
-            pOrbitalNone: 'no p-orbital',
-            ringConfWarning: '⚠️ WARNING: ring conformation analysis is approximate. Q/q, θ, φ values and the conformation type may be inaccurate, especially for flexible, fused and non-6-membered rings.',
-            reactionOut: 'Reaction products will appear here...',
-            inchikeyOut: 'InChIKey lookup results will appear here...',
-            error: 'Error',
-            apiOffline: 'API Offline',
-            chiralCentersFound: 'Chiral centers',
-            substructFound: 'Substructure Found',
-            matchesCount: 'Matches Count',
-            tanimoto: 'Tanimoto Similarity',
-            validSmiles: '✓ Valid SMILES',
-            invalidSmiles: '✗ Invalid SMILES',
-            errorType: 'Error Type',
-            message: 'Message',
-            warnings: 'Warnings',
-            canonical: 'Canonical',
-            threeDLoaded: '3D Structure loaded. Chiral centers: ',
-            dragToRotate: 'Drag to rotate, scroll to zoom.',
-            formula: 'Formula',
-            logp: 'LogP',
-            qed: 'QED',
-            saScore: 'SA Score',
-            lipinskiViolations: 'Lipinski Violations',
-            lipinskiPass: 'PASS',
-            lipinskiFail: 'FAIL',
-            stereocenters: 'Stereocenters',
-            pinkSpheres: 'pink spheres',
-            loading: 'Loading...',
-            apiConnectionError: 'API Connection Error',
-            loadingADME: 'Loading ADME properties...',
-            searchingFG: 'Searching functional groups...',
-            estimatingPKa: 'Estimating pKa...',
-            computingDescriptors: 'Computing 200+ descriptors...',
-            applyingReaction: 'Applying reaction...',
-            lookingUpInChIKey: 'Looking up InChIKey...',
-            estimatingNMR: 'Estimating NMR shifts...',
-            assessingToxicity: 'Assessing toxicity (RDKit + PubChem GHS)...',
-            parsingFormula: 'Parsing formula...',
-            determiningOxidation: 'Determining oxidation states...',
-            calculatingBondType: 'Calculating bond type...',
-            gettingOrbitals: 'Getting electron configuration...',
-            checkingSolubility: 'Checking solubility...',
-            analyzingRedox: 'Analyzing redox reaction...',
-            analyzingRetro: 'Analyzing retrosynthetic pathways...',
-            generatingConformers: 'Generating conformers...',
-            generatingSVG: 'Generating SVG...',
-            calculatingMS: 'Calculating mass spectrum...',
-            enumeratingTautomers: 'Enumerating tautomers...',
-            extractingScaffold: 'Extracting scaffold...',
-            clusteringMolecules: 'Clustering molecules...',
-            enumeratingStereo: 'Enumerating stereoisomers...',
-            analyzingRingConf: 'Analyzing ring conformations...',
-            convertingNameToSmiles: 'Converting name to SMILES...',
-            nmr: 'NMR',
-            nmrBtn: 'Estimate NMR (1H & 13C)',
-            tox: 'Toxicity',
-            toxBtn: 'Toxicity Assessment',
-            retro: 'Retro',
-            retroBtn: 'Retrosynthetic Analysis',
-            conf: 'Conformers',
-            confBtn: 'Generate Conformers',
-            export: 'Export',
-            svgBtn: 'Export SVG',
-            msBtn: 'Mass Spectrometry',
-            tautomers: 'Tautomers',
-            tautomersBtn: 'Enumerate Tautomers',
-            scaffold: 'Scaffold',
-            scaffoldBtn: 'Bemis-Murcko Scaffold',
-            cluster: 'Cluster',
-            clusterBtn: 'Cluster (Butina)',
-            stereo: 'Stereoisomers',
-            stereoBtn: 'Enumerate Stereoisomers',
-            ringconf: 'Ring Conf',
-            ringconfBtn: 'Analyze Ring Conformations',
-            nametosmiles: 'Name→SMILES',
-            nametosmilesBtn: 'Convert Name to SMILES',
-            inorg: 'Inorganic',
-            parseFormula: 'Parse Formula',
-            oxStates: 'Oxidation States',
-            electronegativity: 'Bond Type',
-            orbitals: 'Orbitals',
-            solubility: 'Solubility',
-            redox: 'Redox Analysis',
-            balanced: 'Balanced',
-            oxidizingAgent: 'Oxidizing Agent',
-            reducingAgent: 'Reducing Agent',
-            help: 'Help',
-            helpTitle: 'Descriptor Help Guide',
-            basicProps: 'Basic Properties',
-            mwDesc: 'Molecular mass in Daltons (g/mol). Important for dosing and pharmacokinetics. Better < 500 for drugs.',
-            logpDesc: 'Shows how much a molecule "loves" fats (lipids) vs water. High LogP = fat-soluble, low = water-soluble. Optimal 1-3 for drugs.',
-            tpsaDesc: 'Polar surface area of the molecule (Å²). Affects membrane penetration. Less than 140 Å² is better for oral drugs.',
-            hbdDesc: 'Number of groups that can donate hydrogen for bonding (OH, NH). Affects solubility and penetration. Better ≤ 5.',
-            hbaDesc: 'Number of atoms that can accept hydrogen (O, N). Affects target binding. Better ≤ 10.',
-            drugLikeness: 'Drug-likeness',
-            qedDesc: 'Score from 0 to 1 of how drug-like a molecule is. Closer to 1 = better. Considers multiple properties simultaneously.',
-            saDesc: 'Synthetic complexity score from 1 (easy) to 10 (very hard). Lower = easier to synthesize in lab.',
-            lipinskiDesc: 'Set of rules for predicting oral bioavailability: MW ≤ 500, LogP ≤ 5, HBD ≤ 5, HBA ≤ 10. ≤ 1 violation acceptable.',
-            structuralFeatures: 'Structural Features',
-            rotbDesc: 'Number of single bonds that can freely rotate. Affects molecular flexibility. Less than 10 is better for oral drugs.',
-            ringsDesc: 'Number of cyclic structures. Aromatic rings (benzene etc.) are common in drugs.',
-            stereoDesc: 'Atoms with four different substituents (chiral centers). Important for pharmacological activity — different isomers may act differently.',
-            csp3Desc: 'Ratio of sp³-hybridized carbon atoms to total carbon atoms. Higher = more "3D-like" molecule, often better for selectivity.',
-            analysisTools: 'Analysis Tools',
-            pkaDesc: 'Shows how easily a molecule donates a proton (H⁺). Affects molecular charge at physiological pH and membrane penetration.',
-            tanimotoDesc: 'Similarity measure between two molecules from 0 to 1. 1 = identical, 0 = completely different. Based on fingerprint comparison.',
-            smartsDesc: 'Language for describing chemical patterns. Allows searching for functional groups and fragments in molecules. E.g., c1ccccc1 — benzene ring.',
-            smirksDesc: 'Language for describing chemical reactions. Shows which atoms change during transformation of reactants to products. Used for reaction modeling.',
-            formats: 'Data Formats',
-            smilesDesc: 'String representation of a molecule. E.g., CCO — ethanol, c1ccccc1 — benzene. Convenient for searching and data exchange.',
-            inchiDesc: 'Standard chemical identifiers from IUPAC. InChIKey — short hash string for fast database searching.',
-            sdfDesc: 'Format for storing 3D atom coordinates and bonds. Used for exchanging molecular structures between programs.',
-            tipTitle: 'Tip',
-            tipText: 'Click the "Help" button at any time to return to this guide. All terms are explained in simple language for beginners.'
-        },
-        uk: {
-            title: 'SMILES Редактор та Інструменти Аналізу',
-            load: 'Завантажити в JSME',
-            basic: 'Базовий',
-            polarity: "Полярність",
-            polarityBtn: "Аналіз із SMILES",
-            polaritySolventPlaceholder: "SMILES розчинника, напр. O",
-            polaritySystemLabel: "Система класифікації",
-            polaritySolventLabel: "Розчинник (SMILES)",
-            polarityNote: "Числа обчислюються з SMILES. Параметри без надійної моделі повертають null; оцінки не є експериментальними значеннями. Механізми — структурні евристики, не енергії.",
-            polarityVerdict: "Вердикт",
-            polaritySelected: "Вибрана система",
-            polarityConsensus: "Консенсус",
-            polarityBasis: "Підстава",
-            polarityParameters: "Параметри та походження",
-            polaritySystems: "Системи класифікації",
-            polarityMechanisms: "Механізми",
-            polarityApplied: "Застосовні",
-            polarityExcluded: "Виключені",
-            polaritySolubility: "Розчинність (QSPR)",
-            polarityConfidence: "Достовірність",
-            polarityNotes: "Примітки та правила",
-            polarityParam: "Параметр",
-            polarityValue: "Значення",
-            polarityEvidence: "Тип даних",
-            polarityMethod: "Метод",
-            polarityApplicability: "Застосовність",
-            polarityUncertainty: "Невизначеність",
-            polaritySystem: "Система",
-            polarityGrade: "Клас",
-            polarityStrength: "Виразність",
-            polarityMechanism: "Механізм",
-            polarityScore: "Оцінка",
-            polarityDetail: "Обґрунтування",
-            polarityReason: "Причина виключення",
-            polarityUnavailableReason: "Причина недоступності",
-            polaritySolubilityMedium: "Середовище оцінки (ESOL)",
-            polarityIndex: "Індекс полярності",
-            polarityIndexGrade: "Грейд за індексом",
-            polarityClassFloor: "Мінімум за класом",
-            polarityStructClass: "Структурний клас",
-            polarityLevelBasis: "Підстава рівня",
-            polarityUnavailable: "недоступно",
-            polarityScoreNote: "score — структурна евристика, не енергія і не ймовірність; оцінки різних механізмів напряму не порівнюються.",
-            polarityError: "Помилка запиту",
-            polarityNoData: "немає даних",
-            polaritySystemLoading: "завантаження систем…",
-            adme: 'ADME',
-            analysis: 'Аналіз',
-            advanced: 'Розширений',
-            viewer3d: '3D Перегляд',
-            renderChiral: 'Рендер Хіральні',
-            render: 'Рендер (RDKit)',
-            chiralInfo: 'Хіральні центри',
-            load3d: 'Завантажити 3D Структуру',
-            ballStick: 'Кулька-стрижень',
-            stick: 'Стрижні',
-            sphere: 'Сфери',
-            spin: 'Обертання',
-            properties: 'Властивості',
-            convert: 'Конвертувати',
-            download3d: 'Завантажити 3D SDF',
-            substructure: 'Пошук Підструктур',
-            similarity: 'Порівняти Схожість',
-            validate: 'Перевірити SMILES',
-            functionalGroups: 'Функціональні Групи',
-            admeBtn: 'ADME / Лікоподібність',
-            pka: 'Оцінка pKa',
-            descriptors: 'Всі Дескриптори (200+)',
-            reaction: 'Застосувати Реакцію',
-            inchikey: 'Знайти за InChIKey',
-            smilesPlaceholder: 'Введіть SMILES (наприклад, c1ccccc1)',
-            smartsPlaceholder: 'SMARTS шаблон (наприклад, c1ccccc1)',
-            secondSmiles: 'Другий SMILES для порівняння',
-            reactionPlaceholder: 'SMIRKS реакція (наприклад, [CX3](=O)[OX2H1]>>[CX3](=O)[OX2H0][#6])',
-            inchikeyPlaceholder: 'InChIKey (наприклад, BSYNRYMUTXBXSQ-UHFFFAOYSA-N)',
-            propertiesOut: 'Властивості молекули з\'являться тут...',
-            advancedOut: 'Результати пошуку та схожості з\'являться тут...',
-            admeOut: 'ADME властивості з\'являться тут...',
-            analysisOut: 'Результати аналізу з\'являться тут...',
-            huckel: 'Гюккель π',
-            huckelBtn: 'Аналіз π-системи / Гюккель',
-            huckelOut: 'Результати аналізу гібридизації та π-системи з\'являться тут...',
-            loadingHuckel: 'Аналіз гібридизації та π-електронів...',
-            huckelTitle: 'Гібридизація, π-електрони та ароматичність',
-            huckelSummary: 'Підсумок',
-            huckelAtoms: 'Атоми',
-            huckelRings: 'Циклічні системи',
-            huckelIndex: '№',
-            huckelElement: 'Елемент',
-            huckelHybridization: 'Гібридизація',
-            huckelCharge: 'Заряд',
-            huckelLonePairs: 'Неподілені пари',
-            huckelPiElectrons: 'π-електрони',
-            huckelPOribital: 'p-орбіталь',
-            huckelAromatic: 'Ароматичний',
-            huckelHeterocycle: 'Гетероцикл',
-            huckelSystem: 'Система',
-            huckelSize: 'Розмір',
-            huckelRingAtoms: 'Атоми',
-            huckelStatus: 'Статус',
-            huckelNoRings: 'Цикли не знайдено',
-            huckelTotalRingPi: 'Σ π-електронів у циклах',
-            huckelRdkitAromatic: 'Ароматичність RDKit',
-            huckelHuckelAromatic: 'Ароматичність за Гюккелем',
-            huckelAromaticStatus: 'Ароматична (4n+2)',
-            huckelAntiaromaticStatus: 'Антиароматична (4n)',
-            huckelNonaromaticStatus: 'Неароматична',
-            huckelNonconjugatedStatus: 'Не спряжена',
-            huckelYes: 'Так',
-            huckelNo: 'Ні',
-            huckelPlanarNote: 'Правило Гюккеля застосовне до плоских повністю спряжених циклів. Оцінка евристична; ароматичність RDKit показана окремо.',
-            huckelPolycyclicNote: 'Для фузійних/поліциклічних систем простий підрахунок 4n+2 може бути неточним — орієнтуйтеся також на RDKit.',
-            pOrbitalBond: 'p¹ (π-зв\'язок)',
-            pOrbitalLonePair: 'p² (неподілена пара)',
-            pOrbitalRadical: 'p¹ (радикал)',
-            pOrbitalEmpty: 'p⁰ (порожня)',
-            pOrbitalExocyclic: 'p (екзоциклічний зв\'язок)',
-            pOrbitalNone: 'немає p-орбіталі',
-            ringConfWarning: '⚠️ УВАГА: визначення конформації кільця наближене. Значення Q/q, θ, φ і тип конформації можуть бути неточними, особливо для гнучких, фузійних і не-6-членних кілець.',
-            reactionOut: 'Продукти реакції з\'являться тут...',
-            inchikeyOut: 'Результати пошуку за InChIKey з\'являться тут...',
-            error: 'Помилка',
-            apiOffline: 'API недоступний',
-            chiralCentersFound: 'Хіральні центри',
-            substructFound: 'Підструктура знайдена',
-            matchesCount: 'Кількість збігів',
-            tanimoto: 'Схожість Танімото',
-            validSmiles: '✓ Дійсний SMILES',
-            invalidSmiles: '✗ Недійсний SMILES',
-            errorType: 'Тип помилки',
-            message: 'Повідомлення',
-            warnings: 'Попередження',
-            canonical: 'Канонічний',
-            threeDLoaded: '3D Структура завантажена. Хіральні центри: ',
-            dragToRotate: 'Перетягніть для обертання, прокрутка для масштабування.',
-            formula: 'Формула',
-            logp: 'LogP',
-            qed: 'QED',
-            saScore: 'SA Score',
-            lipinskiViolations: 'Порушення Ліпінського',
-            lipinskiPass: 'Пройдено',
-            lipinskiFail: 'Не пройдено',
-            stereocenters: 'Стереоцентри',
-            pinkSpheres: 'рожеві сфери',
-            loading: 'Завантаження...',
-            apiConnectionError: 'Помилка підключення до API',
-            loadingADME: 'Завантаження ADME властивостей...',
-            searchingFG: 'Пошук функціональних груп...',
-            estimatingPKa: 'Оцінка pKa...',
-            computingDescriptors: 'Обчислення 200+ дескрипторів...',
-            applyingReaction: 'Застосування реакції...',
-            lookingUpInChIKey: 'Пошук за InChIKey...',
-            estimatingNMR: 'Оцінка ЯМР зсувів...',
-            assessingToxicity: 'Оцінка токсичності (RDKit + PubChem GHS)...',
-            parsingFormula: 'Розбір формули...',
-            determiningOxidation: 'Визначення ступенів окислення...',
-            calculatingBondType: 'Розрахунок типу зв\'язку...',
-            gettingOrbitals: 'Отримання електронної конфігурації...',
-            checkingSolubility: 'Перевірка розчинності...',
-            analyzingRedox: 'Аналіз ОВР...',
-            analyzingRetro: 'Аналіз ретросинтетичних шляхів...',
-            generatingConformers: 'Генерація конформерів...',
-            generatingSVG: 'Генерація SVG...',
-            calculatingMS: 'Розрахунок мас-спектра...',
-            enumeratingTautomers: 'Перелічування таутомерів...',
-            extractingScaffold: 'Витягування скаффолда...',
-            clusteringMolecules: 'Кластеризація молекул...',
-            enumeratingStereo: 'Перелічування стереоізомерів...',
-            analyzingRingConf: 'Аналіз конформацій кілець...',
-            convertingNameToSmiles: 'Конвертація імені в SMILES...',
-            nmr: 'ЯМР',
-            nmrBtn: 'Оцінка ЯМР (1H та 13C)',
-            tox: 'Токсичність',
-            toxBtn: 'Оцінка токсичності',
-            retro: 'Ретро',
-            retroBtn: 'Ретросинтетичний Аналіз',
-            conf: 'Конформери',
-            confBtn: 'Генерація конформерів',
-            export: 'Експорт',
-            svgBtn: 'Експорт SVG',
-            msBtn: 'Мас-спектрометрія',
-            tautomers: 'Таутомери',
-            tautomersBtn: 'Перелічити таутомери',
-            scaffold: 'Скаффолд',
-            scaffoldBtn: 'Скаффолд Беміса-Мерко',
-            cluster: 'Кластер',
-            clusterBtn: 'Кластеризувати (Бутина)',
-            stereo: 'Стереоізомери',
-            stereoBtn: 'Перелічити стереоізомери',
-            ringconf: 'Конформації',
-            ringconfBtn: 'Аналіз конформацій кілець',
-            nametosmiles: 'Ім\'я→SMILES',
-            nametosmilesBtn: 'Конвертувати ім\'я в SMILES',
-            inorg: 'Неорганіка',
-            parseFormula: 'Розібрати формулу',
-            oxStates: 'Ступені окислення',
-            electronegativity: 'Тип зв\'язку',
-            orbitals: 'Орбіталі',
-            solubility: 'Розчинність',
-            redox: 'ОВР аналіз',
-            balanced: 'Врівняно',
-            oxidizingAgent: 'Окисник',
-            reducingAgent: 'Відновник',
-            help: 'Довідка',
-            helpTitle: 'Довідка по дескрипторах',
-            basicProps: 'Базові властивості',
-            mwDesc: 'Маса молекули в далтонах (г/моль). Важлива для визначення дозування та фармакокінетики. Краще < 500 для ліків.',
-            logpDesc: 'Показує, наскільки молекула «любить» жири (ліпіди) порівняно з водою. Високий LogP = жиророзчинна, низький = водорозчинна. Для ліків оптимально 1-3.',
-            tpsaDesc: 'Площа полярної поверхні молекули (Å²). Впливає на проникнення через мембрани. Менше 140 Å² краще для пероральних ліків.',
-            hbdDesc: 'Кількість груп, які можуть віддати водень для зв\'язку (OH, NH). Впливає на розчинність та проникнення. Краще ≤ 5.',
-            hbaDesc: 'Кількість атомів, які можуть прийняти водень (O, N). Впливає на зв\'язування з мішенями. Краще ≤ 10.',
-            drugLikeness: 'Лікоподібність (Drug-likeness)',
-            qedDesc: 'Оцінка від 0 до 1 наскільки молекула схожа на ліки. Чим ближче до 1 = тим краще. Враховує багато властивостей одночасно.',
-            saDesc: 'Оцінка складності синтезу від 1 (легко) до 10 (дуже складно). Нижче = простіше синтезувати в лабораторії.',
-            lipinskiDesc: 'Набір правил для прогнозування пероральної біодоступності: MW ≤ 500, LogP ≤ 5, HBD ≤ 5, HBA ≤ 10. Порушення ≤ 1 правила допустиме.',
-            structuralFeatures: 'Структурні особливості',
-            rotbDesc: 'Кількість одинарних зв\'язків, які можуть вільно обертатися. Впливає на гнучкість молекули. Менше 10 краще для пероральних ліків.',
-            ringsDesc: 'Кількість циклічних структур. Ароматичні цикли (бензол тощо) часто зустрічаються в ліках.',
-            stereoDesc: 'Атоми з чотирма різними замісниками (хіральні центри). Важливі для фармакологічної активності — різні ізомери можуть діяти по-різному.',
-            csp3Desc: 'Відношення sp³-гібридізованих атомів вуглецю до загальної кількості атомів вуглецю. Вище = більш «3D-подібна» молекула, часто краще для селективності.',
-            analysisTools: 'Інструменти аналізу',
-            pkaDesc: 'Показує, наскільки легко молекула віддає протон (H⁺). Впливає на заряд молекули при фізіологічному pH та її проникнення через мембрани.',
-            tanimotoDesc: 'Міра схожості двох молекул від 0 до 1. 1 = ідентичні, 0 = зовсім різні. Заснована на порівнянні відбитків.',
-            smartsDesc: 'Мова для опису хімічних шаблонів. Дозволяє шукати функціональні групи та фрагменти в молекулах. Наприклад, c1ccccc1 — бензольне кільце.',
-            smirksDesc: 'Мова для опису хімічних реакцій. Показує, які атоми змінюються при перетворенні реагентів на продукти. Використовується для моделювання реакцій.',
-            formats: 'Формати даних',
-            smilesDesc: 'Рядкове представлення молекули. Наприклад, CCO — етанол, c1ccccc1 — бензол. Зручно для пошуку та обміну даними.',
-            inchiDesc: 'Стандартні ідентифікатори хімічних речовин від IUPAC. InChIKey — короткий хеш-рядок для швидкого пошуку в базах даних.',
-            sdfDesc: 'Формат для зберігання 3D-координат атомів та зв\'язків. Використовується для обміну молекулярними структурами між програмами.',
-            tipTitle: 'Порада',
-            tipText: 'Натисніть на кнопку «Довідка» в будь-який момент, щоб повернутися до цього посібника. Всі терміни пояснені простими словами для початківців.'
-        },
-        es: {
-            title: 'Editor SMILES y Herramientas de Análisis',
-            load: 'Cargar en JSME',
-            basic: 'Básico',
-            polarity: "Polaridad",
-            polarityBtn: "Analizar desde SMILES",
-            polaritySolventPlaceholder: "SMILES del disolvente, p. ej. O",
-            polaritySystemLabel: "Sistema de clasificación",
-            polaritySolventLabel: "Disolvente (SMILES)",
-            polarityNote: "Los números se calculan a partir de SMILES. Los parámetros sin modelo fiable devuelven null; las estimaciones no son valores experimentales. Los mecanismos son heurísticas estructurales, no energías.",
-            polarityVerdict: "Veredicto",
-            polaritySelected: "Sistema seleccionado",
-            polarityConsensus: "Consenso",
-            polarityBasis: "Base",
-            polarityParameters: "Parámetros y procedencia",
-            polaritySystems: "Sistemas de clasificación",
-            polarityMechanisms: "Mecanismos",
-            polarityApplied: "Aplicables",
-            polarityExcluded: "Excluidos",
-            polaritySolubility: "Solubilidad (QSPR)",
-            polarityConfidence: "Confianza",
-            polarityNotes: "Notas y reglas",
-            polarityParam: "Parámetro",
-            polarityValue: "Valor",
-            polarityEvidence: "Tipo de dato",
-            polarityMethod: "Método",
-            polarityApplicability: "Aplicabilidad",
-            polarityUncertainty: "Incertidumbre",
-            polaritySystem: "Sistema",
-            polarityGrade: "Clase",
-            polarityStrength: "Intensidad",
-            polarityMechanism: "Mecanismo",
-            polarityScore: "Puntuación",
-            polarityDetail: "Evidencia",
-            polarityReason: "Motivo de exclusión",
-            polarityUnavailableReason: "Motivo de no disponibilidad",
-            polaritySolubilityMedium: "Medio de evaluación (ESOL)",
-            polarityIndex: "Índice de polaridad",
-            polarityIndexGrade: "Grado por índice",
-            polarityClassFloor: "Mínimo por clase",
-            polarityStructClass: "Clase estructural",
-            polarityLevelBasis: "Base del nivel",
-            polarityUnavailable: "no disponible",
-            polarityScoreNote: "score es una heurística estructural, no energía ni probabilidad; las puntuaciones de distintos mecanismos no son directamente comparables.",
-            polarityError: "Error de solicitud",
-            polarityNoData: "sin datos",
-            polaritySystemLoading: "cargando sistemas…",
-            adme: 'ADME',
-            analysis: 'Análisis',
-            advanced: 'Avanzado',
-            viewer3d: 'Visor 3D',
-            renderChiral: 'Renderizar Quiral',
-            render: 'Renderizar (RDKit)',
-            chiralInfo: 'Información Quiral',
-            load3d: 'Cargar Estructura 3D',
-            ballStick: 'Bola y Varilla',
-            stick: 'Varilla',
-            sphere: 'Esfera',
-            spin: 'Girar',
-            properties: 'Propiedades',
-            convert: 'Convertir Formatos',
-            download3d: 'Descargar 3D SDF',
-            substructure: 'Búsqueda de Subestructuras',
-            similarity: 'Comparar Similitud',
-            validate: 'Validar SMILES',
-            functionalGroups: 'Grupos Funcionales',
-            admeBtn: 'ADME / Similitud a Fármaco',
-            pka: 'Estimación pKa',
-            descriptors: 'Todos los Descriptores (200+)',
-            reaction: 'Aplicar Reacción',
-            inchikey: 'Buscar por InChIKey',
-            smilesPlaceholder: 'Ingrese SMILES (ej. c1ccccc1)',
-            smartsPlaceholder: 'Patrón SMARTS (ej. c1ccccc1)',
-            secondSmiles: 'Segundo SMILES para comparación',
-            reactionPlaceholder: 'Reacción SMIRKS (ej. [CX3](=O)[OX2H1]>>[CX3](=O)[OX2H0][#6])',
-            inchikeyPlaceholder: 'InChIKey (ej. BSYNRYMUTXBXSQ-UHFFFAOYSA-N)',
-            propertiesOut: 'Las propiedades moleculares aparecerán aquí...',
-            advancedOut: 'Los resultados de búsqueda y similitud aparecerán aquí...',
-            admeOut: 'Las propiedades ADME aparecerán aquí...',
-            analysisOut: 'Los resultados del análisis aparecerán aquí...',
-            huckel: 'Hückel π',
-            huckelBtn: 'Analizar sistema π / Hückel',
-            huckelOut: 'El análisis de hibridación y del sistema π aparecerá aquí...',
-            loadingHuckel: 'Analizando hibridación y electrones π...',
-            huckelTitle: 'Hibridación, electrones π y aromaticidad',
-            huckelSummary: 'Resumen',
-            huckelAtoms: 'Átomos',
-            huckelRings: 'Sistemas de anillos',
-            huckelIndex: 'N.º',
-            huckelElement: 'Elemento',
-            huckelHybridization: 'Hibridación',
-            huckelCharge: 'Carga',
-            huckelLonePairs: 'Pares solitarios',
-            huckelPiElectrons: 'Electrones π',
-            huckelPOribital: 'Orbital p',
-            huckelAromatic: 'Aromático',
-            huckelHeterocycle: 'Heterociclo',
-            huckelSystem: 'Sistema',
-            huckelSize: 'Tamaño',
-            huckelRingAtoms: 'Átomos',
-            huckelStatus: 'Estado',
-            huckelNoRings: 'No se encontraron anillos',
-            huckelTotalRingPi: 'Σ electrones π en anillos',
-            huckelRdkitAromatic: 'Aromático RDKit',
-            huckelHuckelAromatic: 'Aromático Hückel',
-            huckelAromaticStatus: 'Aromático (4n+2)',
-            huckelAntiaromaticStatus: 'Antiaromático (4n)',
-            huckelNonaromaticStatus: 'No aromático',
-            huckelNonconjugatedStatus: 'No conjugado',
-            huckelYes: 'Sí',
-            huckelNo: 'No',
-            huckelPlanarNote: 'La regla de Hückel se aplica a anillos planos totalmente conjugados. Es una heurística; la aromaticidad de RDKit se muestra por separado.',
-            huckelPolycyclicNote: 'Para sistemas fusionados/policíclicos, el simple recuento 4n+2 puede ser inexacto; use también el resultado de RDKit.',
-            pOrbitalBond: 'p¹ (enlace π)',
-            pOrbitalLonePair: 'p² (par solitario)',
-            pOrbitalRadical: 'p¹ (radical)',
-            pOrbitalEmpty: 'p⁰ (vacío)',
-            pOrbitalExocyclic: 'p (enlace exocíclico)',
-            pOrbitalNone: 'sin orbital p',
-            ringConfWarning: '⚠️ ADVERTENCIA: el análisis de conformación de anillos es aproximado. Los valores Q/q, θ, φ y el tipo de conformación pueden ser inexactos, especialmente para anillos flexibles, fusionados y de tamaño distinto de 6.',
-            reactionOut: 'Los productos de la reacción aparecerán aquí...',
-            inchikeyOut: 'Los resultados de búsqueda por InChIKey aparecerán aquí...',
-            error: 'Error',
-            apiOffline: 'API No Disponible',
-            chiralCentersFound: 'Centros quirales',
-            substructFound: 'Subestructura Encontrada',
-            matchesCount: 'Conteo de Coincidencias',
-            tanimoto: 'Similitud Tanimoto',
-            validSmiles: '✓ SMILES Válido',
-            invalidSmiles: '✗ SMILES Inválido',
-            errorType: 'Tipo de Error',
-            message: 'Mensaje',
-            warnings: 'Advertencias',
-            canonical: 'Canónico',
-            threeDLoaded: 'Estructura 3D cargada. Centros quirales: ',
-            dragToRotate: 'Arrastre para girar, desplácese para hacer zoom.',
-            formula: 'Fórmula',
-            logp: 'LogP',
-            qed: 'QED',
-            saScore: 'SA Score',
-            lipinskiViolations: 'Violaciones de Lipinski',
-            lipinskiPass: 'APROBADO',
-            lipinskiFail: 'REPROBADO',
-            stereocenters: 'Estereocentros',
-            pinkSpheres: 'esferas rosas',
-            loading: 'Cargando...',
-            apiConnectionError: 'Error de Conexión API',
-            loadingADME: 'Cargando propiedades ADME...',
-            searchingFG: 'Buscando grupos funcionales...',
-            estimatingPKa: 'Estimando pKa...',
-            computingDescriptors: 'Calculando 200+ descriptores...',
-            applyingReaction: 'Aplicando reacción...',
-            lookingUpInChIKey: 'Buscando por InChIKey...',
-            estimatingNMR: 'Estimando desplazamientos RMN...',
-            assessingToxicity: 'Evaluando toxicidad (RDKit + PubChem GHS)...',
-            parsingFormula: 'Analizando fórmula...',
-            determiningOxidation: 'Determinando estados de oxidación...',
-            calculatingBondType: 'Calculando tipo de enlace...',
-            gettingOrbitals: 'Obteniendo configuración electrónica...',
-            checkingSolubility: 'Verificando solubilidad...',
-            analyzingRedox: 'Analizando reacción redox...',
-            analyzingRetro: 'Analizando vías retrosintéticas...',
-            generatingConformers: 'Generando confórmeros...',
-            generatingSVG: 'Generando SVG...',
-            calculatingMS: 'Calculando espectro de masas...',
-            enumeratingTautomers: 'Enumerando tautómeros...',
-            extractingScaffold: 'Extrayendo andamio...',
-            clusteringMolecules: 'Clustering moléculas...',
-            enumeratingStereo: 'Enumerando estereoisómeros...',
-            analyzingRingConf: 'Analizando conformaciones de anillo...',
-            convertingNameToSmiles: 'Convirtiendo nombre a SMILES...',
-            nmr: 'RMN',
-            nmrBtn: 'Estimar RMN (1H y 13C)',
-            tox: 'Toxicidad',
-            toxBtn: 'Evaluación de Toxicidad',
-            retro: 'Retro',
-            retroBtn: 'Análisis Retrosintético',
-            conf: 'Confórmeros',
-            confBtn: 'Generar Confórmeros',
-            export: 'Exportar',
-            svgBtn: 'Exportar SVG',
-            msBtn: 'Espectrometría de Masas',
-            tautomers: 'Tautómeros',
-            tautomersBtn: 'Enumerar Tautómeros',
-            scaffold: 'Andamio',
-            scaffoldBtn: 'Andamio Bemis-Murcko',
-            cluster: 'Clúster',
-            clusterBtn: 'Clúster (Butina)',
-            stereo: 'Estereoisómeros',
-            stereoBtn: 'Enumerar Estereoisómeros',
-            ringconf: 'Conf. Anillo',
-            ringconfBtn: 'Analizar Conformaciones de Anillo',
-            nametosmiles: 'Nombre→SMILES',
-            nametosmilesBtn: 'Convertir Nombre a SMILES',
-            inorg: 'Inorgánica',
-            parseFormula: 'Analizar Fórmula',
-            oxStates: 'Estados de Oxidación',
-            electronegativity: 'Tipo de Enlace',
-            orbitals: 'Orbitales',
-            solubility: 'Solubilidad',
-            redox: 'Análisis Redox',
-            balanced: 'Balanceado',
-            oxidizingAgent: 'Agente Oxidante',
-            reducingAgent: 'Agente Reductor',
-            help: 'Ayuda',
-            helpTitle: 'Guía de Descriptores',
-            basicProps: 'Propiedades Básicas',
-            mwDesc: 'Masa molecular en Daltons (g/mol). Importante para dosificación y farmacocinética. Mejor < 500 para fármacos.',
-            logpDesc: 'Muestra cuánto la molécula "ama" las grasas (lípidos) vs agua. LogP alto = liposoluble, bajo = hidrosoluble. Óptimo 1-3 para fármacos.',
-            tpsaDesc: 'Área superficial polar de la molécula (Å²). Afecta la penetración de membranas. Menos de 140 Å² es mejor para fármacos orales.',
-            hbdDesc: 'Número de grupos que pueden donar hidrógeno para enlaces (OH, NH). Afecta solubilidad y penetración. Mejor ≤ 5.',
-            hbaDesc: 'Número de átomos que pueden aceptar hidrógeno (O, N). Afecta la unión a dianas. Mejor ≤ 10.',
-            drugLikeness: 'Similitud a Fármaco',
-            qedDesc: 'Puntuación de 0 a 1 de cuán similar a un fármaco es la molécula. Más cerca de 1 = mejor. Considera múltiples propiedades simultáneamente.',
-            saDesc: 'Puntuación de complejidad sintética de 1 (fácil) a 10 (muy difícil). Más bajo = más fácil de sintetizar en laboratorio.',
-            lipinskiDesc: 'Conjunto de reglas para predecir biodisponibilidad oral: MW ≤ 500, LogP ≤ 5, HBD ≤ 5, HBA ≤ 10. ≤ 1 violación aceptable.',
-            structuralFeatures: 'Características Estructurales',
-            rotbDesc: 'Número de enlaces simples que pueden rotar libremente. Afecta la flexibilidad molecular. Menos de 10 es mejor para fármacos orales.',
-            ringsDesc: 'Número de estructuras cíclicas. Los anillos aromáticos (benceno, etc.) son comunes en fármacos.',
-            stereoDesc: 'Átomos con cuatro sustituyentes diferentes (centros quirales). Importantes para la actividad farmacológica — diferentes isómeros pueden actuar de manera diferente.',
-            csp3Desc: 'Relación de átomos de carbono hibridados sp³ respecto al total de átomos de carbono. Más alto = molécula más "3D", a menudo mejor para selectividad.',
-            analysisTools: 'Herramientas de Análisis',
-            pkaDesc: 'Muestra cuán fácilmente la molécula dona un protón (H⁺). Afecta la carga molecular a pH fisiológico y su penetración de membranas.',
-            tanimotoDesc: 'Medida de similitud entre dos moléculas de 0 a 1. 1 = idénticas, 0 = completamente diferentes. Basada en comparación de huellas dactilares.',
-            smartsDesc: 'Lenguaje para describir patrones químicos. Permite buscar grupos funcionales y fragmentos en moléculas. Ej., c1ccccc1 — anillo de benceno.',
-            smirksDesc: 'Lenguaje para describir reacciones químicas. Muestra qué átomos cambian durante la transformación de reactivos a productos. Usado para modelado de reacciones.',
-            formats: 'Formatos de Datos',
-            smilesDesc: 'Representación de texto de una molécula. Ej., CCO — etanol, c1ccccc1 — benceno. Conveniente para búsqueda e intercambio de datos.',
-            inchiDesc: 'Identificadores químicos estándar de IUPAC. InChIKey — cadena hash corta para búsqueda rápida en bases de datos.',
-            sdfDesc: 'Formato para almacenar coordenadas 3D de átomos y enlaces. Usado para intercambiar estructuras moleculares entre programas.',
-            tipTitle: 'Consejo',
-            tipText: 'Haga clic en el botón "Ayuda" en cualquier momento para volver a esta guía. Todos los términos están explicados en lenguaje sencillo para principiantes.'
-        }
-    };
-    let currentLang = localStorage.getItem('lang') || 'en';
-    const langs = ['en', 'ru', 'uk', 'es'];
-    function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || key; }
-    function escapeHtml(str) {
-        if (str == null) return '';
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    }
-    function applyI18n() {
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            el.textContent = t(el.getAttribute('data-i18n'));
-        });
-        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-            el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
-        });
-        document.getElementById('lang_btn').textContent = currentLang.toUpperCase();
-    }
-    function toggleLang() {
-        const idx = langs.indexOf(currentLang);
-        currentLang = langs[(idx + 1) % langs.length];
-        localStorage.setItem('lang', currentLang);
-        applyI18n();
-    }
-
-    // --- Help Modal ---
-    function openHelp() {
-        document.getElementById('help_modal').classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
-    function closeHelp() {
-        document.getElementById('help_modal').classList.remove('active');
-        document.body.style.overflow = '';
-    }
-    document.getElementById('help_modal').addEventListener('click', function(e) {
-        if (e.target === this) closeHelp();
-    });
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeHelp();
-    });
-
-    applyI18n();
-    let jsmeApplet = null;
-    let baseMoleculeImage = new Image();
-
-    // Canvas elements
-    const canvas = document.getElementById('paint_canvas');
-    const ctx = canvas.getContext('2d');
-    let isDrawing = false;
-
-    function jsmeOnLoad() {
-        jsmeApplet = new JSApplet.JSME("jsme_container", "100%", "450px", {
-            "options": "query,hydrogens"
-        });
-
-        jsmeApplet.setCallBack("AfterStructureModified", function(event) {
-            const smiles = event.src.smiles();
-            const inputEl = document.getElementById('smiles');
-
-            if (document.activeElement !== inputEl) {
-                inputEl.value = smiles;
-                if (smiles && smiles.trim() !== '') {
-                    getName(smiles);
-                } else {
-                    document.getElementById('iupac_name').innerText = '';
-                    document.getElementById('chiral_info').innerText = '';
-                }
-            }
-        });
-
-        setTimeout(() => {
-            const initialSmiles = document.getElementById('smiles').value.trim();
-            if (initialSmiles) {
-                try {
-                    if (typeof jsmeApplet.readGenericMolecularInput === 'function') {
-                        jsmeApplet.readGenericMolecularInput(initialSmiles);
-                    }
-                } catch (e) {
-                    console.warn("Initial load error:", e);
-                }
-                getName(initialSmiles);
-            }
-        }, 200);
-    }
-
-    function loadToJSME() {
-        if (!jsmeApplet) return;
-        const smiles = document.getElementById('smiles').value.trim();
-
-        if (smiles !== '') {
-            try {
-                jsmeApplet.readGenericMolecularInput(smiles);
-                getName(smiles);
-            } catch (e) {
-                alert("Failed to load molecule. Check the SMILES string.");
-            }
-        } else {
-            jsmeApplet.clear();
-            document.getElementById('iupac_name').innerText = '';
-            document.getElementById('chiral_info').innerText = '';
-        }
-    }
-
-    async function getName(smiles) {
-        const nameDiv = document.getElementById('iupac_name');
-        try {
-            const res = await fetch(`${rdkit_api_h}api/get_name?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            nameDiv.innerText = (res.ok && data.name) ? data.name : "Name not found";
-        } catch (e) {
-            nameDiv.innerText = "API Offline";
-        }
-    }
-
-    async function getChiral() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const chiralDiv = document.getElementById('chiral_info');
-        if (!smiles) return;
-        try {
-            const res = await fetch(`${rdkit_api_h}api/get_chiral?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                chiralDiv.innerText = `Chiral centers: ${data.centers_count} ${JSON.stringify(data.centers)}`;
-            } else {
-                chiralDiv.innerText = "Chiral error";
-            }
-        } catch (e) {
-            chiralDiv.innerText = "API Offline";
-        }
-    }
-
-    // --- Tab Switching ---
-    function switchTab(event, tabName) {
-        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-        document.getElementById('tab-' + tabName).classList.add('active');
-        event.currentTarget.classList.add('active');
-    }
-
-    // --- Polarity / Solvation Endpoints ---
-
-    function polVal(value, digits = 2) {
-        if (value === null || value === undefined) return escapeHtml(t('polarityUnavailable'));
-        if (typeof value === 'number') return Number(value).toFixed(digits);
-        return escapeHtml(value);
-    }
-
-    function polTable(headerKeys, rows) {
-        if (!rows.length) return `<div>${escapeHtml(t('polarityNoData'))}</div>`;
-        const head = headerKeys.map(key => `<th>${escapeHtml(t(key))}</th>`).join('');
-        const body = rows.map(cells => `<tr>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
-        return `<div class="polarity-table-wrap"><table class="result-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
-    }
-
-    async function loadPolaritySystems() {
-        const select = document.getElementById('polarity_system');
-        const previous = select.value || 'rational';
-        try {
-            const res = await fetch(`${rdkit_api_h}polarity/api/systems?lang=${currentLang}`);
-            const data = await res.json();
-            if (!res.ok || !Array.isArray(data.systems)) throw new Error('systems');
-            select.innerHTML = data.systems.map(system =>
-                `<option value="${escapeHtml(system.key)}">${escapeHtml(system.name)}</option>`
-            ).join('');
-            if (Array.from(select.options).some(option => option.value === previous)) {
-                select.value = previous;
-            }
-        } catch (e) {
-            if (!select.options.length) {
-                select.innerHTML = `<option value="rational">${escapeHtml(t('polarityUnavailable'))}</option>`;
-            }
-        }
-        return select.value || 'rational';
-    }
-
-    async function getPolarity() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const solvent = document.getElementById('polarity_solvent').value.trim() || 'O';
-        const out = document.getElementById('polarity_out');
-        if (!smiles) return;
-        out.innerHTML = `<b>${escapeHtml(t('polaritySystemLoading'))}</b>`;
-
-        const system = await loadPolaritySystems();
-        try {
-            const url = `${rdkit_api_h}polarity/api/analyze?smiles=${encodeURIComponent(smiles)}`
-                + `&system=${encodeURIComponent(system)}&solvent_smiles=${encodeURIComponent(solvent)}`
-                + `&lang=${currentLang}`;
-            const res = await fetch(url);
-            const data = await res.json();
-            if (!res.ok) {
-                out.innerHTML = `<span style="color:red">${escapeHtml(t('polarityError'))}: ${escapeHtml(data.detail || '')}</span>`;
-                return;
-            }
-
-            const verdict = data.verdict;
-            let html = `<div class="polarity-section">`
-                + `<b>${escapeHtml(t('polarityVerdict'))}:</b> ${escapeHtml(verdict.grade)}<br>`
-                + `<b>${escapeHtml(t('polaritySelected'))}:</b> ${escapeHtml(verdict.selected_system)} — `
-                + `${escapeHtml(verdict.selected_grade)} (${polVal(verdict.value)})<br>`
-                + `<b>${escapeHtml(t('polarityConsensus'))}:</b> ${escapeHtml(verdict.consensus_grade)}<br>`
-                + `<b>${escapeHtml(t('polarityBasis'))}:</b> ${escapeHtml(verdict.basis)}<br>`
-                + `<b>${escapeHtml(t('polarityIndex'))}:</b> ${polVal(verdict.index, 3)}`
-                + ` (${escapeHtml(verdict.index_grade)})<br>`
-                + (verdict.class_floor
-                    ? `<b>${escapeHtml(t('polarityClassFloor'))}:</b> ${escapeHtml(verdict.class_floor)}<br>` : '')
-                + (data.studfile && data.studfile.class
-                    ? `<b>${escapeHtml(t('polarityStructClass'))}:</b> ${escapeHtml(data.studfile.class)}<br>` : '')
-                + (verdict.selected_reason
-                    ? `<b>${escapeHtml(t('polarityUnavailableReason'))}:</b> ${escapeHtml(verdict.selected_reason)}<br>` : '')
-                + (data.dipole.value === null && data.dipole.info && data.dipole.info.reason
-                    ? `<b>${escapeHtml(t('polarityUnavailableReason'))}:</b> ${escapeHtml(data.dipole.info.reason)}<br>` : '')
-                + `<b>${escapeHtml(t('polaritySolventLabel'))}:</b> ${escapeHtml(data.solvent_smiles)}<br>`
-                + `<b>${escapeHtml(t('polarityNotes'))}:</b> `
-                + data.flags.rules.map(rule => escapeHtml(rule)).join('; ')
-                + `</div>`;
-
-            html += `<div class="polarity-section"><h4>${escapeHtml(t('polarityParameters'))}</h4>`
-                + polTable(
-                    ['polarityParam', 'polarityValue', 'polarityEvidence', 'polarityMethod', 'polarityApplicability', 'polarityUncertainty'],
-                    data.parameters.map(p => [
-                        escapeHtml(p.label),
-                        polVal(p.value),
-                        escapeHtml(p.evidence_label),
-                        escapeHtml(p.method),
-                        escapeHtml(p.applicability),
-                        escapeHtml(p.uncertainty),
-                    ])
-                ) + `</div>`;
-
-            html += `<div class="polarity-section"><h4>${escapeHtml(t('polaritySystems'))}</h4>`
-                + polTable(
-                    ['polaritySystem', 'polarityValue', 'polarityGrade', 'polarityBasis', 'polarityReason'],
-                    data.systems.map(s => [
-                        escapeHtml(s.name),
-                        polVal(s.value),
-                        escapeHtml(s.grade),
-                        escapeHtml(s.basis),
-                        escapeHtml(s.reason || ''),
-                    ])
-                ) + `</div>`;
-
-            html += `<div class="polarity-section"><h4>${escapeHtml(t('polarityMechanisms'))}</h4>`
-                + `<b>${escapeHtml(t('polarityApplied'))}:</b>`
-                + polTable(
-                    ['polarityMechanism', 'polarityScore', 'polarityStrength', 'polarityEvidence', 'polarityDetail'],
-                    data.mechanisms.applied.map(m => [
-                        escapeHtml(m.name),
-                        `${polVal(m.score)} (${escapeHtml(m.score_type_label)})`,
-                        escapeHtml(m.strength),
-                        escapeHtml(m.evidence_label || m.score_type_label),
-                        escapeHtml(m.evidence_text),
-                    ])
-                )
-                + `<b>${escapeHtml(t('polarityExcluded'))}:</b>`
-                + polTable(
-                    ['polarityMechanism', 'polarityReason'],
-                    data.mechanisms.excluded.map(m => [escapeHtml(m.name), escapeHtml(m.reason)])
-                )
-                + `<div>${escapeHtml(t('polarityScoreNote'))}</div></div>`;
-
-            const sol = data.solubility;
-            html += `<div class="polarity-section"><b>${escapeHtml(t('polaritySolubility'))}:</b> `
-                + `${escapeHtml(sol.label)} — logS ${polVal(sol.logS_mol_L)}<br>`
-                + `<b>${escapeHtml(t('polaritySolubilityMedium'))}:</b> ${escapeHtml(sol.medium)}<br>`
-                + `${escapeHtml(sol.method)} (${escapeHtml(sol.evidence_label)})<br>`
-                + `<b>${escapeHtml(t('polarityLevelBasis'))}:</b> ${escapeHtml(sol.level_basis)}<br>`
-                + `${escapeHtml(sol.note || '')}<br>`
-                + `${escapeHtml(sol.reason || '')}<br>`
-                + sol.factors.map(f => `${escapeHtml(f.label)}: ${escapeHtml(f.value)}`).join(' | ')
-                + `</div>`;
-
-            html += `<div class="polarity-section"><b>${escapeHtml(t('polarityConfidence'))}:</b> `
-                + `${escapeHtml(data.confidence.label)}<br>`
-                + data.confidence.factors.map(f => `• ${escapeHtml(f)}<br>`).join('')
-                + `<b>${escapeHtml(t('polarityNotes'))}:</b><br>`
-                + data.notes.map(note => `• ${escapeHtml(note)}<br>`).join('')
-                + `</div>`;
-
-            out.innerHTML = html;
-        } catch (e) {
-            out.innerHTML = `<span style="color:red">${escapeHtml(t('polarityError'))}: ${escapeHtml(e.message || '')}</span>`;
-        }
-    }
-
-    // --- Basic Endpoints ---
-
-    async function getProperties() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('properties_out');
-        if (!smiles) return;
-        try {
-            const res = await fetch(`${rdkit_api_h}api/get_properties?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `<b>Formula:</b> ${escapeHtml(data.formula)} | <b>MW:</b> ${escapeHtml(data.molecular_weight.toFixed(2))} | <b>LogP:</b> ${escapeHtml(data.logp.toFixed(2))} | <b>HBD:</b> ${escapeHtml(data.hbd)} | <b>HBA:</b> ${escapeHtml(data.hba)} | <b>TPSA:</b> ${escapeHtml(data.tpsa.toFixed(2))}`;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail || 'Invalid input')}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function convertSmiles() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('properties_out');
-        if (!smiles) return;
-        try {
-            const res = await fetch(`${rdkit_api_h}api/convert?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok && data.valid) {
-                out.innerHTML = `<b>Canonical:</b> ${escapeHtml(data.canonical_smiles)}<br><b>InChI:</b> ${escapeHtml(data.inchi)}<br><b>InChIKey:</b> ${escapeHtml(data.inchikey)}`;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.error || data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    function downloadSDF() {
-        const smiles = document.getElementById('smiles').value.trim();
-        if (!smiles) return;
-        window.open(`${rdkit_api_h}api/get_3d_sdf?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`, '_blank');
-    }
-
-    async function searchSubstructure() {
-        const target = document.getElementById('smiles').value.trim();
-        const pattern = document.getElementById('smarts_pattern').value.trim();
-        const out = document.getElementById('advanced_out');
-        if (!target || !pattern) { out.innerHTML = "Please enter both SMILES and SMARTS pattern."; return; }
-        
-        try {
-            const res = await fetch(`${rdkit_api_h}api/substructure_search?target_smiles=${encodeURIComponent(target)}&pattern_smarts=${encodeURIComponent(pattern)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `<b>Substructure Found:</b> ${data.has_match ? 'Yes ✅' : 'No ❌'} | <b>Matches Count:</b> ${escapeHtml(data.match_count)}`;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function checkSimilarity() {
-        const s1 = document.getElementById('smiles').value.trim();
-        const s2 = document.getElementById('smiles2').value.trim();
-        const out = document.getElementById('advanced_out');
-        if (!s1 || !s2) { out.innerHTML = "Please enter two SMILES strings to compare."; return; }
-
-        try {
-            const res = await fetch(`${rdkit_api_h}api/similarity?smiles1=${encodeURIComponent(s1)}&smiles2=${encodeURIComponent(s2)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `<b>Tanimoto Similarity:</b> ${escapeHtml(data.tanimoto_similarity)} (0.0 to 1.0)`;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- ADME Endpoints ---
-
-    async function getADME() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('adme_out');
-        if (!smiles) return;
-        out.innerHTML = t('loadingADME');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/adme?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `
-                    <b>ADME / Drug-likeness Analysis</b><br>
-                    <b>Formula:</b> ${escapeHtml(data.formula)} | <b>MW:</b> ${escapeHtml(data.molecular_weight)} | <b>LogP:</b> ${escapeHtml(data.logp)}<br>
-                    <b>HBD:</b> ${escapeHtml(data.hbd)} | <b>HBA:</b> ${escapeHtml(data.hba)} | <b>TPSA:</b> ${escapeHtml(data.tpsa)}<br>
-                    <b>Rotatable Bonds:</b> ${escapeHtml(data.rotatable_bonds)} | <b>Rings:</b> ${escapeHtml(data.num_rings)} | <b>Aromatic Rings:</b> ${escapeHtml(data.num_aromatic_rings)}<br>
-                    <b>Lipinski Violations:</b> ${escapeHtml(data.lipinski_violations)} (${data.lipinski_pass ? 'PASS ✅' : 'FAIL ❌'})<br>
-                    <b>QED:</b> ${escapeHtml(data.qed)} (${escapeHtml(data.qed_interpretation)})<br>
-                    <b>SA Score:</b> ${escapeHtml(data.sa_score || 'N/A')} | <b>Stereocenters:</b> ${escapeHtml(data.num_stereocenters)}
-                `;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function getFunctionalGroups() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('adme_out');
-        if (!smiles) return;
-        out.innerHTML = t('searchingFG');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/functional_groups?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Functional Groups Found:</b> ${escapeHtml(data.total_groups_found)}<br>`;
-                data.functional_groups.forEach(fg => {
-                    html += `• ${escapeHtml(fg.name)} (${escapeHtml(fg.count)}x)<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function validateSMILES() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('adme_out');
-        if (!smiles) return;
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/validate?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (data.valid) {
-                out.innerHTML = `<b>✅ Valid SMILES</b><br><b>Canonical:</b> ${escapeHtml(data.canonical_smiles)}`;
-                if (data.warnings.length > 0) {
-                    out.innerHTML += `<br><b>Warnings:</b> ${escapeHtml(data.warnings.join(', '))}`;
-                }
-            } else {
-                out.innerHTML = `<b>❌ Invalid SMILES</b><br><b>Error Type:</b> ${escapeHtml(data.error_type)}<br><b>Message:</b> ${escapeHtml(data.error_message)}`;
-            }
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Analysis Endpoints ---
-
-    async function getPKa() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('analysis_out');
-        if (!smiles) return;
-        out.innerHTML = t('estimatingPKa');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/pka?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>pKa Estimation</b> — ${escapeHtml(data.total_sites)} sites found<br>`;
-                data.pka_sites.forEach(site => {
-                    html += `• Atom ${escapeHtml(site.atom_idx)}: ${escapeHtml(site.type)} (pKa ~${escapeHtml(site.estimated_pka)}, ${escapeHtml(site.strength)})<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function getDescriptors() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('analysis_out');
-        if (!smiles) return;
-        out.innerHTML = t('computingDescriptors');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/descriptors?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                const d = data.extra_descriptors;
-                out.innerHTML = `
-                    <b>Descriptors (${escapeHtml(data.descriptor_count)} total)</b><br>
-                    <b>MW:</b> ${escapeHtml(d.MolWt)} | <b>LogP:</b> ${escapeHtml(d.MolLogP)} | <b>TPSA:</b> ${escapeHtml(d.TPSA)}<br>
-                    <b>HBD:</b> ${escapeHtml(d.NumHDonors)} | <b>HBA:</b> ${escapeHtml(d.NumHAcceptors)} | <b>RotB:</b> ${escapeHtml(d.NumRotatableBonds)}<br>
-                    <b>Rings:</b> ${escapeHtml(d.NumRings)} | <b>Aromatic Rings:</b> ${escapeHtml(d.NumAromaticRings)}<br>
-                    <b>Fraction CSP3:</b> ${escapeHtml(d.FractionCSP3)} | <b>BalabanJ:</b> ${escapeHtml(d.BalabanJ)}<br>
-                    <b>QED:</b> ${escapeHtml(d.QED?.score || 'N/A')}
-                `;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Advanced Endpoints ---
-
-    async function applyReaction() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const reaction = document.getElementById('reaction_smarts').value.trim();
-        const out = document.getElementById('reaction_out');
-        if (!smiles || !reaction) { out.innerHTML = "Please enter both SMILES and SMIRKS reaction."; return; }
-        out.innerHTML = t('applyingReaction');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/reaction?smiles=${encodeURIComponent(smiles)}&reaction_smarts=${encodeURIComponent(reaction)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                if (data.product_count > 0) {
-                    out.innerHTML = `<b>Reaction Products (${escapeHtml(data.product_count)}):</b><br>` + data.products.map(p => `• ${escapeHtml(p)}`).join('<br>');
-                } else {
-                    out.innerHTML = "No reaction products formed.";
-                }
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function getByInChIKey() {
-        const inchikey = document.getElementById('inchikey_input').value.trim();
-        const out = document.getElementById('inchikey_out');
-        if (!inchikey) { out.innerHTML = "Please enter an InChIKey."; return; }
-        out.innerHTML = t('lookingUpInChIKey');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/by_inchikey?inchikey=${encodeURIComponent(inchikey)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `
-                    <b>InChIKey:</b> ${escapeHtml(data.inchikey)}<br>
-                    <b>SMILES:</b> ${escapeHtml(data.smiles)}<br>
-                    <b>Formula:</b> ${escapeHtml(data.formula)} | <b>MW:</b> ${escapeHtml(data.molecular_weight)}<br>
-                    <b>LogP:</b> ${escapeHtml(data.logp)} | <b>QED:</b> ${escapeHtml(data.qed)}
-                `;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Rendering & Paint ---
-
-    async function render() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const type = document.querySelector('input[name="type"]:checked').value;
-        const err = document.getElementById('error');
-        const saveBtn = document.getElementById('save_btn');
-        const toolbar = document.getElementById('paint_toolbar');
-
-        err.innerText = '';
-        saveBtn.style.display = 'none';
-        toolbar.style.display = 'none';
-        canvas.style.display = 'none';
-
-        if (!smiles) return;
-
-        try {
-            const res = await fetch(`${rdkit_api_h}api/render?smiles=${encodeURIComponent(smiles)}&draw_type=${type}&lang=${currentLang}`);
-            const data = await res.json();
-
-            if (res.ok && data.image_base64) {
-                baseMoleculeImage.onload = () => {
-                    canvas.width = baseMoleculeImage.width;
-                    canvas.height = baseMoleculeImage.height;
-                    redrawCanvas();
-                    canvas.style.display = 'block';
-                    saveBtn.style.display = 'inline-block';
-                    toolbar.style.display = 'flex';
-                };
-                baseMoleculeImage.src = 'data:image/png;base64,' + data.image_base64;
-            } else {
-                err.innerText = data.detail || 'Render error';
-            }
-        } catch (e) {
-            err.innerText = 'API Connection Error';
-        }
-    }
-
-    function redrawCanvas() {
-        ctx.drawImage(baseMoleculeImage, 0, 0);
-    }
-
-    function clearCanvasDrawings() {
-        redrawCanvas();
-    }
-
-    // Paint Logic
-    canvas.addEventListener('mousedown', (e) => {
-        isDrawing = true;
-        ctx.beginPath();
-        ctx.moveTo(e.offsetX, e.offsetY);
-    });
-
-    canvas.addEventListener('mousemove', (e) => {
-        if (!isDrawing) return;
-        
-        const isEraser = document.getElementById('eraser_mode').checked;
-        const color = document.getElementById('brush_color').value;
-        const size = document.getElementById('brush_size').value;
-
-        ctx.lineWidth = size;
-        ctx.lineCap = 'round';
-
-        if (isEraser) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(e.offsetX, e.offsetY, size, 0, Math.PI * 2);
-            ctx.clip();
-            ctx.drawImage(baseMoleculeImage, 0, 0);
-            ctx.restore();
-        } else {
-            ctx.strokeStyle = color;
-            ctx.lineTo(e.offsetX, e.offsetY);
-            ctx.stroke();
-        }
-    });
-
-    canvas.addEventListener('mouseup', () => isDrawing = false);
-    canvas.addEventListener('mouseleave', () => isDrawing = false);
-
-    function saveImage() {
-        const smiles = document.getElementById('smiles').value.trim() || 'molecule';
-        const dataUrl = canvas.toDataURL('image/png');
-
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = smiles + '_annotated.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-    }
-
-    // --- Chiral Rendering ---
-    async function renderChiral() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const err = document.getElementById('error');
-        const saveBtn = document.getElementById('save_btn');
-        const toolbar = document.getElementById('paint_toolbar');
-
-        err.innerText = '';
-        saveBtn.style.display = 'none';
-        toolbar.style.display = 'none';
-        canvas.style.display = 'none';
-
-        if (!smiles) return;
-
-        try {
-            const res = await fetch(`${rdkit_api_h}api/render?smiles=${encodeURIComponent(smiles)}&draw_type=chiral&highlight_chiral=true&lang=${currentLang}`);
-            const data = await res.json();
-
-            if (res.ok && data.image_base64) {
-                baseMoleculeImage.onload = () => {
-                    canvas.width = baseMoleculeImage.width;
-                    canvas.height = baseMoleculeImage.height;
-                    redrawCanvas();
-                    canvas.style.display = 'block';
-                    saveBtn.style.display = 'inline-block';
-                    toolbar.style.display = 'flex';
-                };
-                baseMoleculeImage.src = 'data:image/png;base64,' + data.image_base64;
-            } else {
-                err.innerText = data.detail || 'Render error';
-            }
-        } catch (e) {
-            err.innerText = 'API Connection Error';
-        }
-    }
-
-    // --- 3D Viewer (WebGL via 3Dmol.js) ---
-    let viewer3D = null;
-    let currentSDF = null;
-    let isSpinning = false;
-
-    async function load3D() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const info = document.getElementById('3d_info');
-        if (!smiles) return;
-        info.innerHTML = 'Loading 3D structure...';
-
-        try {
-            // Получаем SDF и хиральные центры параллельно
-            const [sdfRes, chiralRes] = await Promise.all([
-                fetch(`${rdkit_api_h}rdkit/api/3d?smiles=${encodeURIComponent(smiles)}&format=sdf`),
-                fetch(`${rdkit_api_h}api/get_chiral?smiles=${encodeURIComponent(smiles)}`)
-            ]);
-            const sdfText = await sdfRes.text();
-            const chiralData = await chiralRes.json();
-
-            if (!viewer3D) {
-                viewer3D = $3Dmol.createViewer('viewer3d', { backgroundColor: 'white' });
-            }
-
-            viewer3D.clear();
-            currentSDF = sdfText;
-            viewer3D.addModel(sdfText, 'sdf');
-            viewer3D.setStyle({}, { stick: { radius: 0.15 }, sphere: { scale: 0.3 } });
-
-            // Розовые сферы для хиральных центров
-            if (chiralData.centers && chiralData.centers.length > 0) {
-                chiralData.centers.forEach(([atomIdx]) => {
-                    viewer3D.addStyle({ serial: atomIdx + 1 }, { sphere: { color: '#FF69B4', scale: 0.35 } });
-                });
-            }
-
-            viewer3D.zoomTo();
-            viewer3D.render();
-
-            const chiralCount = chiralData.centers ? chiralData.centers.length : 0;
-            info.innerHTML = `<b>3D Structure loaded.</b> Chiral centers: ${chiralCount} (pink spheres). Drag to rotate, scroll to zoom.`;
-        } catch (e) {
-            info.innerHTML = `<span style="color:red">Error: ${e.message}</span>`;
-        }
-    }
-
-    function setStyle3D(style) {
-        if (!viewer3D) return;
-        viewer3D.setStyle({}, {});
-        if (style === 'ball-and-stick') {
-            viewer3D.setStyle({}, { stick: { radius: 0.15 }, sphere: { scale: 0.3 } });
-        } else if (style === 'stick') {
-            viewer3D.setStyle({}, { stick: { radius: 0.15 } });
-        } else if (style === 'sphere') {
-            viewer3D.setStyle({}, { sphere: { scale: 0.5 } });
-        }
-        viewer3D.render();
-    }
-
-    function toggleSpin3D() {
-        if (!viewer3D) return;
-        isSpinning = !isSpinning;
-        viewer3D.spin(isSpinning ? 'y' : false);
-    }
-
-    // --- NMR Endpoints ---
-
-    async function getNMR() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('nmr_out');
-        if (!smiles) return;
-        out.innerHTML = t('estimatingNMR');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/nmr?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>NMR Prediction</b><br>`;
-                html += `<b>1H NMR (${data.proton_nmr.shifts.length} signals):</b><br>`;
-                html += `<table style="border-collapse: collapse; width: 100%;">`;
-                html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">Group</th><th style="padding: 8px; text-align: left;">Shift (ppm)</th><th style="padding: 8px; text-align: left;">Description</th><th style="padding: 8px; text-align: left;">Mult.</th><th style="padding: 8px; text-align: left;">Int.</th></tr>`;
-                data.proton_nmr.shifts.forEach(s => {
-                    html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">${s.group}</td><td style="padding: 8px;">${s.shift_range[0]}-${s.shift_range[1]}</td><td style="padding: 8px;">${s.description}</td><td style="padding: 8px;">${s.multiplicity}</td><td style="padding: 8px;">${s.integration}</td></tr>`;
-                });
-                html += `</table>`;
-                html += `<br><b>13C NMR (${data.carbon_nmr.shifts.length} signals):</b><br>`;
-                html += `<table style="border-collapse: collapse; width: 100%;">`;
-                html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">Atom</th><th style="padding: 8px; text-align: left;">Shift (ppm)</th><th style="padding: 8px; text-align: left;">Description</th></tr>`;
-                data.carbon_nmr.shifts.forEach(s => {
-                    html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">C-${s.atom_idx}</td><td style="padding: 8px;">${s.shift_range[0]}-${s.shift_range[1]}</td><td style="padding: 8px;">${s.description}</td></tr>`;
-                });
-                html += `</table>`;
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Toxicity Endpoints ---
-
-    async function getToxicity() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('tox_out');
-        if (!smiles) return;
-        out.innerHTML = t('assessingToxicity');
-        try {
-            const res = await fetch(`${rdkit_api_h}api/combined_toxicity?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Combined Toxicity Assessment (RDKit + PubChem GHS) (low not that 100% is not harmful!)</b><br>`;
-                html += `<b>Overall Risk:</b> <b style="color:${data.overall_risk === 'HIGH' ? 'red' : data.overall_risk === 'MEDIUM' ? 'orange' : 'green'}">${escapeHtml(data.overall_risk)}</b><br>`;
-                html += `<b>Total Alerts:</b> ${escapeHtml(data.total_alerts)}<br>`;
-                
-                // PubChem GHS Data
-                if (data.pubchem_ghs && data.pubchem_ghs.pubchem_cid) {
-                    html += `<br><b>PubChem GHS Classification:</b> CID ${escapeHtml(data.pubchem_ghs.pubchem_cid)}<br>`;
-                    if (data.pubchem_ghs.high_toxicity_risk) {
-                        html += `<b style="color:red">⚠️ HIGH TOXICITY RISK detected by PubChem</b><br>`;
-                    }
-                    if (data.pubchem_ghs.hazard_statements && data.pubchem_ghs.hazard_statements.length > 0) {
-                        html += `<table style="border-collapse: collapse; width: 100%;">`;
-                        html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">#</th><th style="padding: 8px; text-align: left;">Hazard Statement</th></tr>`;
-                        data.pubchem_ghs.hazard_statements.forEach((h, i) => {
-                            html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">${i + 1}</td><td style="padding: 8px;">${escapeHtml(h)}</td></tr>`;
-                        });
-                        html += `</table>`;
-                    } else {
-                        html += `<i>No GHS hazard statements found in PubChem.</i><br>`;
-                    }
-                } else {
-                    html += `<br><i>PubChem data not available (may be cached or API unavailable).</i><br>`;
-                }
-                
-                // RDKit Alerts
-                if (data.rdkit_alerts && data.rdkit_alerts.length > 0) {
-                    html += `<br><b>RDKit Alerts (Brenk / PAINS):</b><br>`;
-                    html += `<table style="border-collapse: collapse; width: 100%;">`;
-                    html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">#</th><th style="padding: 8px; text-align: left;">Alert</th><th style="padding: 8px; text-align: left;">Source</th></tr>`;
-                    data.rdkit_alerts.forEach((a, i) => {
-                        html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">${i + 1}</td><td style="padding: 8px;">${escapeHtml(a.name)}</td><td style="padding: 8px;">${escapeHtml(a.heading)}</td></tr>`;
-                    });
-                    html += `</table>`;
-                }
-                
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Inorganic Chemistry Endpoints ---
-
-    async function parseFormula() {
-        const formula = document.getElementById('inorg_formula').value.trim();
-        const out = document.getElementById('inorg_out');
-        if (!formula) return;
-        out.innerHTML = t('parsingFormula');
-        try {
-            const res = await fetch(`${rdkit_api_h}inorg/api/parse_formula?formula=${encodeURIComponent(formula)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Formula:</b> ${escapeHtml(data.formula)}<br>`;
-                html += `<b>Molecular Mass:</b> ${escapeHtml(data.molecular_mass)} g/mol<br>`;
-                html += `<b>Total Atoms:</b> ${escapeHtml(data.total_atoms)}<br><br>`;
-                html += `<b>Elements:</b><br>`;
-                data.elements.forEach(e => {
-                    html += `• ${escapeHtml(e.element)}: ${escapeHtml(e.count)} atoms, ${escapeHtml(e.atomic_mass)} g/mol (${escapeHtml(e.mass_percent)}%)<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function getOxidationStates() {
-        const formula = document.getElementById('inorg_formula').value.trim();
-        const out = document.getElementById('inorg_out');
-        if (!formula) return;
-        out.innerHTML = t('determiningOxidation');
-        try {
-            const res = await fetch(`${rdkit_api_h}inorg/api/oxidation_states?formula=${encodeURIComponent(formula)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Oxidation States for ${escapeHtml(data.formula)}:</b><br>`;
-                for (const [elem, state] of Object.entries(data.oxidation_states)) {
-                    html += `• ${escapeHtml(elem)}: ${escapeHtml(state > 0 ? '+' + state : state)}<br>`;
-                }
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function getElectronegativity() {
-        const elem1 = document.getElementById('inorg_elem1').value.trim();
-        const elem2 = document.getElementById('inorg_elem2').value.trim();
-        const out = document.getElementById('inorg_bond_out');
-        if (!elem1 || !elem2) return;
-        out.innerHTML = t('calculatingBondType');
-        try {
-            const res = await fetch(`${rdkit_api_h}inorg/api/electronegativity?element1=${encodeURIComponent(elem1)}&element2=${encodeURIComponent(elem2)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Bond Type: ${escapeHtml(elem1)}-${escapeHtml(elem2)}</b><br>`;
-                html += `ΔEN = ${escapeHtml(data.delta)}<br>`;
-                const bondType = data['bond_type_' + currentLang] || data.bond_type_text || data.bond_type || '';
-                html += `<b>${escapeHtml(bondType)}</b><br>`;
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function getOrbitals() {
-        const elem = document.getElementById('inorg_elem1').value.trim();
-        const out = document.getElementById('inorg_bond_out');
-        if (!elem) return;
-        out.innerHTML = t('gettingOrbitals');
-        try {
-            const res = await fetch(`${rdkit_api_h}inorg/api/orbitals?element=${encodeURIComponent(elem)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Electron Configuration: ${escapeHtml(data.element)}</b><br>`;
-                html += `${escapeHtml(data.electron_configuration)}<br>`;
-                html += `<b>Unpaired electrons:</b> ${escapeHtml(data.unpaired_electrons)}<br>`;
-                html += `<b>Valence electrons:</b> ${escapeHtml(data.valence_electrons)}<br>`;
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function checkSolubility() {
-        const cation = document.getElementById('inorg_cation').value.trim();
-        const anion = document.getElementById('inorg_anion').value.trim();
-        const out = document.getElementById('inorg_sol_out');
-        if (!cation || !anion) return;
-        out.innerHTML = t('checkingSolubility');
-        try {
-            const res = await fetch(`${rdkit_api_h}inorg/api/solubility?cation=${encodeURIComponent(cation)}&anion=${encodeURIComponent(anion)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                const ruleKey = 'rule_' + currentLang;
-                const rule = data[ruleKey] || data.rule || '';
-                let html = `<b>Solubility: ${escapeHtml(data.compound)}</b><br>`;
-                const solubility = data['solubility_' + currentLang] || data.solubility_text || data.solubility || '';
-                html += `<b>${escapeHtml(solubility)}</b><br>`;
-                html += `<i>${escapeHtml(rule)}</i><br>`;
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function analyzeRedox() {
-        const reaction = document.getElementById('inorg_reaction').value.trim();
-        const out = document.getElementById('inorg_redox_out');
-        if (!reaction) return;
-        out.innerHTML = t('analyzingRedox');
-        try {
-            const res = await fetch(`${rdkit_api_h}inorg/api/redox?reaction=${encodeURIComponent(reaction)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                const eqKey = 'equation_' + currentLang;
-                const balanced = data[eqKey] || data.balanced || data.equation || '';
-                let html = `<b>${t('redox')}</b><br>`;
-                html += `<b>${t('balanced')}:</b> ${escapeHtml(balanced)}<br>`;
-                if (data.oxidizing_agent) html += `<b>${t('oxidizingAgent')}:</b> ${escapeHtml(data.oxidizing_agent)}<br>`;
-                if (data.reducing_agent) html += `<b>${t('reducingAgent')}:</b> ${escapeHtml(data.reducing_agent)}<br>`;
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = t('apiConnectionError'); }
-    }
-
-    // --- Retrosynthesis Endpoints ---
-
-    async function getRetrosynthesis() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('retro_out');
-        if (!smiles) return;
-        out.innerHTML = t('analyzingRetro');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/retrosynthesis?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>RECAP Retrosynthetic Analysis</b><br>`;
-                html += `<b>Building blocks:</b> ${escapeHtml(data.fragments_count)}<br><br>`;
-                if (data.fragments_count > 0) {
-                    html += `<table style="border-collapse: collapse; width: 100%;">`;
-                    html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">Fragment</th><th style="padding: 8px; text-align: left;">Formula</th><th style="padding: 8px; text-align: left;">MW</th><th style="padding: 8px; text-align: left;">Attachment Points</th></tr>`;
-                    data.fragments.forEach(f => {
-                        html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px; font-family: monospace;">${escapeHtml(f.smiles)}</td><td style="padding: 8px;">${escapeHtml(f.formula)}</td><td style="padding: 8px;">${escapeHtml(f.molecular_weight)}</td><td style="padding: 8px;">${escapeHtml(f.attachment_points)}</td></tr>`;
-                    });
-                    html += `</table>`;
-                    html += `<p style="font-size: 0.85em; color: #777; margin-top: 4px;">${escapeHtml(data.note || '')}</p>`;
-                } else {
-                    html += `<i>No RECAP-cleavable bonds (amides, esters, ethers, ureas, etc.)</i><br>`;
-                }
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Conformers Endpoints ---
-
-    let confViewer = null;
-    async function getConformers() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const count = document.getElementById('conf_count').value || 10;
-        const out = document.getElementById('conf_out');
-        const viewer = document.getElementById('conf_viewer');
-        if (!smiles) return;
-        out.innerHTML = t('generatingConformers').replace('{count}', escapeHtml(count));
-        viewer.style.display = 'none';
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/conformers?smiles=${encodeURIComponent(smiles)}&num_conformers=${count}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Conformers Generated:</b> ${escapeHtml(data.total_conformers)}<br><br>`;
-                data.conformers.forEach(c => {
-                    html += `<b>Rank ${escapeHtml(c.rank)}</b> (Conf ${escapeHtml(c.conf_id)}): Energy = ${escapeHtml(c.energy)} kcal/mol<br>`;
-                });
-                out.innerHTML = html;
-
-                // Show first conformer in viewer (отдельный viewer, не делим с блоком 3D)
-                if (data.conformers.length > 0) {
-                    if (typeof $3Dmol === 'undefined') {
-                        out.innerHTML += `<span style="color:#e67e22">3D-просмотр недоступен: не загружен /StaticFiles/3Dmol-min.js</span>`;
-                        return;
-                    }
-                    viewer.style.display = 'block';
-                    if (!confViewer) {
-                        confViewer = $3Dmol.createViewer('conf_viewer', { backgroundColor: 'white' });
-                    }
-                    confViewer.clear();
-                    confViewer.addModel(data.conformers[0].sdf, 'sdf');
-                    confViewer.setStyle({}, { stick: { radius: 0.15 }, sphere: { scale: 0.3 } });
-                    confViewer.zoomTo();
-                    confViewer.render();
-                }
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) {
-            console.error('getConformers:', e);
-            out.innerHTML += `<br><span style="color:red">Error: ${escapeHtml(e && e.message ? e.message : e)}</span>`;
-        }
-    }
-
-    // --- Export Endpoints ---
-
-    async function exportSVG() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('export_out');
-        const preview = document.getElementById('svg_preview');
-        if (!smiles) return;
-        out.innerHTML = t('generatingSVG');
-        preview.style.display = 'none';
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/export_svg?smiles=${encodeURIComponent(smiles)}&width=400&height=400&lang=${currentLang}`);
-            if (res.ok) {
-                const svgText = await res.text();
-                out.innerHTML = `<b>SVG Generated!</b> ✅<br><br>`;
-                preview.innerHTML = svgText;
-                preview.style.display = 'block';
-
-                // Download link
-                const blob = new Blob([svgText], { type: 'image/svg+xml' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = smiles.replace(/[^a-zA-Z0-9]/g, '_') + '.svg';
-                a.textContent = 'Download SVG';
-                a.style.display = 'block';
-                a.style.marginTop = '10px';
-                a.style.padding = '8px 16px';
-                a.style.background = '#44bd32';
-                a.style.color = 'white';
-                a.style.borderRadius = '4px';
-                a.style.textDecoration = 'none';
-                a.style.cursor = 'pointer';
-                out.appendChild(a);
-            } else {
-                const data = await res.json();
-                out.innerHTML = `<span style="color:red">Error: ${data.detail}</span>`;
-            }
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    async function getMS() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('export_out');
-        if (!smiles) return;
-        out.innerHTML = t('calculatingMS');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/ms?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Mass Spectrometry</b><br>`;
-                html += `<b>SMILES:</b> ${escapeHtml(data.smiles)}<br>`;
-                html += `<b>Formula:</b> ${escapeHtml(data.molecular_formula)}<br>`;
-                html += `<b>Exact Mass:</b> ${escapeHtml(data.exact_mass)} Da<br><br>`;
-                html += `<b>Isotope Pattern:</b><br>`;
-                html += `<table style="border-collapse: collapse; width: 100%;">`;
-                html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">#</th><th style="padding: 8px; text-align: left;">m/z</th><th style="padding: 8px; text-align: left;">Intensity (%)</th></tr>`;
-                data.isotope_pattern.forEach((p, i) => {
-                    html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">${i}</td><td style="padding: 8px;">${escapeHtml(p.m_z)}</td><td style="padding: 8px;">${escapeHtml(p.intensity_percent)}</td></tr>`;
-                });
-                html += `</table>`;
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Tautomers Endpoints ---
-
-    async function getTautomers() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('tautomers_out');
-        if (!smiles) return;
-        out.innerHTML = t('enumeratingTautomers');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/tautomers?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Tautomers (${escapeHtml(data.count)} found)</b><br>`;
-                html += `<b>Canonical:</b> ${escapeHtml(data.canonical_tautomer)}<br><br>`;
-                html += `<b>All Tautomers:</b><br>`;
-                data.tautomers.forEach((t, i) => {
-                    html += `• ${i + 1}. ${escapeHtml(t)}<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Scaffold Endpoints ---
-
-    async function getScaffold() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('scaffold_out');
-        const svgPreview = document.getElementById('scaffold_svg');
-        if (!smiles) return;
-        out.innerHTML = t('extractingScaffold');
-        svgPreview.style.display = 'none';
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/scaffold?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `<b>Bemis-Murcko Scaffold:</b> ${escapeHtml(data.scaffold_smiles)}`;
-                svgPreview.innerHTML = `<img alt="scaffold" style="max-width:100%" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(data.scaffold_svg)}">`;
-                svgPreview.style.display = 'block';
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Cluster Endpoints ---
-
-    async function getClusters() {
-        const smilesText = document.getElementById('cluster_smiles').value.trim();
-        const cutoff = document.getElementById('cluster_cutoff').value || 0.7;
-        const out = document.getElementById('cluster_out');
-        if (!smilesText) { out.innerHTML = "Please enter SMILES list."; return; }
-        const smilesList = smilesText.split('\n').map(s => s.trim()).filter(s => s);
-        if (smilesList.length < 2) { out.innerHTML = "Please enter at least 2 SMILES."; return; }
-        out.innerHTML = t('clusteringMolecules').replace('{count}', escapeHtml(smilesList.length));
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/cluster`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ smiles_list: smilesList, cutoff: parseFloat(cutoff) })
-            });
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Clustering Results</b><br>`;
-                html += `<b>Total molecules:</b> ${escapeHtml(data.total_molecules)} | <b>Cutoff:</b> ${escapeHtml(data.cutoff)} | <b>Clusters:</b> ${escapeHtml(data.cluster_count)}<br><br>`;
-                data.clusters.forEach(c => {
-                    html += `<b>Cluster ${escapeHtml(c.cluster_id)}</b> (${escapeHtml(c.size)} molecules):<br>`;
-                    c.smiles.forEach(s => { html += `• ${escapeHtml(s)}<br>`; });
-                    html += `<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Stereoisomers Endpoints ---
-
-    async function getStereoisomers() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('stereo_out');
-        if (!smiles) return;
-        out.innerHTML = t('enumeratingStereo');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/stereoisomers?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Stereoisomers (${escapeHtml(data.count)} found)</b><br>`;
-                html += `<b>Chiral centers (N):</b> ${escapeHtml(data.chiral_centers_count)}<br>`;
-                html += `<b>Formula:</b> ${escapeHtml(data.formula)}<br><br>`;
-                data.stereoisomers.forEach((s, i) => {
-                    html += `• ${i + 1}. ${escapeHtml(s)}<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Ring Conformation Endpoints ---
-
-    async function getRingConformation() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('ringconf_out');
-        if (!smiles) return;
-        out.innerHTML = t('analyzingRingConf');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/ring_conformation?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                let html = `<b>Ring Conformation Analysis</b><br>`;
-                if (data.warning) {
-                    html += `<div class="warning-box">${escapeHtml(data.warning)}</div>`;
-                }
-                html += `<b>Total rings:</b> ${escapeHtml(data.total_rings)}<br><br>`;
-                data.rings.forEach((ring, i) => {
-                    html += `<b>Ring ${i + 1}</b> (size: ${escapeHtml(ring.ring_size)})<br>`;
-                    html += `<b>Most stable:</b> ${escapeHtml(ring.most_stable_conformation)} (${escapeHtml(ring.min_energy)} kcal/mol)<br>`;
-                    html += `<b>Least stable:</b> ${escapeHtml(ring.least_stable_conformation)} (${escapeHtml(ring.max_energy)} kcal/mol)<br>`;
-                    html += `<b>Conformations found:</b> ${escapeHtml(ring.total_conformations_found)}<br><br>`;
-                    ring.conformations.forEach((conf, j) => {
-                        const cp = conf.cremer_pople;
-                        const stable = conf.is_most_stable ? ' ✅ MOST STABLE' : '';
-                        const unstable = conf.is_least_stable ? ' ⚠️ LEAST STABLE' : '';
-                        html += `&nbsp;&nbsp;• <b>${escapeHtml(cp.conformation)}</b> (E=${escapeHtml(conf.energy)} kcal/mol)${stable}${unstable}<br>`;
-                        const amp = cp.Q !== undefined ? `Q=${escapeHtml(cp.Q)} Å` : (cp.q !== undefined ? `q=${escapeHtml(cp.q)} Å` : '');
-                        const th = (cp.theta !== null && cp.theta !== undefined) ? ` | θ=${escapeHtml(cp.theta)}°` : '';
-                        if (amp) html += `&nbsp;&nbsp;&nbsp;&nbsp;${amp}${th} | φ=${escapeHtml(cp.phi)}°<br>`;
-                    });
-                    html += `<br>`;
-                });
-                out.innerHTML = html;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-
-    // --- Hückel / π-system Endpoints ---
-
-    const P_ORBITAL_LABELS = {
-        bond: 'pOrbitalBond',
-        lone_pair: 'pOrbitalLonePair',
-        radical: 'pOrbitalRadical',
-        empty: 'pOrbitalEmpty',
-        exocyclic: 'pOrbitalExocyclic',
-        none: 'pOrbitalNone'
-    };
-    const HUCKEL_STATUS_LABELS = {
-        aromatic: 'huckelAromaticStatus',
-        antiaromatic: 'huckelAntiaromaticStatus',
-        nonaromatic: 'huckelNonaromaticStatus',
-        nonconjugated: 'huckelNonconjugatedStatus'
-    };
-    function formatFormalCharge(value) {
-        return value > 0 ? `+${value}` : `${value}`;
-    }
-    function huckelStatusClass(status) {
-        if (status === 'aromatic') return 'status-good';
-        if (status === 'antiaromatic') return 'status-bad';
-        return 'status-muted';
-    }
-
-    async function getHuckelAnalysis() {
-        const smiles = document.getElementById('smiles').value.trim();
-        const out = document.getElementById('huckel_out');
-        if (!smiles) return;
-        out.innerHTML = t('loadingHuckel');
-        try {
-            const res = await fetch(`${rdkit_api_h}rdkit/api/huckel?smiles=${encodeURIComponent(smiles)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (!res.ok) {
-                out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail || 'Invalid input')}</span>`;
-                return;
-            }
-
-            const summary = data.summary || {};
-            const hc = summary.hybridization_counts || {};
-            const hybridParts = [];
-            ['sp', 'sp2', 'sp3', 'sp3d', 'sp3d2', 'other'].forEach(h => {
-                if (hc[h]) hybridParts.push(`<b>${escapeHtml(h)}</b>: ${escapeHtml(hc[h])}`);
-            });
-
-            let html = `<b>${escapeHtml(t('huckelTitle'))}</b>`;
-            html += `<div style="margin-top:6px;"><b>${escapeHtml(t('huckelSummary'))}:</b> `;
-            html += `${hybridParts.join(' | ') || '—'}`;
-            html += ` | <b>${escapeHtml(t('huckelTotalRingPi'))}:</b> ${escapeHtml(summary.total_ring_pi_electrons || 0)}`;
-            html += ` | <b>${escapeHtml(t('huckelRdkitAromatic'))}:</b> ${summary.rdkit_aromatic ? escapeHtml(t('huckelYes')) : escapeHtml(t('huckelNo'))}`;
-            html += ` | <b>${escapeHtml(t('huckelHuckelAromatic'))}:</b> ${escapeHtml(summary.huckel_aromatic_ring_systems || 0)}/${escapeHtml(summary.total_ring_systems || 0)}`;
-            html += `</div>`;
-
-            html += `<h4 style="margin:12px 0 4px;">${escapeHtml(t('huckelAtoms'))}</h4>`;
-            html += `<table class="result-table"><thead><tr>`;
-            html += `<th>${escapeHtml(t('huckelIndex'))}</th><th>${escapeHtml(t('huckelElement'))}</th>`;
-            html += `<th>${escapeHtml(t('huckelHybridization'))}</th><th>${escapeHtml(t('huckelCharge'))}</th>`;
-            html += `<th>${escapeHtml(t('huckelLonePairs'))}</th><th>${escapeHtml(t('huckelPiElectrons'))}</th>`;
-            html += `<th>${escapeHtml(t('huckelPOribital'))}</th><th>${escapeHtml(t('huckelAromatic'))}</th>`;
-            html += `</tr></thead><tbody>`;
-            (data.atoms || []).forEach(atom => {
-                const pKey = P_ORBITAL_LABELS[atom.p_orbital_status] || 'pOrbitalNone';
-                const ringMark = atom.in_ring ? ' ⟳' : '';
-                html += `<tr>`;
-                html += `<td>${escapeHtml(atom.index)}</td>`;
-                html += `<td>${escapeHtml(atom.element)}${ringMark}</td>`;
-                html += `<td>${escapeHtml(atom.hybridization)}</td>`;
-                html += `<td>${escapeHtml(formatFormalCharge(atom.formal_charge))}</td>`;
-                html += `<td>${atom.lone_pairs === null || atom.lone_pairs === undefined ? '—' : escapeHtml(atom.lone_pairs)}</td>`;
-                html += `<td>${escapeHtml(atom.pi_electrons)}</td>`;
-                html += `<td>${escapeHtml(t(pKey))}</td>`;
-                html += `<td>${atom.is_aromatic ? '✓' : '—'}</td>`;
-                html += `</tr>`;
-            });
-            html += `</tbody></table>`;
-
-            html += `<h4 style="margin:14px 0 4px;">${escapeHtml(t('huckelRings'))}</h4>`;
-            if (!data.ring_systems || data.ring_systems.length === 0) {
-                html += `<div class="status-muted">${escapeHtml(t('huckelNoRings'))}</div>`;
-            } else {
-                html += `<table class="result-table"><thead><tr>`;
-                html += `<th>${escapeHtml(t('huckelSystem'))}</th><th>${escapeHtml(t('huckelRingAtoms'))}</th>`;
-                html += `<th>${escapeHtml(t('huckelSize'))}</th><th>${escapeHtml(t('huckelHeterocycle'))}</th>`;
-                html += `<th>${escapeHtml(t('huckelPiElectrons'))}</th><th>${escapeHtml(t('huckelHuckelAromatic'))}</th>`;
-                html += `<th>${escapeHtml(t('huckelRdkitAromatic'))}</th><th>${escapeHtml(t('huckelStatus'))}</th>`;
-                html += `</tr></thead><tbody>`;
-                data.ring_systems.forEach(system => {
-                    const huckel = system.huckel || {};
-                    const statusKey = HUCKEL_STATUS_LABELS[huckel.status] || 'huckelNonaromaticStatus';
-                    const huckelText = huckel.is_huckel_aromatic
-                        ? `${escapeHtml(t('huckelYes'))} (${escapeHtml(huckel.formula)})`
-                        : `${escapeHtml(t('huckelNo'))} (${escapeHtml(huckel.formula)})`;
-                    html += `<tr>`;
-                    html += `<td>${escapeHtml(system.id)}</td>`;
-                    html += `<td>${escapeHtml((system.atom_indices || []).join(', '))}</td>`;
-                    html += `<td>${escapeHtml(system.size)}</td>`;
-                    html += `<td>${system.heterocycle ? escapeHtml(t('huckelYes')) : escapeHtml(t('huckelNo'))}</td>`;
-                    html += `<td><b>${escapeHtml(system.pi_electrons)}</b></td>`;
-                    html += `<td>${huckelText}</td>`;
-                    html += `<td>${system.rdkit_aromatic ? escapeHtml(t('huckelYes')) : escapeHtml(t('huckelNo'))}</td>`;
-                    html += `<td class="${huckelStatusClass(huckel.status)}">${escapeHtml(t(statusKey))}</td>`;
-                    html += `</tr>`;
-                    if (system.polycyclic) {
-                        html += `<tr><td colspan="8" class="status-muted">${escapeHtml(t('huckelPolycyclicNote'))}</td></tr>`;
-                    }
-                });
-                html += `</tbody></table>`;
-            }
-
-            out.innerHTML = html;
-        } catch (e) {
-            out.innerHTML = t('apiConnectionError');
-        }
-    }
-
-    // --- Name to SMILES Endpoints ---
-
-    async function getNameToSmiles() {
-        const name = document.getElementById('name_input').value.trim();
-        const out = document.getElementById('nametosmiles_out');
-        if (!name) { out.innerHTML = "Please enter a molecule name."; return; }
-        out.innerHTML = t('convertingNameToSmiles');
-        try {
-            const res = await fetch(`${rdkit_api_h}api/name_to_smiles?name=${encodeURIComponent(name)}&lang=${currentLang}`);
-            const data = await res.json();
-            if (res.ok) {
-                out.innerHTML = `<b>Name:</b> ${escapeHtml(data.name)}<br><b>SMILES:</b> ${escapeHtml(data.smiles)}<br><b>Source:</b> ${escapeHtml(data.source)}`;
-            } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
-        } catch (e) { out.innerHTML = "API Connection Error"; }
-    }
-</script>
-<center><p>For periodatic table use 'Kalzium' or <a href='#' id='periodaticTable' target='_blank'>Not recomended, but there is periodatic table</a> · <a href='#' id='biochemistryPage' target='_blank'>Known biochemical pathways</a></p></center>
-<script>
-	document.getElementById('periodaticTable').href= isLocal ? '/periodatic_table' : nginx_path+"/periodatic_table"
-	document.getElementById('biochemistryPage').href= isLocal ? '/biochemistry' : nginx_path+"/biochemistry"
-</script>
 </body>
 </html>

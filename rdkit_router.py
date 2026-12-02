@@ -422,6 +422,13 @@ def validate_smiles(
 def apply_reaction(
     smiles: str = Query(..., description=get_text("param_smiles_reagent")),
     reaction_smarts: str = Query(..., description=get_text("param_reaction_smarts")),
+    max_products: int = Query(
+        100,
+        alias="maxProducts",
+        ge=1,
+        le=100,
+        description="Maximum number of RDKit reaction outcomes to evaluate",
+    ),
     lang: str = Depends(get_lang),
 ):
     """
@@ -437,38 +444,241 @@ def apply_reaction(
         if rxn is None:
             raise ValueError(get_text("invalid_smirks_reaction", lang))
 
-        products = rxn.RunReactants((mol,))
+        reactant_template_count = rxn.GetNumReactantTemplates()
+        if reactant_template_count != 1:
+            raise ValueError(
+                "This endpoint accepts one input molecule, but the reaction "
+                f"requires {reactant_template_count} reactant templates. "
+                "Use a reaction with exactly one reactant template."
+            )
 
-        if not products:
-            return {
-                "smiles": smiles,
-                "reaction_smarts": reaction_smarts,
-                "products": [],
-                "product_count": 0,
-                "message": get_text("no_reaction_products", lang),
-            }
-
+        template_mapping = _reaction_template_mapping(rxn)
+        input_observations = _reaction_molecule_observations(mol)
+        product_sets = rxn.RunReactants((mol,), maxProducts=max_products)
+        limit_reached = len(product_sets) >= max_products
+        truncation_status = "unknown" if limit_reached else "not_reached"
         unique_products = []
         seen = set()
-        for product_set in products:
-            for product in product_set:
+        outcome_diagnostics = []
+        successful_products = 0
+        failed_products = 0
+
+        for outcome_index, product_set in enumerate(product_sets):
+            outcome = {
+                "index": outcome_index,
+                "product_count": len(product_set),
+                "products": [],
+                "observations": _reaction_outcome_observations(
+                    product_set, input_observations
+                ),
+            }
+            for product_index, product in enumerate(product_set):
+                product_diagnostic = {
+                    "index": product_index,
+                    "sanitized": False,
+                    "smiles": None,
+                    "errors": [],
+                    "observations": _reaction_molecule_observations(product),
+                }
                 try:
                     Chem.SanitizeMol(product)
-                    smi = Chem.MolToSmiles(product, canonical=True)
-                    if smi not in seen:
-                        seen.add(smi)
-                        unique_products.append(smi)
-                except Exception:
-                    continue
+                    product_diagnostic["sanitized"] = True
+                except Exception as exc:
+                    product_diagnostic["errors"].append(
+                        {"stage": "sanitize", "message": str(exc)}
+                    )
 
-        return {
+                product_diagnostic["observations"] = _reaction_molecule_observations(
+                    product
+                )
+                try:
+                    smi = Chem.MolToSmiles(product, canonical=True)
+                    product_diagnostic["smiles"] = smi
+                except Exception as exc:
+                    product_diagnostic["errors"].append(
+                        {"stage": "serialize", "message": str(exc)}
+                    )
+
+                try:
+                    product_diagnostic["stereochemistry"] = _reaction_product_stereo(
+                        product
+                    )
+                except Exception as exc:
+                    product_diagnostic["stereochemistry"] = {
+                        "status": "error",
+                        "input_comparison": "not_assessed",
+                    }
+                    product_diagnostic["errors"].append(
+                        {"stage": "stereochemistry", "message": str(exc)}
+                    )
+                sanitization_or_serialization_failed = any(
+                    error["stage"] in ("sanitize", "serialize")
+                    for error in product_diagnostic["errors"]
+                )
+                if product_diagnostic["errors"]:
+                    failed_products += 1
+                else:
+                    successful_products += 1
+                if (
+                    not sanitization_or_serialization_failed
+                    and product_diagnostic["smiles"] is not None
+                    and product_diagnostic["smiles"] not in seen
+                ):
+                    seen.add(product_diagnostic["smiles"])
+                    unique_products.append(product_diagnostic["smiles"])
+                outcome["products"].append(product_diagnostic)
+            outcome_diagnostics.append(outcome)
+
+        response = {
             "smiles": smiles,
             "reaction_smarts": reaction_smarts,
             "products": unique_products,
             "product_count": len(unique_products),
+            "diagnostics": {
+                "executable": True,
+                "outcome_count": len(product_sets),
+                "max_products": max_products,
+                "limit_reached": limit_reached,
+                "truncation_status": truncation_status,
+                "successful_product_count": successful_products,
+                "failed_product_count": failed_products,
+                "template_mapping": template_mapping,
+                "input_observations": input_observations,
+                "outcomes": outcome_diagnostics,
+                "limitations": [
+                    "Execution and sanitization do not establish chemical feasibility.",
+                    "Atom and element conservation are not assessed for incomplete reaction records.",
+                    "Stereochemistry is reported on products; input-to-output changes are not inferred.",
+                    "Reaching maxProducts indicates a possible cap hit; RDKit does not expose whether additional outcomes were omitted.",
+                ],
+            },
         }
+        if not product_sets:
+            response["message"] = get_text("no_reaction_products", lang)
+        return response
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+def _reaction_product_stereo(mol):
+    """Report observed mapped product stereochemistry without judging correctness."""
+    stereo_centers = []
+    for atom_index, label in Chem.FindMolChiralCenters(
+        mol, includeUnassigned=True, includeCIP=True, useLegacyImplementation=False
+    ):
+        atom = mol.GetAtomWithIdx(atom_index)
+        atom_map = atom.GetAtomMapNum()
+        if not atom_map and atom.HasProp("old_mapno"):
+            atom_map = atom.GetIntProp("old_mapno")
+        stereo_centers.append(
+            {
+                "atom_index": atom_index,
+                "atom_map": atom_map or None,
+                "cip": label if label in ("R", "S") else None,
+                "assigned": label in ("R", "S"),
+            }
+        )
+    return {
+        "mapped_centers": [center for center in stereo_centers if center["atom_map"]],
+        "unmapped_centers": [center for center in stereo_centers if not center["atom_map"]],
+        "input_comparison": "not_assessed",
+    }
+
+
+def _reaction_template_mapping(rxn):
+    """Compare map labels in the supplied templates; this is not atom conservation."""
+    reactant_maps = [
+        atom.GetAtomMapNum()
+        for index in range(rxn.GetNumReactantTemplates())
+        for atom in rxn.GetReactantTemplate(index).GetAtoms()
+        if atom.GetAtomMapNum()
+    ]
+    product_maps = [
+        atom.GetAtomMapNum()
+        for index in range(rxn.GetNumProductTemplates())
+        for atom in rxn.GetProductTemplate(index).GetAtoms()
+        if atom.GetAtomMapNum()
+    ]
+    remaining_products = list(product_maps)
+    missing_from_products = []
+    for atom_map in reactant_maps:
+        if atom_map in remaining_products:
+            remaining_products.remove(atom_map)
+        else:
+            missing_from_products.append(atom_map)
+    return {
+        "reactant_map_numbers": reactant_maps,
+        "product_map_numbers": product_maps,
+        "missing_from_products": missing_from_products,
+        "without_reactant_template": remaining_products,
+        "status": "observed_template_mapping_only",
+    }
+
+
+def _reaction_molecule_observations(mol):
+    element_counts = {}
+    radical_atoms = []
+    formal_charge = 0
+    for atom in mol.GetAtoms():
+        symbol = atom.GetSymbol()
+        element_counts[symbol] = element_counts.get(symbol, 0) + 1
+        formal_charge += atom.GetFormalCharge()
+        radical_electrons = atom.GetNumRadicalElectrons()
+        if radical_electrons:
+            radical_atoms.append(
+                {
+                    "atom_index": atom.GetIdx(),
+                    "atom_map": atom.GetAtomMapNum() or None,
+                    "radical_electrons": radical_electrons,
+                }
+            )
+    mapped_atoms = []
+    for atom in mol.GetAtoms():
+        atom_map = atom.GetAtomMapNum()
+        if not atom_map and atom.HasProp("old_mapno"):
+            atom_map = atom.GetIntProp("old_mapno")
+        if atom_map:
+            mapped_atoms.append(
+                {
+                    "atom_index": atom.GetIdx(),
+                    "atom_map": atom_map,
+                    "element": atom.GetSymbol(),
+                    "formal_charge": atom.GetFormalCharge(),
+                }
+            )
+    return {
+        "element_counts": dict(sorted(element_counts.items())),
+        "formal_charge": formal_charge,
+        "radical_atoms": radical_atoms,
+        "mapped_atoms": mapped_atoms,
+    }
+
+
+def _reaction_outcome_observations(product_set, input_observations):
+    element_counts = {}
+    formal_charge = 0
+    for product in product_set:
+        observations = _reaction_molecule_observations(product)
+        for symbol, count in observations["element_counts"].items():
+            element_counts[symbol] = element_counts.get(symbol, 0) + count
+        formal_charge += observations["formal_charge"]
+    return {
+        "product_element_counts": dict(sorted(element_counts.items())),
+        "product_formal_charge": formal_charge,
+        "formal_charge_delta_from_supplied_reactant": (
+            formal_charge - input_observations["formal_charge"]
+        ),
+        "element_delta_from_supplied_reactant": {
+            symbol: element_counts.get(symbol, 0)
+            - input_observations["element_counts"].get(symbol, 0)
+            for symbol in sorted(
+                set(element_counts) | set(input_observations["element_counts"])
+            )
+            if element_counts.get(symbol, 0)
+            != input_observations["element_counts"].get(symbol, 0)
+        },
+        "scope": "supplied reactant and returned products only",
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1722,7 +1932,7 @@ def assess_toxicity(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Ретросинтез (RDKit RECAP)
+# RECAP-фрагментация
 # ─────────────────────────────────────────────────────────────────────────────
 
 
@@ -1732,12 +1942,14 @@ def retrosynthetic_analysis(
     lang: str = Depends(get_lang),
 ):
     """
-    Retrosynthetic analysis of a molecule with the RECAP algorithm
+    Rule-based RECAP fragmentation of a molecule.
     (Retrosynthetic Combinatorial Analysis Procedure).
 
     Breaks bonds according to standard rules (amides, esters, ethers,
-    ureas, sulfonamides, etc.) and returns the terminal precursor fragments —
-    only the leaves of the hierarchical decomposition tree.
+    ureas, sulfonamides, etc.) and returns the terminal fragments —
+    only the leaves of the hierarchical decomposition tree. This is a
+    structural decomposition, not a validated synthetic route or feasibility
+    assessment.
     """
     try:
         m = Molecule(smiles)
@@ -1753,12 +1965,15 @@ def retrosynthetic_analysis(
             return {
                 "smiles": smiles,
                 "decomposable": False,
+                "method": "RECAP",
+                "result_type": "rule_based_fragmentation",
                 "fragments_count": 0,
                 "fragments": [],
+                "note": get_text("retro_note", lang),
             }
 
-        # GetLeaves() — только конечные фрагменты (листья дерева).
-        # GetAllChildren() вернул бы ВСЕ узлы, включая промежуточные.
+        # GetLeaves() returns only terminal fragments. RDKit's hierarchy node
+        # does not expose a stable public identifier for each broken bond.
         leaves = recap_tree.GetLeaves()
 
         fragments = []
@@ -1784,6 +1999,8 @@ def retrosynthetic_analysis(
         return {
             "smiles": smiles,
             "decomposable": bool(fragments),
+            "method": "RECAP",
+            "result_type": "rule_based_fragmentation",
             "fragments_count": len(fragments),
             "fragments": fragments,
             "note": get_text("retro_note", lang),
