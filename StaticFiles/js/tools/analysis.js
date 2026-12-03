@@ -2,6 +2,21 @@ import { apiBase } from '../core/api.js';
 import { escapeHtml } from '../core/dom.js';
 import { getCurrentLanguage, translate as t } from '../core/i18n.js';
 
+function spectrumSvg(points, xLabel, color) {
+    if (!points || !points.length) return '';
+    const width = 720, height = 220, left = 42, bottom = 30;
+    const xs = points.map(p => Number(p.x));
+    const maxX = Math.max(...xs), minX = Math.min(...xs);
+    const maxY = Math.max(...points.map(p => Number(p.y)), 1);
+    const scaleX = x => left + ((x - minX) / Math.max(maxX - minX, 1)) * (width - left - 12);
+    const scaleY = y => height - bottom - (y / maxY) * (height - bottom - 12);
+    const lines = points.map(p => {
+        const x = scaleX(Number(p.x)), y = scaleY(Number(p.y));
+        return `<line x1="${x.toFixed(1)}" y1="${height-bottom}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="2"/><text x="${x.toFixed(1)}" y="${height-8}" text-anchor="middle" font-size="10">${escapeHtml(String(p.label ?? p.x))}</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${xLabel} predicted spectrum" style="width:100%;max-width:720px;background:#fff;border:1px solid #ddd"><text x="8" y="16" font-size="12">${escapeHtml(xLabel)}</text>${lines}</svg>`;
+}
+
 // --- Name To Smiles ---
 export async function getNameToSmiles() {
     const name = document.getElementById('name_input').value.trim();
@@ -35,6 +50,8 @@ export async function getNMR() {
                 html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">${s.group}</td><td style="padding: 8px;">${s.shift_range[0]}-${s.shift_range[1]}</td><td style="padding: 8px;">${s.description}</td><td style="padding: 8px;">${s.multiplicity}</td><td style="padding: 8px;">${s.integration}</td></tr>`;
             });
             html += `</table>`;
+            html += `<br><b>Possible 1H spectrum (range midpoint):</b><br>`;
+            html += spectrumSvg(data.proton_nmr.shifts.map(s => ({x: (s.shift_range[0] + s.shift_range[1]) / 2, y: s.integration, label: `${s.group} ${s.shift_range[0]}-${s.shift_range[1]}`})), '1H chemical shift (ppm) / relative integration', '#2f80ed');
             html += `<br><b>13C NMR (${data.carbon_nmr.shifts.length} signals):</b><br>`;
             html += `<table style="border-collapse: collapse; width: 100%;">`;
             html += `<tr style="background: #f5f6fa;"><th style="padding: 8px; text-align: left;">Atom</th><th style="padding: 8px; text-align: left;">Shift (ppm)</th><th style="padding: 8px; text-align: left;">Description</th></tr>`;
@@ -42,9 +59,26 @@ export async function getNMR() {
                 html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px;">C-${s.atom_idx}</td><td style="padding: 8px;">${s.shift_range[0]}-${s.shift_range[1]}</td><td style="padding: 8px;">${s.description}</td></tr>`;
             });
             html += `</table>`;
+            html += `<br><b>Possible 13C spectrum (range midpoint):</b><br>`;
+            html += spectrumSvg(data.carbon_nmr.shifts.map(s => ({x: (s.shift_range[0] + s.shift_range[1]) / 2, y: 1, label: `C-${s.atom_idx} ${s.shift_range[0]}-${s.shift_range[1]}`})), '13C chemical shift (ppm) / relative intensity', '#27ae60');
             out.innerHTML = html;
         } else out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`;
     } catch (e) { out.innerHTML = "API Connection Error"; }
+}
+
+// --- MS theoretical spectrum ---
+export async function getMS() {
+    const smiles = document.getElementById('smiles').value.trim();
+    const out = document.getElementById('export_out');
+    if (!smiles) return;
+    out.innerHTML = 'Calculating theoretical MS1 isotope pattern...';
+    try {
+        const res = await fetch(`${apiBase}rdkit/api/ms?smiles=${encodeURIComponent(smiles)}&lang=${getCurrentLanguage()}`);
+        const data = await res.json();
+        if (!res.ok) { out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail)}</span>`; return; }
+        const peaks = data.isotope_pattern || [];
+        out.innerHTML = `<b>Theoretical neutral MS1 isotope pattern</b><br><b>Formula:</b> ${escapeHtml(data.molecular_formula)}<br><b>Exact mass:</b> ${escapeHtml(data.exact_mass)}<br>${spectrumSvg(peaks.map(p => ({x: p.m_z, y: p.intensity_percent, label: `${p.m_z}`})), 'm/z / relative intensity (%)', '#9b51e0')}`;
+    } catch (e) { out.innerHTML = 'API Connection Error'; }
 }
 
 // --- Retro ---

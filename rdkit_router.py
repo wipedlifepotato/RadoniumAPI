@@ -14,6 +14,9 @@ import urllib.parse
 import urllib.request
 import logging
 import re
+import os
+import urllib.error
+import urllib.request
 
 from database import get_db, CachedName
 from Molecule import Molecule
@@ -2007,6 +2010,50 @@ def retrosynthetic_analysis(
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/retrosynthesis/predict/health")
+def retrosynthesis_predictor_health():
+    """Report optional AiZynthFinder availability without breaking RECAP."""
+    base = os.getenv("AIZYNTHFINDER_URL", "http://aizynthfinder:8000").rstrip("/")
+    try:
+        with urllib.request.urlopen(f"{base}/health", timeout=2) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception:
+        return {
+            "status": "not_configured",
+            "engine": "AiZynthFinder",
+            "message": "AiZynthFinder недоступен, доступен только RECAP",
+        }
+
+
+@router.get("/retrosynthesis/predict")
+def predict_retrosynthesis(
+    smiles: str = Query(..., description=get_text("param_smiles_target")),
+    max_routes: int = Query(3, ge=1, le=10),
+    lang: str = Depends(get_lang),
+):
+    """Use optional AiZynthFinder; unavailable assets return a safe status."""
+    m = Molecule(smiles)
+    if m.m is None:
+        raise HTTPException(status_code=400, detail=get_text("invalid_smiles", lang))
+    base = os.getenv("AIZYNTHFINDER_URL", "http://aizynthfinder:8000").rstrip("/")
+    payload = json.dumps({"smiles": smiles, "max_routes": max_routes}).encode("utf-8")
+    request = urllib.request.Request(
+        f"{base}/predict", data=payload,
+        headers={"Content-Type": "application/json"}, method="POST"
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception:
+        return {
+            "status": "not_configured",
+            "engine": "AiZynthFinder",
+            "routes": [],
+            "fallback": "RECAP",
+            "message": "AiZynthFinder недоступен, доступен только RECAP",
+        }
 
 
 # ─────────────────────────────────────────────────────────────────────────────

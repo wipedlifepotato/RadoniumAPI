@@ -823,6 +823,32 @@ window.fetch = (input, options = {}) => {
 
     // --- Retrosynthesis Endpoints ---
 
+    async function getAiZynthFinder() {
+        const smiles = document.getElementById('smiles').value.trim();
+        const out = document.getElementById('retro_out');
+        if (!smiles) return;
+        out.innerHTML = 'Запуск AiZynthFinder...';
+        try {
+            const res = await fetch(`${rdkit_api_h}rdkit/api/retrosynthesis/predict?smiles=${encodeURIComponent(smiles)}&max_routes=3&lang=${currentLang}`);
+            const data = await res.json();
+            if (!res.ok) {
+                out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail || 'AiZynthFinder error')}</span>`;
+                return;
+            }
+            if (data.status !== 'ok') {
+                out.innerHTML = `<b>AiZynthFinder:</b> ${escapeHtml(data.message || 'недоступен')}<br><b>Доступен только RECAP.</b>`;
+                return;
+            }
+            let html = `<b>AiZynthFinder routes</b><br><b>Routes:</b> ${escapeHtml((data.routes || []).length)}<br>`;
+            (data.routes || []).forEach((route, i) => {
+                html += `<details><summary>Route ${i + 1}</summary><pre style="white-space:pre-wrap">${escapeHtml(JSON.stringify(route, null, 2))}</pre></details>`;
+            });
+            out.innerHTML = html;
+        } catch (e) {
+            out.innerHTML = `<b>AiZynthFinder недоступен, доступен только RECAP.</b>`;
+        }
+    }
+
     // --- Conformers Endpoints ---
 
     let confViewer = null;
@@ -1089,7 +1115,7 @@ window.fetch = (input, options = {}) => {
 
 Object.defineProperty(window, 'jsmeApplet', { get: () => jsmeApplet, set: (value) => { jsmeApplet = value; }, configurable: true });
 
-const actions = { getNameToSmiles, getNMR, getRetrosynthesis, getRingConformation, getScaffold, getStereoisomers, getTautomers, getToxicity };
+const actions = { getNameToSmiles, getNMR, getMS, getAiZynthFinder, getRetrosynthesis, getRingConformation, getScaffold, getStereoisomers, getTautomers, getToxicity };
 for (const [name, handler] of Object.entries(actions)) window[name] = handler;
 
 document.querySelectorAll('[data-action]').forEach((element) => element.addEventListener('click', () => window[element.dataset.action]?.()));

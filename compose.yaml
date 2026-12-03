@@ -23,3 +23,23 @@ services:
       - sqlite:////app/cache.db
     restart: unless-stopped
 
+  aizynthfinder:
+    profiles: ["ai"]
+    build:
+      context: ./predictor
+      dockerfile: Dockerfile
+    image: radonium-aizynthfinder:local
+    container_name: radonium-aizynthfinder
+    environment:
+      AIZYNTH_MODEL_DIR: /models
+      AIZYNTH_CONFIG: /models/config.yml
+    volumes:
+      - ./predictor/models:/models
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped

@@ -169,6 +169,27 @@ docker compose up --build
 
 The container listens on port `1235`. Compose maps host port `1235` to container port `1235` and starts the application on `0.0.0.0`. The compose configuration uses `/app/cache.db` for its SQLite database and does not declare a persistent volume; deployments that need persistence must configure storage separately.
 
+### Optional AiZynthFinder on Windows
+
+The main container deliberately does not install AiZynthFinder: the current
+application uses Python 3.13, while the audited AiZynthFinder 4.4.1 environment
+requires Python `<3.13` and its own model/template/stock files. On Windows, use
+the supplied batch files from the project directory:
+
+```bat
+start_docker.bat
+start_docker_ai.bat
+```
+
+The second file starts the optional `aizynthfinder` Compose profile in a
+separate Python 3.11 container. Put a compatible `config.yml` and the licensed
+model/template/stock artifacts in `predictor\models`. Until those files exist,
+`/rdkit/api/retrosynthesis/predict` returns `not_configured` and states that
+AiZynthFinder is unavailable and only RECAP is available. The existing
+`/rdkit/api/retrosynthesis` endpoint remains the rule-based RECAP endpoint.
+The adapter is exposed at `http://localhost:8000/health`; without model files it
+returns `not_configured`, which is an expected healthy state.
+
 ## External services and data
 
 Some operations use external services, including PubChem, the Cactus/NCI resolver, KEGG, Rhea, UniProt and ChEBI. Network access, service availability, rate limits, database updates and cached responses can affect results. External data remains subject to the terms and accuracy of its original provider.
