@@ -22,6 +22,7 @@ class SourceName(str, Enum):
     RHEA = "Rhea"
     UNIPROT = "UniProt"
     CHEBI = "ChEBI"
+    PREDICTION = "Prediction"
 
 
 class Capability(str, Enum):

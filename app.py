@@ -3,9 +3,11 @@ import json
 import urllib.parse
 import urllib.request
 import urllib.error
+import time
+import logging
 from fastapi import FastAPI, HTTPException, Query, Depends, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -15,6 +17,10 @@ from rdkit_router import router as rdkit_router, set_proxy as set_rdkit_proxy
 from inorg_router import router as inorg_router, set_proxy as set_inorg_proxy
 from polarity import router as polarity_router
 from biochemistry.router import router as biochemistry_router
+from biochemistry.target_router import router as target_router
+from biochemistry.xenobiotic_router import router as xenobiotic_router
+from biochemistry.toxicogenomics_router import router as toxicogenomics_router
+from middleware import LoggingMiddleware
 from i18n import get_text, get_lang
 import httpx
 
@@ -56,6 +62,18 @@ for route in polarity_router.routes:
 for route in biochemistry_router.routes:
     app.routes.append(route)
 
+# Подключаем предсказание мишеней
+for route in target_router.routes:
+    app.routes.append(route)
+
+# Подключаем предсказание ксенобиотического метаболизма
+for route in xenobiotic_router.routes:
+    app.routes.append(route)
+
+# Подключаем предсказание токсикогеномики
+for route in toxicogenomics_router.routes:
+    app.routes.append(route)
+
 # ИСПРАВЛЕНИЕ: Создаем директорию, чтобы FastAPI не падал при старте, если ее нет
 os.makedirs("StaticFiles", exist_ok=True)
 
@@ -78,6 +96,16 @@ async def serve_index():
             return f.read()
     return f"<h1>SMILES API Rdkit</h1><p>{get_text('index_not_found')}</p>"
 
+@app.get("/favicon.ico")
+async def favicon():
+    """Serve the favicon."""
+    favicon_path = os.path.join(
+        os.path.dirname(__file__), "StaticFiles", "favicon.ico"
+    )
+    if os.path.exists(favicon_path):
+        return FileResponse(favicon_path)
+    return Response(status_code=404)
+
 
 @app.get("/periodatic_table", response_class=HTMLResponse, include_in_schema=False)
 async def serve_periodatic_table():
@@ -93,18 +121,31 @@ async def serve_periodatic_table():
 
 @app.get("/biochemistry", response_class=HTMLResponse, include_in_schema=False)
 async def serve_biochemistry():
-    """Serve the known-pathway client (isolated from the chemistry UI)."""
-    page_path = os.path.join(
+    """Serve the enhanced biochemistry page."""
+    # Try enhanced version first
+    biochem_path = os.path.join(
+        os.path.dirname(__file__), "StaticFiles", "biochemistry_enhanced.html"
+    )
+    if os.path.exists(biochem_path):
+        with open(biochem_path, "r", encoding="utf-8") as f:
+            return f.read()
+    
+    # Fallback to original
+    biochem_path = os.path.join(
         os.path.dirname(__file__), "StaticFiles", "biochemistry.html"
     )
-    if os.path.exists(page_path):
-        with open(page_path, "r", encoding="utf-8") as f:
+    if os.path.exists(biochem_path):
+        with open(biochem_path, "r", encoding="utf-8") as f:
             return f.read()
+    
     return (
         f"<h1>{get_text('biochemistry.title')}</h1>"
         f"<p>{get_text('biochemistry.no_pathways')}</p>"
     )
 
+
+# Add logging middleware
+app.add_middleware(LoggingMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
