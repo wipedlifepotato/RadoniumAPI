@@ -185,6 +185,77 @@ export async function getStereoisomers() {
     } catch (e) { out.innerHTML = "API Connection Error"; }
 }
 
+// --- Prochirality (pro-R/pro-S, Re/Si) ---
+export async function getProchirality() {
+    const smiles = document.getElementById('smiles').value.trim();
+    const out = document.getElementById('stereo_out');
+    if (!smiles) return;
+    out.innerHTML = t('analyzingProchirality');
+    try {
+        const res = await fetch(`${apiBase}rdkit/api/prochirality?smiles=${encodeURIComponent(smiles)}&lang=${getCurrentLanguage()}`);
+        const data = await res.json();
+        if (!res.ok) {
+            out.innerHTML = `<span style="color:red">Error: ${escapeHtml(data.detail || 'Invalid input')}</span>`;
+            return;
+        }
+
+        const summary = data.summary || {};
+        let html = `<b>${escapeHtml(t('prochiralityTitle'))}</b><br>`;
+        html += `<b>${escapeHtml(t('prochiralityChiralCenters'))}:</b> ${escapeHtml(String(summary.chiral_centers ?? data.chiral_centers_count ?? 0))}<br>`;
+        html += `<b>${escapeHtml(t('prochiralityProRS'))}:</b> ${escapeHtml(String(summary.prochiral_sp3_centers ?? 0))}<br>`;
+        html += `<b>${escapeHtml(t('prochiralityReSi'))}:</b> ${escapeHtml(String(summary.trigonal_prochiral_faces ?? 0))}<br>`;
+
+        const centers = (data.prochiral_centers || []).filter(c => c.is_prochiral);
+        html += `<br><b>${escapeHtml(t('prochiralityCentersHeader'))}</b><br>`;
+        if (centers.length === 0) {
+            html += `<i>${escapeHtml(t('prochiralityNoneCenters'))}</i><br>`;
+        } else {
+            html += `<table style="border-collapse: collapse; width: 100%;">`;
+            html += `<tr style="background:#f5f6fa;"><th style="padding:8px;text-align:left;">${escapeHtml(t('prochiralityAtom'))}</th><th style="padding:8px;text-align:left;">${escapeHtml(t('prochiralityProbe'))}</th><th style="padding:8px;text-align:left;">${escapeHtml(t('prochiralityResultCIP'))}</th><th style="padding:8px;text-align:left;">${escapeHtml(t('prochiralityAssignment'))}</th></tr>`;
+            centers.forEach(c => {
+                (c.probe_hydrogens || []).forEach(p => {
+                    html += `<tr style="border-bottom:1px solid #eee;">`
+                        + `<td style="padding:8px;">${escapeHtml(String(c.atom_symbol))} #${escapeHtml(String(c.atom_index))}</td>`
+                        + `<td style="padding:8px;">H #${escapeHtml(String(p.hydrogen_atom_index))} → D</td>`
+                        + `<td style="padding:8px;">${escapeHtml(String(p.resulting_cip ?? '?'))}</td>`
+                        + `<td style="padding:8px;"><b>${escapeHtml(String(p.prochirality ?? 'undetermined'))}</b></td>`
+                        + `</tr>`;
+                });
+            });
+            html += `</table>`;
+        }
+
+        const faces = (data.trigonal_faces || []).filter(f => f.is_prochiral);
+        html += `<br><b>${escapeHtml(t('prochiralityFacesHeader'))}</b><br>`;
+        if (faces.length === 0) {
+            html += `<i>${escapeHtml(t('prochiralityNoneFaces'))}</i><br>`;
+        } else {
+            html += `<table style="border-collapse: collapse; width: 100%;">`;
+            html += `<tr style="background:#f5f6fa;"><th style="padding:8px;text-align:left;">${escapeHtml(t('prochiralityAtom'))}</th><th style="padding:8px;text-align:left;">${escapeHtml(t('prochiralityPriority'))}</th><th style="padding:8px;text-align:left;">${escapeHtml(t('prochiralityFaceMap'))}</th></tr>`;
+            faces.forEach(f => {
+                const pri = (f.substituents || []).map((s, i) => `${i + 1}:${s.symbol}#${s.atom_index}`).join(', ');
+                const map = `Re: ${f.faces?.re?.model_normal_direction ?? '?'} / Si: ${f.faces?.si?.model_normal_direction ?? '?'}`;
+                html += `<tr style="border-bottom:1px solid #eee;">`
+                    + `<td style="padding:8px;">${escapeHtml(String(f.atom_symbol))} #${escapeHtml(String(f.atom_index))}</td>`
+                    + `<td style="padding:8px;">${escapeHtml(pri)}</td>`
+                    + `<td style="padding:8px;">${escapeHtml(map)}</td>`
+                    + `</tr>`;
+            });
+            html += `</table>`;
+            html += `<p style="font-size:0.85em;color:#666;margin-top:6px;">${escapeHtml(t('prochiralityFaceNote'))}</p>`;
+        }
+
+        const notes = (data.notes || []).filter(Boolean);
+        if (notes.length > 0) {
+            html += `<br><b>${escapeHtml(t('prochiralityNotes'))}:</b><br>`;
+            notes.forEach(n => { html += `• ${escapeHtml(String(n))}<br>`; });
+        }
+        html += `<p style="font-size:0.85em;color:#666;margin-top:8px;">${escapeHtml(t('prochiralityDisclaimer'))}</p>`;
+
+        out.innerHTML = html;
+    } catch (e) { out.innerHTML = "API Connection Error"; }
+}
+
 // --- Tautomers ---
 export async function getTautomers() {
     const smiles = document.getElementById('smiles').value.trim();

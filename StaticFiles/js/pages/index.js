@@ -2,7 +2,7 @@ import { apiFetchResponse, requestJson } from '../core/api.js';
 import { escapeHtml as coreEscapeHtml } from '../core/dom.js';
 import { applyTranslations, toggleLanguage, translate } from '../core/i18n.js';
 import { switchTab as switchTabCore } from '../core/tabs.js';
-import { getNameToSmiles, getNMR, getRetrosynthesis, getRingConformation, getScaffold, getStereoisomers, getTautomers, getToxicity } from '../tools/analysis.js';
+import { getNameToSmiles, getNMR, getProchirality, getRetrosynthesis, getRingConformation, getScaffold, getStereoisomers, getTautomers, getToxicity } from '../tools/analysis.js';
 
 const originalFetch = window.fetch.bind(window);
 function isLegacyApiRequest(value) {
@@ -1115,7 +1115,7 @@ window.fetch = (input, options = {}) => {
 
 Object.defineProperty(window, 'jsmeApplet', { get: () => jsmeApplet, set: (value) => { jsmeApplet = value; }, configurable: true });
 
-const actions = { getNameToSmiles, getNMR, getMS, getAiZynthFinder, getRetrosynthesis, getRingConformation, getScaffold, getStereoisomers, getTautomers, getToxicity };
+const actions = { getNameToSmiles, getNMR, getMS, getAiZynthFinder, getProchirality, getRetrosynthesis, getRingConformation, getScaffold, getStereoisomers, getTautomers, getToxicity };
 for (const [name, handler] of Object.entries(actions)) window[name] = handler;
 
 document.querySelectorAll('[data-action]').forEach((element) => element.addEventListener('click', () => window[element.dataset.action]?.()));

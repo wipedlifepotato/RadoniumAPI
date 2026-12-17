@@ -2579,6 +2579,46 @@ def cluster_molecules(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Прохиральность (pro-R/pro-S, Re/Si)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+@router.get("/prochirality", summary=get_text("ep_prochirality_desc"))
+def get_prochirality(
+    smiles: str = Query(..., description=get_text("param_smiles")),
+    lang: str = Depends(get_lang),
+):
+    """
+    Analyze prochirality for a molecule.
+
+    Detects:
+    - pro-R / pro-S positions at sp3 centers (classical CH2 case): one hydrogen
+      is conceptually replaced by a deuterium probe and the resulting CIP
+      configuration (R/S) is reported.
+    - Re / Si trigonal faces at sp2 centers with three distinct CIP-ranked
+      substituents: clockwise 1->2->3 is Re, counterclockwise is Si.
+
+    The result is a structural stereochemistry analysis, not an experimental
+    assignment.
+
+    **Limitations:**
+    - Pro-R/pro-S detection currently covers sp3 centers with two hydrogen substituents.
+    - Re/Si detection currently covers trigonal sp2 atoms with three distinct CIP ranks.
+    - Assignments depend on CIP ranking/labeling and local 3D geometry.
+    - Ambiguous cases are reported as undetermined.
+    """
+    try:
+        from prochirality import analyze_prochirality
+        result = analyze_prochirality(smiles)
+        result["language"] = lang
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Стереоизомеры
 # ─────────────────────────────────────────────────────────────────────────────
 
