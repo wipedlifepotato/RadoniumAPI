@@ -1,6 +1,6 @@
 """Enhanced RDKit API Router — extended cheminformatics functionality."""
 
-from fastapi import APIRouter, HTTPException, Query, Depends, Response
+from fastapi import APIRouter, HTTPException, Query, Depends, Response, UploadFile, File
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -15,6 +15,9 @@ import urllib.request
 import logging
 import re
 import os
+import shutil
+import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 
@@ -103,6 +106,156 @@ def _optimize_and_energy(mol, conf_id):
 def set_proxy(proxy: str):
     global PROXY_ADDRESS
     PROXY_ADDRESS = proxy
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Image -> SMILES (OSRA, no ML/DL)
+# ─────────────────────────────────────────────────────────────────────────────
+
+_IMAGE_MAX_BYTES = 10 * 1024 * 1024
+_IMAGE_ALLOWED_MIME = {"image/png", "image/jpeg", "image/webp"}
+_IMAGE_SIGNATURES = {
+    "png": b"\x89PNG\r\n\x1a\n",
+    "jpeg": b"\xff\xd8\xff",
+    "webp_riff": b"RIFF",
+}
+_IMAGE_WEBP_MARK = b"WEBP"
+
+
+def _detect_image_format(data: bytes) -> str | None:
+    if data.startswith(_IMAGE_SIGNATURES["png"]):
+        return "png"
+    if data.startswith(_IMAGE_SIGNATURES["jpeg"]):
+        return "jpeg"
+    if len(data) >= 12 and data.startswith(_IMAGE_SIGNATURES["webp_riff"]) and data[8:12] == _IMAGE_WEBP_MARK:
+        return "webp"
+    return None
+
+
+def _extract_smiles_candidates(osra_output: str) -> list[str]:
+    candidates: list[str] = []
+    seen: set[str] = set()
+    for raw_line in osra_output.splitlines():
+        line = raw_line.strip()
+        if not line or line.lower().startswith("error") or line.lower().startswith("warning"):
+            continue
+        # OSRA may emit: "SMILES" or "filename: SMILES" or lines with extra fields.
+        tokens = [line]
+        if ":" in line:
+            tokens.append(line.rsplit(":", 1)[-1].strip())
+        # also try whitespace-separated tokens (first token is commonly SMILES)
+        tokens.extend(line.split())
+        for token in tokens:
+            token = token.strip().strip('"').strip("'")
+            if not token or token in seen:
+                continue
+            # quick filter to avoid obvious noise
+            if any(ch.isspace() for ch in token):
+                continue
+            seen.add(token)
+            candidates.append(token)
+    return candidates
+
+
+def _run_osra(image_path: str, timeout_s: int = 30, lang: str = "en") -> str:
+    osra_bin = shutil.which("osra")
+    if not osra_bin:
+        raise HTTPException(status_code=503, detail=get_text("osra_not_installed", lang))
+
+    cmd = [osra_bin, "-f", "smi", image_path]
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        raise HTTPException(status_code=504, detail=get_text("osra_timeout", lang))
+    except Exception as e:
+        logger.exception("OSRA execution failed")
+        raise HTTPException(status_code=500, detail=f"{get_text('osra_failed', lang)}: {e}")
+
+    # OSRA sometimes writes result to stdout; errors/warnings to stderr.
+    output = (proc.stdout or "").strip()
+    err = (proc.stderr or "").strip()
+    if not output and err:
+        # Keep error for diagnostics but do not expose shell internals beyond message.
+        output = err
+    if proc.returncode != 0 and not output:
+        raise HTTPException(status_code=422, detail=get_text("osra_failed", lang))
+    return output
+
+
+@router.post("/image_to_smiles", summary=get_text("ep_image_to_smiles_desc"))
+async def image_to_smiles(
+    file: UploadFile = File(..., description="Chemical structure image (PNG/JPG/WEBP)"),
+    lang: str = Depends(get_lang),
+):
+    """
+    Recognize a chemical structure image and convert it to SMILES using OSRA.
+
+    This endpoint uses local algorithmic OCSR (OSRA) only. No AI/ML/DL models.
+    MVP scope: one structure per image.
+    """
+    content_type = (file.content_type or "").lower().strip()
+    if content_type and content_type not in _IMAGE_ALLOWED_MIME:
+        raise HTTPException(status_code=415, detail=get_text("image_unsupported_format", lang))
+
+    data = await file.read(_IMAGE_MAX_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail=get_text("image_empty", lang))
+    if len(data) > _IMAGE_MAX_BYTES:
+        raise HTTPException(status_code=413, detail=get_text("image_too_large", lang))
+
+    fmt = _detect_image_format(data)
+    if fmt is None:
+        raise HTTPException(status_code=415, detail=get_text("image_unsupported_format", lang))
+
+    tmp_path = None
+    try:
+        suffix = "." + ("jpg" if fmt == "jpeg" else fmt)
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+
+        output = _run_osra(tmp_path, timeout_s=30, lang=lang)
+        candidates_raw = _extract_smiles_candidates(output)
+
+        valid_candidates: list[dict] = []
+        invalid_candidates: list[str] = []
+        for cand in candidates_raw:
+            mol = Chem.MolFromSmiles(cand)
+            if mol is None:
+                invalid_candidates.append(cand)
+                continue
+            canonical = Chem.MolToSmiles(mol, canonical=True, isomericSmiles=True)
+            if not any(v["smiles"] == canonical for v in valid_candidates):
+                valid_candidates.append({"smiles": canonical, "input": cand})
+
+        if not valid_candidates:
+            return {
+                "smiles": None,
+                "candidates": [],
+                "invalid_candidates": invalid_candidates[:10],
+                "valid": False,
+                "source": "osra",
+                "detail": get_text("image_no_smiles", lang),
+            }
+
+        return {
+            "smiles": valid_candidates[0]["smiles"],
+            "candidates": [v["smiles"] for v in valid_candidates],
+            "valid": True,
+            "source": "osra",
+        }
+    finally:
+        if tmp_path:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
 
 
 # ─────────────────────────────────────────────────────────────────────────────

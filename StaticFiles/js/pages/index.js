@@ -702,6 +702,46 @@ window.fetch = (input, options = {}) => {
 
     // --- Toxicity Endpoints ---
 
+    // --- Image to SMILES (OSRA, no ML/DL) ---
+    async function imageToSmiles() {
+        const input = document.getElementById('structure_image');
+        const status = document.getElementById('image_to_smiles_status');
+        const file = input && input.files ? input.files[0] : null;
+        if (!file) {
+            if (status) status.innerHTML = `<span style="color:#c0392b">${escapeHtml(t('imageSelectFile'))}</span>`;
+            return;
+        }
+        if (status) status.textContent = t('imageRecognizing');
+
+        const form = new FormData();
+        form.append('file', file);
+
+        try {
+            const res = await fetch(`${rdkit_api_h}rdkit/api/image_to_smiles?lang=${encodeURIComponent(currentLang)}`, {
+                method: 'POST',
+                body: form
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const detail = data && data.detail ? data.detail : `HTTP ${res.status}`;
+                if (status) status.innerHTML = `<span style="color:#c0392b">${escapeHtml(String(detail))}</span>`;
+                return;
+            }
+            if (!data.valid || !data.smiles) {
+                const detail = data && data.detail ? data.detail : t('imageNoSmiles');
+                if (status) status.innerHTML = `<span style="color:#c0392b">${escapeHtml(String(detail))}</span>`;
+                return;
+            }
+
+            const smilesInput = document.getElementById('smiles');
+            smilesInput.value = data.smiles;
+            if (status) status.innerHTML = `<span style="color:#2e7d32">${escapeHtml(t('imageRecognized'))}: ${escapeHtml(data.smiles)}</span>`;
+            loadToJSME();
+        } catch (e) {
+            if (status) status.innerHTML = `<span style="color:#c0392b">${escapeHtml(t('imageError'))}: ${escapeHtml(e.message || String(e))}</span>`;
+        }
+    }
+
     // --- Inorganic Chemistry Endpoints ---
 
     async function parseFormula() {
@@ -1115,7 +1155,7 @@ window.fetch = (input, options = {}) => {
 
 Object.defineProperty(window, 'jsmeApplet', { get: () => jsmeApplet, set: (value) => { jsmeApplet = value; }, configurable: true });
 
-const actions = { getNameToSmiles, getNMR, getMS, getAiZynthFinder, getProchirality, getRetrosynthesis, getRingConformation, getScaffold, getStereoisomers, getTautomers, getToxicity };
+const actions = { getNameToSmiles, getNMR, getMS, getAiZynthFinder, getProchirality, getRetrosynthesis, getRingConformation, getScaffold, getStereoisomers, getTautomers, getToxicity, imageToSmiles };
 for (const [name, handler] of Object.entries(actions)) window[name] = handler;
 
 document.querySelectorAll('[data-action]').forEach((element) => element.addEventListener('click', () => window[element.dataset.action]?.()));

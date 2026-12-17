@@ -22,6 +22,11 @@
         <input type="text" id="smiles" data-i18n-placeholder="smilesPlaceholder" placeholder="Enter SMILES (e.g. c1ccccc1)" value="c1ccccc1">
         <button class="btn-load" data-action="loadToJSME" data-i18n="load">Load to JSME</button>
     </div>
+    <div class="input-group image-smiles-group" style="margin-top:-5px; align-items:center;">
+        <input type="file" id="structure_image" accept="image/png,image/jpeg,image/webp" style="max-width:320px;">
+        <button class="btn-tool" data-action="imageToSmiles" data-i18n="imageToSmilesBtn">Image → SMILES</button>
+        <span id="image_to_smiles_status" style="font-size:12px;color:#666;"></span>
+    </div>
 
     <div class="info-panel">
         <div id="iupac_name"></div>

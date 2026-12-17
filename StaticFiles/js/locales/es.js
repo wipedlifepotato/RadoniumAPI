@@ -2,6 +2,12 @@
 export default {
             title: 'Editor SMILES y Herramientas de Análisis',
             load: 'Cargar en JSME',
+            imageToSmilesBtn: "Imagen → SMILES",
+            imageSelectFile: "Seleccione primero un archivo de imagen",
+            imageRecognizing: "Reconociendo estructura (OSRA)...",
+            imageRecognized: "Reconocido",
+            imageNoSmiles: "No se pudo reconocer una estructura válida",
+            imageError: "Error de reconocimiento de imagen",
             basic: 'Básico',
             polarity: "Polaridad",
             polarityBtn: "Analizar desde SMILES",

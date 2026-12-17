@@ -83,6 +83,30 @@ The periodic table also contains descriptive fields such as toxicity and bioavai
 
 Generated coordinates and force-field energies are model results. They do not prove that a conformer is the global minimum or that it represents an experimentally observed structure.
 
+### Image to SMILES (OSRA, no AI/ML/DL)
+
+`POST /rdkit/api/image_to_smiles` recognizes a chemical structure from an uploaded image and returns SMILES. The endpoint uses **OSRA** (Optical Structure Recognition Application), a local algorithmic OCSR engine. No neural networks and no PyTorch/TensorFlow/ML/DL dependencies are used. OSRA output candidates are validated with RDKit (`Chem.MolFromSmiles`) before being returned.
+
+The web UI also provides an **Image → SMILES** control: the selected image is sent to this endpoint, and the first valid recognized SMILES is inserted into the SMILES field and loaded into JSME.
+
+**Request:** `multipart/form-data`
+- `file` — structure image (`PNG`, `JPG/JPEG`, `WEBP`), max 10 MB
+- `lang` — optional UI/API language
+
+**Response:** first valid canonical SMILES, `candidates`, and `source: "osra"`. If OSRA is not installed, the API returns `503` with a clear message.
+
+**Installation**
+- Debian/Ubuntu: `sudo apt-get update && sudo apt-get install -y --no-install-recommends osra`
+- Docker: OSRA is installed in the project `Dockerfile`; rebuild the image after updates: `docker compose build chem && docker compose up -d chem`
+- Check: `osra --version` (or `docker compose exec chem osra --version`)
+
+**Limitations (MVP)**
+- Designed for **one chemical structure per image**.
+- Works best on clean 2D structure drawings (publication/screenshot style) with good contrast and low noise.
+- May fail or produce incorrect SMILES for handwritten structures, low-resolution/noisy scans, reaction schemes, tables, or multiple disconnected structures.
+- Recognition is heuristic/algorithmic, not proof of correctness; always verify the resulting SMILES before using it in calculations or decisions.
+- No AI/ML fallback is used.
+
 ### Inorganic chemistry and periodic table
 
 The inorganic API provides formula, molar-mass, element and related inorganic calculations using `molmass` and RDKit where applicable. The browser periodic table is served at `/periodatic_table` and includes element categories, electron-configuration information and other descriptive fields. The periodic-table content is reference material for exploration and requires verification before safety-critical use.
