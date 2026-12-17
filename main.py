@@ -3,6 +3,7 @@ import os
 import sys
 import getopt
 import configparser
+import logging
 import uvicorn
 
 from database import init_db
@@ -78,6 +79,11 @@ Usage:
 
 def main():
     host, port, proxy_address, database_url = parse_config()
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
 
     init_db(database_url)
     set_proxy(proxy_address)
