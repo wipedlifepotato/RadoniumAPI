@@ -18,7 +18,6 @@ from pathlib import Path
 import numpy as np
 from rdkit import Chem, DataStructs
 from rdkit.Chem import AllChem, rdMolDescriptors
-from rdkit.Chem import rdMolDescriptors
 from rdkit.DataStructs import TanimotoSimilarity
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
@@ -272,7 +271,7 @@ class TargetPredictionEngine:
             # Return zero fingerprint if computation fails
             return np.zeros(2048)
     
-    def _compute_features(self, smiles: str) -> TargetFeatures:
+    def _compute_features(self, smiles: str) -> Optional[TargetFeatures]:
         """Compute molecular features for target prediction."""
         try:
             mol = Chem.MolFromSmiles(smiles)
@@ -313,20 +312,7 @@ class TargetPredictionEngine:
             )
         except Exception as e:
             logger.error(f"Error computing features for {smiles}: {e}")
-            # Return default features if computation fails
-            return TargetFeatures(
-                molecular_weight=0.0,
-                logp=0.0,
-                tpsa=0.0,
-                num_hbd=0,
-                num_hba=0,
-                num_rotatable_bonds=0,
-                num_aromatic_rings=0,
-                fingerprint_morgan=np.zeros(2048),
-                charge=0,
-                num_rings=0,
-                complexity=0.0
-            )
+            return None
     
     def _calculate_similarity_to_known_ligands(self, features: TargetFeatures) -> float:
         """Calculate similarity to known ligands for target prediction."""
@@ -347,6 +333,18 @@ class TargetPredictionEngine:
         start_time = time.time()
         
         try:
+            if smiles is None or not str(smiles).strip():
+                return TargetPredictionResult(
+                    query_compound=smiles,
+                    query_smiles=smiles or "",
+                    targets=[],
+                    processing_time=time.time() - start_time,
+                    total_predictions=0,
+                    high_confidence_targets=0,
+                    medium_confidence_targets=0,
+                    low_confidence_targets=0,
+                )
+            smiles = str(smiles).strip()
             # Compute features directly (skip identification for now)
             features = self._compute_features(smiles)
             if features is None:
@@ -498,4 +496,8 @@ class TargetPredictionEngine:
     
     def get_known_interactions(self, compound_id: str) -> List[Dict[str, Any]]:
         """Get known interactions for a compound."""
-        return self.known_interactions.get(compound_id, [])
+        data = self.known_interactions.get(compound_id, [])
+        # Normalize: stored as list of dicts; also accept dict form
+        if isinstance(data, dict):
+            return [data]
+        return data

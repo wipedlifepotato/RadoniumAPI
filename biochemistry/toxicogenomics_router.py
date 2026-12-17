@@ -60,10 +60,12 @@ async def predict_toxicogenomics(
         toxicogenomic network, and toxicity predictions
     """
     try:
+        if not smiles or not smiles.strip():
+            raise HTTPException(status_code=400, detail="SMILES string is required")
         engine = get_toxicogenomics_engine()
         
         # Perform prediction
-        result: ToxicogenomicResult = engine.predict_toxicogenomics(smiles)
+        result: ToxicogenomicResult = engine.predict_toxicogenomics(smiles.strip())
         
         # Format response
         response = {
@@ -139,6 +141,10 @@ async def predict_toxicogenomics(
         
         return response
         
+    except HTTPException:
+        raise
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         logging.error(f"Error in toxicogenomic prediction: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
