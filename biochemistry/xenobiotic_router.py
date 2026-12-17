@@ -54,11 +54,14 @@ async def predict_xenobiotic_metabolism(
         and metabolic stability information
     """
     try:
+        if not smiles or not smiles.strip():
+            raise HTTPException(status_code=400, detail="SMILES string is required")
+
         engine = get_xenobiotic_engine()
         
         # Perform prediction
         result: XenobioticMetabolismResult = engine.predict_metabolism(
-            smiles=smiles,
+            smiles=smiles.strip(),
             organism=organism,
             tissue=tissue
         )
@@ -117,6 +120,10 @@ async def predict_xenobiotic_metabolism(
         
         return response
         
+    except HTTPException:
+        raise
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         logging.error(f"Error in xenobiotic metabolism prediction: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")

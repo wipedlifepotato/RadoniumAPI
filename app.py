@@ -20,6 +20,8 @@ from biochemistry.router import router as biochemistry_router
 from biochemistry.target_router import router as target_router
 from biochemistry.xenobiotic_router import router as xenobiotic_router
 from biochemistry.toxicogenomics_router import router as toxicogenomics_router
+from biochemistry.organism_toxicity_router import router as organism_toxicity_router
+from biochemistry.mechanistic_router import router as mechanistic_router
 from middleware import LoggingMiddleware
 from i18n import get_text, get_lang
 import httpx
@@ -72,6 +74,14 @@ for route in xenobiotic_router.routes:
 
 # Подключаем предсказание токсикогеномики
 for route in toxicogenomics_router.routes:
+    app.routes.append(route)
+
+# Подключаем предсказание организм-специфичной токсичности
+for route in organism_toxicity_router.routes:
+    app.routes.append(route)
+
+# Подключаем механистическое / AOP предсказание
+for route in mechanistic_router.routes:
     app.routes.append(route)
 
 # ИСПРАВЛЕНИЕ: Создаем директорию, чтобы FastAPI не падал при старте, если ее нет

@@ -173,19 +173,8 @@ class TestTargetPredictionEngine:
         """Test feature computation with invalid SMILES."""
         smiles = "INVALID_SMILES"
         features = self.engine._compute_features(smiles)
-        
-        assert isinstance(features, TargetFeatures)
-        assert features.molecular_weight == 0.0
-        assert features.logp == 0.0
-        assert features.tpsa == 0.0
-        assert features.num_hbd == 0
-        assert features.num_hba == 0
-        assert features.num_rotatable_bonds == 0
-        assert features.num_aromatic_rings == 0
-        assert len(features.fingerprint_morgan) == 2048
-        assert features.charge == 0
-        assert features.num_rings == 0
-        assert features.complexity == 0.0
+        # Invalid SMILES should not produce fake features
+        assert features is None
     
     def test_calculate_similarity_to_known_ligands(self):
         """Test similarity calculation to known ligands."""

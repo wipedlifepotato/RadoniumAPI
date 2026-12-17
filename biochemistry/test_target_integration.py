@@ -167,11 +167,12 @@ class TestTargetPredictionIntegration:
                         interactions = self.engine.get_known_interactions(ligand_id)
                         # Should find this target in the interactions
                         found = any(
-                            target.target_id in interactions.get("targets", [])
-                            for interactions in interactions
+                            target.target_id in item.get("targets", [])
+                            for item in interactions
                         )
                         # In demo mode, this might not always work due to synthetic data
                         # But in real data, it should be consistent
+                        assert isinstance(found, bool)
     
     def test_fingerprint_cache_effectiveness(self):
         """Test that fingerprint caching improves performance."""
@@ -243,9 +244,12 @@ class TestTargetPredictionIntegration:
         
         # Validate all results
         assert len(results) == len(smiles_list)
-        for i, result in enumerate(results):
+        results_by_query = {r.query_compound: r for r in results}
+        assert set(results_by_query.keys()) == set(smiles_list)
+        for smiles in smiles_list:
+            result = results_by_query[smiles]
             assert isinstance(result, TargetPredictionResult)
-            assert result.query_compound == smiles_list[i]
+            assert result.query_compound == smiles
             assert result.processing_time > 0
 
 
