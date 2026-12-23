@@ -1,0 +1,128 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #1a1a2e;
+    color: #eee;
+    padding: 15px;
+    min-height: 100vh;
+}
+h1 { text-align: center; margin-bottom: 10px; font-size: 1.4rem; color: #fff; }
+h2 { font-size: 1rem; margin: 15px 0 8px; color: #a29bfe; }
+
+.legend {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin-bottom: 15px; font-size: 0.75rem;
+}
+.legend-item {
+    display: flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 4px; background: #16213e;
+}
+.legend-color { width: 12px; height: 12px; border-radius: 2px; }
+
+.table-wrap { overflow-x: auto; margin-bottom: 20px; }
+table { border-collapse: collapse; margin: 0 auto; }
+td {
+    width: 52px; height: 52px; padding: 2px;
+    vertical-align: top; text-align: center;
+    border: 1px solid #333; border-radius: 3px;
+    cursor: pointer; font-size: 0.65rem;
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+}
+td:hover { transform: scale(1.15); z-index: 10; box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+td.empty { border: none; cursor: default; background: transparent; }
+td.empty:hover { transform: none; box-shadow: none; }
+.z { font-size: 0.6rem; color: rgba(255,255,255,0.7); display: block; }
+.sym { font-size: 0.9rem; font-weight: bold; display: block; }
+.name { font-size: 0.5rem; color: rgba(255,255,255,0.6); display: block; }
+.mass { font-size: 0.5rem; color: rgba(255,255,255,0.5); display: block; }
+
+.cat-alkali { background: #c0392b; }
+.cat-alkaline { background: #e67e22; }
+.cat-transition { background: #2980b9; }
+.cat-post { background: #27ae60; }
+.cat-metalloid { background: #f39c12; }
+.cat-nonmetal { background: #2ecc71; }
+.cat-halogen { background: #e74c3c; }
+.cat-noble { background: #8e44ad; }
+.cat-lanth { background: #d35400; }
+.cat-actin { background: #7f8c8d; }
+
+.f-block { margin-top: 15px; }
+.f-block td { width: 52px; height: 52px; }
+
+#detail {
+    position: fixed; top: 0; right: -400px; width: 380px; height: 100vh;
+    background: #16213e; border-left: 2px solid #a29bfe;
+    padding: 20px; overflow-y: auto; transition: right 0.3s; z-index: 100;
+}
+#detail.open { right: 0; }
+#detail h2 { color: #fff; font-size: 1.3rem; margin-bottom: 5px; }
+#detail .close {
+    position: absolute; top: 10px; right: 15px; font-size: 1.5rem;
+    cursor: pointer; color: #a29bfe;
+}
+#detail .row { margin: 8px 0; font-size: 0.85rem; }
+#detail .label { color: #a29bfe; font-weight: bold; }
+#detail .val { color: #fff; }
+#detail .minerals { margin: 4px 0 8px; font-size: 0.8rem; }
+#detail .min-item { margin: 3px 0 3px 8px; color: #fff; }
+#detail .min-item .formula { color: #74b9ff; font-family: monospace; }
+.config-box {
+    background: #0f3460; padding: 10px; border-radius: 5px;
+    font-family: monospace; font-size: 0.8rem; margin: 8px 0;
+    white-space: pre-wrap; word-break: break-all;
+}
+.spin-box {
+    background: #0f3460; padding: 10px; border-radius: 5px;
+    font-size: 1.2rem; margin: 8px 0; letter-spacing: 2px;
+}
+
+.triads { margin-top: 20px; }
+.triad-group {
+    background: #16213e; padding: 10px 15px; border-radius: 5px;
+    margin: 5px 0; font-size: 0.85rem;
+}
+.triad-group .triad-title { color: #a29bfe; font-weight: bold; }
+.triad-group .triad-elems { color: #fff; margin-top: 3px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 15px; }
+.filter-btn {
+    padding: 4px 10px; border: 1px solid #a29bfe; border-radius: 15px;
+    background: transparent; color: #a29bfe; cursor: pointer; font-size: 0.75rem;
+    transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover { background: #a29bfe; color: #1a1a2e; }
+
+.lang-bar {
+    display: flex; gap: 5px; justify-content: center; margin-bottom: 10px;
+}
+.lang-btn {
+    padding: 4px 12px; border: 1px solid #a29bfe; border-radius: 15px;
+    background: transparent; color: #a29bfe; cursor: pointer; font-size: 0.75rem;
+    transition: all 0.2s;
+}
+.lang-btn.active, .lang-btn:hover { background: #a29bfe; color: #1a1a2e; }
+
+@media (max-width: 768px) {
+    td { width: 40px; height: 40px; font-size: 0.55rem; }
+    .sym { font-size: 0.75rem; }
+    #detail { width: 100vw; right: -100vw; }
+}
+
+.triad-rule {
+    background: #16213e;
+    border: 1px solid #0f3460;
+    border-left: 4px solid #e94560;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+.triad-calc {
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: #f0c674;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

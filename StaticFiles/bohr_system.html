@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>">
+<title>Периодическая система по Томсону и Бору — историческая реконструкция</title>
+<link rel="stylesheet" href="/StaticFiles/css/bohr_system.css">
+</head>
+<body>
+
+<h1 data-i18n="title">Периодическая система по Томсону и Бору</h1>
+<div class="subtitle" data-i18n="subtitle">Историческая реконструкция схемы Томсона–Бора (элементы 1–102): наглядная диаграмма, модели атома и эволюция представлений</div>
+
+<p style="text-align:center;margin-bottom:10px;font-size:0.8rem"><a href="/periodatic_table" style="color:#a29bfe">← Периодическая таблица элементов</a></p>
+
+<div class="lang-bar" id="lang-bar"></div>
+
+<div class="toolbar">
+    <input type="text" id="elem-input" data-i18n-placeholder="inputPlaceholder" placeholder="Символ или Z (напр. Fe или 26)">
+    <select id="elem-select"></select>
+    <button id="mode-btn" onclick="toggleMode()"></button>
+</div>
+<div class="err" id="err"></div>
+
+<div id="detail">
+    <span class="close" onclick="closeDetail()">&times;</span>
+    <h2 id="d-name"></h2>
+    <div class="d-sub" id="d-sub"></div>
+    <div class="atom-info" id="d-info"></div>
+    <div class="models">
+        <div class="model-box">
+            <h3 data-i18n="thomsonModel">Модель Томсона (1904)</h3>
+            <div id="thomson-svg"></div>
+            <div class="model-desc" id="thomson-desc"></div>
+        </div>
+        <div class="model-box">
+            <h3 data-i18n="bohrModel">Модель Бора (1913)</h3>
+            <div id="bohr-svg"></div>
+            <div class="model-desc" id="bohr-desc"></div>
+        </div>
+    </div>
+</div>
+
+<div class="legend">
+    <div class="legend-item"><div class="legend-color" style="background:#a29bfe"></div><span data-i18n="leg_peak">Начало оболочки (пик)</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#74b9ff"></div><span data-i18n="leg_row">Ряд заполнения оболочки</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#e67e22"></div><span data-i18n="leg_pocket">Переходные серии (карман)</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#8e44ad"></div><span data-i18n="leg_inner">Лантаноиды / актиноиды</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#555; border:1px dashed #999;"></div><span data-i18n="leg_unknown">Не открыт в 1922 г.</span></div>
+</div>
+
+<div class="mode-note" id="mode-note"></div>
+
+<div class="diagram-wrap"><svg id="diagram" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+<div class="history">
+    <h2 data-i18n="history_title">Исторический контекст: как менялись представления об атоме</h2>
+    <div class="timeline" id="timeline"></div>
+</div>
+
+<div class="disclaimer" data-i18n="disclaimer"></div>
+
+<script type="module" src="/StaticFiles/js/pages/bohr_system.js"></script>
+</body>
+</html>

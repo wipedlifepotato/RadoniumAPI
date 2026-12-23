@@ -129,6 +129,36 @@ async def serve_periodatic_table():
     return f"<h1>{get_text('periodic_table_title')}</h1><p>{get_text('periodic_table_not_found')}</p>"
 
 
+@app.get("/bohr_system", response_class=HTMLResponse, include_in_schema=False)
+async def serve_bohr_system():
+    """Historical Thomson–Bohr system: not implemented yet (placeholder + reference image)."""
+    return HTMLResponse(
+        status_code=501,
+        content="""<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>501 — Периодическая система по Томсону и Бору: не реализовано</title>
+<style>
+body{margin:0;padding:24px;background:#141821;color:#e8e6e1;font:16px Georgia,serif;line-height:1.5}
+main{max-width:900px;margin:0 auto;text-align:center}
+h1{font-size:26px;font-weight:normal;color:#ff7675}
+.reason{margin:18px auto;padding:14px 18px;border:1px solid #6c5b7b;background:#1e2230;border-radius:6px;max-width:720px;color:#d2c6df}
+img{max-width:100%;height:auto;margin-top:20px;border:1px solid #4a5264;background:#fff}
+a{color:#74b9ff}
+</style>
+</head>
+<body><main>
+<h1>501 — Не реализовано</h1>
+<p>Периодическая система по Томсону и Бору (<code>/bohr_system</code>) временно отключена.</p>
+<p class="reason"><b>Причина (важно): слоп не понимает что от него просят ни одна модель.</b><br>Точная топология связей схемы не восстановлена, поэтому страница намеренно не выдаёт неверную реконструкцию за оригинал.</p>
+<p><a href="/periodatic_table">Вернуться к периодической таблице</a></p>
+<img src="/StaticFiles/bohr_system_reference.jpg" alt="Периодическая система по Томсону и Бору (фото из учебника)">
+</main></body></html>""",
+    )
+
+
 @app.get("/biochemistry", response_class=HTMLResponse, include_in_schema=False)
 async def serve_biochemistry():
     """Serve the enhanced biochemistry page."""

@@ -109,7 +109,7 @@ The web UI also provides an **Image → SMILES** control: the selected image is 
 
 ### Inorganic chemistry and periodic table
 
-The inorganic API provides formula, molar-mass, element and related inorganic calculations using `molmass` and RDKit where applicable. The browser periodic table is served at `/periodatic_table` and includes element categories, electron-configuration information and other descriptive fields. The periodic-table content is reference material for exploration and requires verification before safety-critical use.
+The inorganic API provides formula, molar-mass, element and related inorganic calculations using `molmass` and RDKit where applicable. The browser periodic table is served at `/periodatic_table` and includes element categories, electron-configuration information and other descriptive fields. The separate historical periodic system of Thomson and Bohr (`/bohr_system`) is not implemented yet and currently returns HTTP 501 with an explanatory note and a reference image. The periodic-table content is reference material for exploration and requires verification before safety-critical use.
 
 ### Biochemistry
 
@@ -123,6 +123,7 @@ Run the server and open:
 
 - Web molecule editor and analysis client: `http://localhost:1235/`
 - Periodic table: `http://localhost:1235/periodatic_table`
+- Historical periodic system of Thomson and Bohr: `http://localhost:1235/bohr_system`
 - Biochemistry client: `http://localhost:1235/biochemistry`
 - Swagger UI: `http://localhost:1235/docs`
 - ReDoc: `http://localhost:1235/redoc`
