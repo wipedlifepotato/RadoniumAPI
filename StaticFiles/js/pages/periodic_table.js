@@ -103,6 +103,10 @@ function showDetail(z) {
         lanth: 'lanth', actin: 'actin'
     };
 
+    const enVal = (el.en === null || el.en === undefined) ? '—' : el.en;
+    const oxideVal = el.oxide || '—';
+    const hydrideVal = el.hydride || '—';
+
     content.innerHTML = `
         <h2>${elName(el)} (${sym})</h2>
         <div class="row"><span class="label">${t('atomic_number')}:</span> <span class="val">${el.z}</span></div>
@@ -110,6 +114,7 @@ function showDetail(z) {
         <div class="row"><span class="label">${t('group')}:</span> <span class="val">${t('grp_' + el.group)}</span></div>
         <div class="row"><span class="label">${t('period')}:</span> <span class="val">${el.period}</span></div>
         <div class="row"><span class="label">${t('category')}:</span> <span class="val">${t(catNames[el.cat])}</span></div>
+        <div class="row"><span class="label">${t('electronegativity')}:</span> <span class="val">${enVal}</span></div>
         <div class="row"><span class="label">${t('electron_config')}:</span></div>
         <div class="config-box">${el.conf}</div>
         <div class="row"><span class="label">${t('spins')}:</span></div>
@@ -117,6 +122,8 @@ function showDetail(z) {
         <div class="row"><span class="label">${t('ion_color')}:</span> <span class="val">${t(el.ion)}</span></div>
         <div class="row"><span class="label">${t('bio_role')}:</span> <span class="val">${t(el.bio)}</span></div>
         <div class="row"><span class="label">${t('toxicity_forms')}:</span> <span class="val">${t(el.tox)}</span></div>
+        <div class="row"><span class="label">${t('highest_oxide')}:</span> <span class="val formula">${oxideVal}</span></div>
+        <div class="row"><span class="label">${t('highest_hydride')}:</span> <span class="val formula">${hydrideVal}</span></div>
         <div class="row"><span class="label">${t('minerals')}:</span></div>
         <div class="minerals">${mineralsHtml(sym)}</div>
     `;
